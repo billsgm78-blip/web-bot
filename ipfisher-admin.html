@@ -43,6 +43,7 @@
   #locInfo.no { color:#ff1a1a; }
   .lbl-tip { background:#000; color:#fff; border:1px solid #fff; font:bold 11px "Courier New", monospace; box-shadow:none; }
   .lbl-tip::before { display:none; }
+  .mebtn { width:36px !important; height:36px !important; line-height:34px !important; text-align:center; font-size:22px; background:#fff !important; color:#1d4ed8 !important; text-decoration:none; }
 </style>
 </head>
 <body>
@@ -121,18 +122,79 @@ async function call(a, extra = {}) {
 function msg(t, bad) { $('msg').textContent = t; $('msg').style.color = bad ? '#ff1a1a' : '#fff'; if (t) setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 2500); }
 
 /* ---------- xarita ---------- */
+// Sputnik qatlami: Esri ba'zi joylarda yaqin masshtabda rasm bermaydi ("Map data not yet
+// available" plitkasi). Shunday plitka kelsa, avtomatik eng yaqin mavjud masshtabdagi rasm
+// olinib kattalashtiriladi — xarita hech qachon bo'sh/yozuvli chiqmaydi.
+const SAT_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+const SAT_EMPTY = 2521; // "Map data not yet available" plitkasining hajmi (bayt)
+const satCache = new Map();
+function satTile(z, x, y) {
+  const k = z + '/' + y + '/' + x;
+  if (!satCache.has(k)) {
+    if (satCache.size > 400) satCache.delete(satCache.keys().next().value);
+    satCache.set(k, fetch(SAT_URL + k).then(r => r.ok ? r.blob() : null)
+      .then(b => (!b || b.size === SAT_EMPTY) ? null : createImageBitmap(b)).catch(() => null));
+  }
+  return satCache.get(k);
+}
+const SmartSat = L.GridLayer.extend({
+  createTile(c, done) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+    (async () => {
+      for (let d = 0; d <= 8 && c.z - d >= 0; d++) {
+        const s = 2 ** d, bmp = await satTile(c.z - d, Math.floor(c.x / s), Math.floor(c.y / s));
+        if (!bmp) continue;
+        const part = 256 / s, ctx = cv.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(bmp, (c.x % s) * part, (c.y % s) * part, part, part, 0, 0, 512, 512);
+        break;
+      }
+      done(null, cv);
+    })();
+    return cv;
+  }
+});
+
+let meDot = null, meAcc = null, meFirst = true;
+function watchMe() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.watchPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if (!meDot) {
+      meAcc = L.circle(ll, { radius: p.coords.accuracy, color: '#3b82f6', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+      meDot = L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#3b82f6', fillOpacity: 1, interactive: false }).addTo(map);
+    } else { meDot.setLatLng(ll); meAcc.setLatLng(ll).setRadius(p.coords.accuracy); }
+    if (meFirst) { meFirst = false; if (!pinLL && !editId) map.setView(ll, 19); }
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+}
+const MeBtn = L.Control.extend({
+  options: { position: 'bottomright' },
+  onAdd() {
+    const b = L.DomUtil.create('a', 'leaflet-bar mebtn'); b.href = '#'; b.title = 'Men qayerdaman'; b.textContent = '◎';
+    L.DomEvent.on(b, 'click', e => { L.DomEvent.stop(e); if (meDot) map.setView(meDot.getLatLng(), 19); else { meFirst = true; watchMe(); } });
+    return b;
+  }
+});
+
 function initMap() {
   if (map) { setTimeout(() => map.invalidateSize(), 50); return; }
-  map = L.map('map', { zoomControl: true }).setView([41.3111, 69.2797], 13); // Toshkent
+  map = L.map('map', { zoomControl: true, maxZoom: 21 }).setView([41.3111, 69.2797], 13); // Toshkent
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Esri' });
-  sat.addTo(map);
-  L.control.layers({ 'Sputnik': sat, 'Xarita': street }, null, { position: 'topright' }).addTo(map);
+    { maxNativeZoom: 19, maxZoom: 21, attribution: '&copy; OpenStreetMap' });
+  // Google sputnik — O'zbekistonda eng aniq (21-masshtabgacha); Esri zaxira sifatida
+  const gSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+    { subdomains: '0123', maxNativeZoom: 20, maxZoom: 21, attribution: 'Google' });
+  const gHyb = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    { subdomains: '0123', maxNativeZoom: 20, maxZoom: 21, attribution: 'Google' });
+  const esri = new SmartSat({ maxZoom: 21, attribution: 'Esri, Maxar' });
+  gSat.addTo(map);
+  L.control.layers({ 'Sputnik': gSat, 'Sputnik + ko\'chalar': gHyb, 'Sputnik (Esri)': esri, 'Xarita': street },
+    null, { position: 'topright' }).addTo(map);
+  new MeBtn().addTo(map);
   others.addTo(map);
   map.on('click', e => setPin(e.latlng));
   setTimeout(() => map.invalidateSize(), 50);
+  watchMe();
 }
 function radius() { return Math.min(2000, Math.max(3, Math.round(+$('radiusNum').value || 15))); }
 function setPin(ll, pan) {
@@ -142,7 +204,7 @@ function setPin(ll, pan) {
     pin = L.marker(pinLL, { draggable: true }).addTo(map);
     pin.on('drag', e => { pinLL = e.target.getLatLng(); pinCircle.setLatLng(pinLL); showLoc(); });
     pinCircle = L.circle(pinLL, { radius: radius(), color: '#ff1a1a', weight: 2, fillOpacity: .25 }).addTo(map);
-    if (pan) map.setView(pinLL, Math.max(map.getZoom(), 18));
+    if (pan) map.setView(pinLL, Math.max(map.getZoom(), 19));
   }
   showLoc();
 }
