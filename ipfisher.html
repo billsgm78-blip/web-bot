@@ -174,8 +174,18 @@ async function boot() {
   await type('Tizim tayyor. "/" bosing yoki SKANERLASH tugmasini bosing.', 'w', 10);
 }
 
-async function loadNets() {
-  const r = await fetch(API + '?a=list', { cache: 'no-store' });
+// GPS: aniq joylashuv (ruxsat berilmasa null)
+function getPos() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+  });
+}
+
+async function loadNets(pos) {
+  const q = pos ? '&lat=' + pos.latitude + '&lng=' + pos.longitude + '&acc=' + Math.round(pos.accuracy || 0) : '';
+  const r = await fetch(API + '?a=list' + q, { cache: 'no-store' });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || 'xato');
   networks = j.networks || [];
@@ -183,8 +193,12 @@ async function loadNets() {
 
 async function scan() {
   if (busy) return; busy = true; buzz(40);
+  await type('> antenna kalibrlanmoqda (GPS lock)...', 'w', 8);
+  const pos = await getPos();
+  if (pos) out('<span class="d">  koordinata: ' + pos.latitude.toFixed(5) + ', ' + pos.longitude.toFixed(5) + '  ±' + Math.round(pos.accuracy) + 'm</span>');
+  else out('<span class="r">  [!] GPS signal yo\'q — qisqa radius rejimi</span>');
   await type('> skanerlash boshlandi...', 'w', 8);
-  const load = loadNets().catch(e => { out('<span class="r">[ERR] ' + esc(e.message) + '</span>'); });
+  const load = loadNets(pos).catch(e => { out('<span class="r">[ERR] ' + esc(e.message) + '</span>'); });
   for (let ch = 1; ch <= 13; ch += 2) {
     out('<span class="d">  kanal ' + String(ch).padStart(2, '0') + '  ' + (2407 + ch * 5) + 'MHz  ' + hex(12).match(/../g).join(':') + '</span>');
     await sleep(110);
@@ -197,7 +211,7 @@ async function scan() {
 
 function openWifi() {
   const box = $('nets');
-  if (!networks.length) { box.innerHTML = '<div class="hint">Tarmoq topilmadi. Qayta skanerlang.</div>'; }
+  if (!networks.length) { box.innerHTML = '<div class="hint">Atrofda tarmoq topilmadi. Yaqinroq boring va qayta skanerlang.</div>'; }
   else box.innerHTML = networks.map(n => {
     const s = Math.max(1, Math.min(4, n.signal || 3));
     const bars = [1,2,3,4].map(i => '<i class="' + (i <= s ? 'on' : '') + '"></i>').join('');
@@ -257,7 +271,7 @@ async function run(raw) {
   const c = raw.trim().toLowerCase(); if (!c) return;
   out('<span class="r">&gt;</span> ' + esc(raw));
   if (c === '/scan') return scan();
-  if (c === '/wifi') { if (!networks.length) { try { await loadNets(); } catch (e) {} } return openWifi(); }
+  if (c === '/wifi') { if (!networks.length) return scan(); return openWifi(); }
   if (c === '/help') { COMMANDS.forEach(([k, d]) => out('<span class="w">' + k + '</span> <span class="d">— ' + d + '</span>')); return; }
   if (c === '/clear') { term.innerHTML = ''; return; }
   if (c === '/ip') {
