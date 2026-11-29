@@ -1,6 +1,20 @@
 {
   "rewrites": [
     {
+      "source": "/ipfisher",
+      "destination": "/ipfisher.html"
+    },
+    {
+      "source": "/panel",
+      "has": [
+        {
+          "type": "host",
+          "value": "ipfisher.bilolsai.uz"
+        }
+      ],
+      "destination": "/ipfisher-admin.html"
+    },
+    {
       "source": "/cookie",
       "destination": "/cookie.html"
     },
@@ -209,9 +223,39 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "ipfisher.bilolsai.uz"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ipfisher.bilolsai.uz"
+        }
+      ],
+      "destination": "/ipfisher",
+      "permanent": false
+    },
     {
       "source": "/(.*)",
       "has": [
