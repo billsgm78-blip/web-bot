@@ -7,14 +7,9 @@
   - Parol ESP32 bazasida bo'lsa ko'rsatiladi, bo'lmasa "URINISH QIYIN BO'LDI"
   - Parollar: telefonda 192.168.4.1/panel (internet kerak emas)
 
-  ULANISH (oddiy 16 oyoqli LCD 1602, I2C platasiz):
-    LCD 1  VSS -> GND          LCD 9-10 D2,D3 -> ulanmaydi
-    LCD 2  VDD -> VIN (5V)     LCD 11 D4 -> GPIO18
-    LCD 3  V0  -> GPIO25       LCD 12 D5 -> GPIO17 (TX2)
-    LCD 4  RS  -> GPIO19       LCD 13 D6 -> GPIO16 (RX2)
-    LCD 5  RW  -> GND          LCD 14 D7 -> GPIO4
-    LCD 6  E   -> GPIO23       LCD 15 A  -> 3V3   (orqa yorug'lik +)
-    LCD 7-8 D0,D1 -> ulanmaydi LCD 16 K  -> GND   (orqa yorug'lik -)
+  ULANISH:
+    LCD (orqasidagi I2C plata, 4 ta sim):
+      GND -> GND      VCC -> VIN (5V)      SDA -> GPIO21      SCL -> GPIO22
 
     Tugmalar (bir oyog'i GPIO ga, qarama-qarshi burchakdagi oyog'i GND ga):
       TEPA   -> GPIO32      PAST    -> GPIO33
@@ -26,14 +21,14 @@
     Ro'yxatda:  TEPA/PAST - tarmoq tanlash,  ENTER - buzish,  ORQAGA - menyu
     Buzishda:   ORQAGA - bekor qilish
     Natijada:   istalgan tugma - ro'yxatga qaytish
-    Menyuda:    qayta skanerlash, kontrast, Wi-Fi nomi, sayt manzili, parollar soni
+    Menyuda:    qayta skanerlash, orqa yorug'lik, Wi-Fi nomi, sayt manzili, parollar soni
 
-  EKRANDA HECH NARSA KO'RINMASA: TEPA tugmasini bosib turgan holda ESP32 ni yoqing (EN tugmasi) -
-  kontrast boshlang'ich qiymatga qaytadi. Keyin menyu -> Kontrast dan sozlang.
+  EKRAN YONIB, YOZUV KO'RINMASA: I2C platadagi ko'k vintni kichik otvertka bilan buring (kontrast).
+  Ekran manzili (0x27 yoki 0x3F) avtomatik aniqlanadi.
 
   Arduino IDE:
     Board: "ESP32 Dev Module"   (Boards Manager: "esp32" by Espressif Systems)
-    Kutubxonalar: "LiquidCrystal" (Arduino), "ArduinoJson" (Benoit Blanchon, 7-versiya)
+    Kutubxonalar: "LiquidCrystal I2C" (Frank de Brabander), "ArduinoJson" (Benoit Blanchon, 7-versiya)
 */
 
 #include <WiFi.h>
@@ -42,7 +37,8 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Preferences.h>
-#include <LiquidCrystal.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
 #include <ArduinoJson.h>
 #include "pages.h"     // sayt sahifalari shu faylda (ikkalasi bitta papkada turishi kerak)
 
@@ -56,17 +52,11 @@ const char* NET_SSID   = "";
 const char* NET_PASS   = "";
 const char* API_URL = "https://blwapspmzvcpadoydzwg.supabase.co/functions/v1/ipfisher";
 
-// LCD (4-bitli rejim)
-#define LCD_RS   19
-#define LCD_E    23
-#define LCD_D4   18
-#define LCD_D5   17
-#define LCD_D6   16
-#define LCD_D7   4
-#define LCD_V0   25     // kontrast (ESP32 DAC chiqishi)
+// LCD (I2C plata orqali)
+#define LCD_SDA  21
+#define LCD_SCL  22
 #define LCD_COLS 16
 #define LCD_ROWS 2
-#define CONTRAST_DEFAULT 70   // 0..255; kichik = to'qroq yozuv
 
 // Tugmalar (ikkinchi oyog'i GND ga)
 #define BTN_UP    32
@@ -84,7 +74,11 @@ const char* API_URL = "https://blwapspmzvcpadoydzwg.supabase.co/functions/v1/ipf
 #define SCAN_EVERY 20000      // fonda qayta skanerlash oralig'i (ms)
 // ==========================================================
 
-LiquidCrystal lcd(LCD_RS, LCD_E, LCD_D4, LCD_D5, LCD_D6, LCD_D7);
+// I2C manzil platalarda 0x27 yoki 0x3F bo'ladi - qaysi biri javob bersa, o'sha ishlatiladi
+LiquidCrystal_I2C lcd27(0x27, LCD_COLS, LCD_ROWS);
+LiquidCrystal_I2C lcd3F(0x3F, LCD_COLS, LCD_ROWS);
+LiquidCrystal_I2C* lcdp = &lcd27;
+#define lcd (*lcdp)
 Preferences prefs;
 WebServer server(80);
 DNSServer dns;
@@ -95,9 +89,9 @@ int netCount = 0;
 int sel = 0;
 
 String passJson = "[]";       // [{"s":"nom","p":"parol"}] - ESP32 xotirasida
-int contrast = CONTRAST_DEFAULT;
+bool backlightOn = true;
 
-enum State { ST_LIST, ST_MENU, ST_CONTRAST, ST_INFO, ST_RESULT };
+enum State { ST_LIST, ST_MENU, ST_INFO, ST_RESULT };
 State state = ST_LIST;
 int menuSel = 0;
 String resultText;
@@ -145,7 +139,6 @@ int bars(int32_t rssi) {
   if (rssi >= -78) return 2;
   return 1;
 }
-void applyContrast() { dacWrite(LCD_V0, (uint8_t)contrast); }
 
 void scanTick();
 void serviceNet() {            // animatsiyalar paytida ham sayt javob bersin
@@ -194,7 +187,7 @@ bool clapped() {
 void loadSettings() {
   prefs.begin("ipfisher", true);
   passJson = prefs.getString("nets", "[]");
-  contrast = prefs.getInt("contrast", CONTRAST_DEFAULT);
+  backlightOn = prefs.getBool("light", true);
   prefs.end();
 }
 void savePasswords() {
@@ -202,9 +195,9 @@ void savePasswords() {
   prefs.putString("nets", passJson);
   prefs.end();
 }
-void saveContrast() {
+void saveLight() {
   prefs.begin("ipfisher", false);
-  prefs.putInt("contrast", contrast);
+  prefs.putBool("light", backlightOn);
   prefs.end();
 }
 String norm(String s) { s.trim(); s.toLowerCase(); return s; }
@@ -397,17 +390,11 @@ void drawList(bool reset) {
   for (int i = used; i < LCD_COLS; i++) lcd.print(' ');
 }
 
-const char* MENU_ITEMS[] = {"Qayta skanerlash", "Kontrast", "Wi-Fi nomi", "Sayt manzili", "Parollar soni"};
+const char* MENU_ITEMS[] = {"Qayta skanerlash", "Orqa yorug'lik", "Wi-Fi nomi", "Sayt manzili", "Parollar soni"};
 const int MENU_N = 5;
 void drawMenu() {
   lcdLine(0, "MENYU  " + String(menuSel + 1) + "/" + String(MENU_N));
   lcdLine(1, String(">") + MENU_ITEMS[menuSel]);
-}
-void drawContrast() {
-  lcdLine(0, "KONTRAST  " + String(contrast));
-  int fill = map(255 - contrast, 0, 255, 0, LCD_COLS);
-  lcd.setCursor(0, 1);
-  for (int i = 0; i < LCD_COLS; i++) lcd.write(i < fill ? (uint8_t)4 : (uint8_t)'-');
 }
 void showInfo(const String& a, const String& b) {
   lcdLine(0, a);
@@ -467,7 +454,8 @@ bool hack(const String& ssid, bool isOpen) {
 
   String pw;
   bool found = findPassword(ssid, pw);
-  for (int i = 0; i < 3; i++) { lcd.noDisplay(); wait(90); lcd.display(); wait(90); }
+  for (int i = 0; i < 3; i++) { lcd.noBacklight(); wait(90); lcd.backlight(); wait(90); }
+  if (!backlightOn) lcd.noBacklight();
   lcd.clear();
   resultText = "";
   if (found) {
@@ -604,11 +592,12 @@ void setup() {
   randomSeed(esp_random());
 
   loadSettings();
-  delay(20);
-  if (digitalRead(BTN_UP) == LOW) { contrast = CONTRAST_DEFAULT; saveContrast(); }  // kontrastni tiklash
-  applyContrast();
 
-  lcd.begin(LCD_COLS, LCD_ROWS);
+  Wire.begin(LCD_SDA, LCD_SCL);
+  Wire.beginTransmission(0x3F);
+  if (Wire.endTransmission() == 0) lcdp = &lcd3F;   // aks holda 0x27
+  lcd.init();
+  if (backlightOn) lcd.backlight(); else lcd.noBacklight();
   makeChars();
   intro();
 
@@ -669,17 +658,15 @@ void loop() {
       else if (b == B_BACK) backToList();
       else if (b == B_OK) {
         if (menuSel == 0) { scanBlocking(); backToList(); }
-        else if (menuSel == 1) { state = ST_CONTRAST; drawContrast(); }
+        else if (menuSel == 1) {
+          backlightOn = !backlightOn; saveLight();
+          if (backlightOn) lcd.backlight(); else lcd.noBacklight();
+          showInfo("Orqa yorug'lik:", backlightOn ? "YONIQ" : "O'CHIQ");
+        }
         else if (menuSel == 2) showInfo("Wi-Fi nomi:", AP_SSID);
         else if (menuSel == 3) showInfo("Sayt manzili:", WiFi.softAPIP().toString());
         else showInfo("Parollar soni:", String(passwordCount()) + " ta");
       }
-      break;
-
-    case ST_CONTRAST:
-      if (b == B_UP)   { contrast = max(0, contrast - 5);   applyContrast(); drawContrast(); }   // to'qroq
-      else if (b == B_DOWN) { contrast = min(255, contrast + 5); applyContrast(); drawContrast(); } // ochroq
-      else if (b == B_OK || b == B_BACK) { saveContrast(); state = ST_MENU; drawMenu(); }
       break;
 
     case ST_INFO:
