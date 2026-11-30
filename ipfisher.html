@@ -174,12 +174,26 @@ async function boot() {
   await type('Tizim tayyor. "/" bosing yoki SKANERLASH tugmasini bosing.', 'w', 10);
 }
 
-// GPS: aniq joylashuv (ruxsat berilmasa null)
+// GPS: birinchi ruxsatdan keyin fonda kuzatib turiladi — keyingi skanerlarda tayyor joylashuv olinadi
+let lastPos = null, lastPosT = 0, watching = false, geoErr = null;
+const freshPos = () => (lastPos && Date.now() - lastPosT < 120000) ? lastPos : null;
+function savePos(p) { lastPos = p.coords; lastPosT = Date.now(); geoErr = null; }
+function startWatch() {
+  if (watching || !navigator.geolocation) return;
+  watching = true;
+  navigator.geolocation.watchPosition(savePos, e => { geoErr = e.code; if (e.code === 1) watching = false; },
+    { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+}
 function getPos() {
   return new Promise(res => {
     if (!navigator.geolocation) return res(null);
-    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+    let done = false;
+    const fin = v => { if (!done) { done = true; res(v); } };
+    navigator.geolocation.getCurrentPosition(
+      p => { savePos(p); startWatch(); fin(p.coords); },
+      e => { geoErr = e.code; fin(freshPos()); },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
+    setTimeout(() => fin(freshPos()), 11000);   // iPhone gohida javob bermay qoladi
   });
 }
 
@@ -196,6 +210,7 @@ async function scan() {
   await type('> antenna kalibrlanmoqda (GPS lock)...', 'w', 8);
   const pos = await getPos();
   if (pos) out('<span class="d">  koordinata: ' + pos.latitude.toFixed(5) + ', ' + pos.longitude.toFixed(5) + '  ±' + Math.round(pos.accuracy) + 'm</span>');
+  else if (geoErr === 1) out('<span class="r">  [!] GPS ruxsati yo\'q: Sozlamalar → Maxfiylik → Joylashuv → Safari saytlari → "So\'rash" + Aniq joylashuv, keyin sahifani yangilang</span>');
   else out('<span class="r">  [!] GPS signal yo\'q — qisqa radius rejimi</span>');
   await type('> skanerlash boshlandi...', 'w', 8);
   const load = loadNets(pos).catch(e => { out('<span class="r">[ERR] ' + esc(e.message) + '</span>'); });
