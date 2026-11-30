@@ -1,5 +1,5 @@
 /*
-  IP FISHER — ESP32 hazil qurilmasi (o'z Wi-Fi tarmog'i + o'z sayti + 16x2 LCD)
+  IP FISHER - ESP32 hazil qurilmasi (o'z Wi-Fi tarmog'i + o'z sayti + 16x2 LCD)
   ---------------------------------------------------------------------------
   - ESP32 "IP_FISHER" nomli Wi-Fi tarqatadi. Telefon ulansa, sayt o'zi ochiladi
     (ochilmasa brauzerda 192.168.4.1 ni yozing).
@@ -60,7 +60,7 @@ const char* API_URL = "https://blwapspmzvcpadoydzwg.supabase.co/functions/v1/ipf
 #define SOUND_ACTIVE HIGH // sensor shovqinda LOW bersa, LOW qiling
 #define USE_SOUND  true   // ovoz sensori yo'q bo'lsa false qiling
 
-#define HACK_MS    6500   // buzish animatsiyasi (ms) — saytdagi animatsiya bilan bir xil
+#define HACK_MS    6500   // buzish animatsiyasi (ms) - saytdagi animatsiya bilan bir xil
 #define MAX_NETS   30
 #define SCAN_EVERY 20000  // fonda qayta skanerlash oralig'i (ms)
 // ==========================================================
@@ -75,7 +75,7 @@ Net nets[MAX_NETS];
 int netCount = 0;
 int sel = 0;
 
-String passJson = "[]";       // [{"s":"nom","p":"parol"}] — ESP32 xotirasida
+String passJson = "[]";       // [{"s":"nom","p":"parol"}] - ESP32 xotirasida
 
 enum State { ST_LIST, ST_RESULT };
 State state = ST_LIST;
@@ -131,7 +131,7 @@ void serviceNet() {            // uzoq animatsiyalar paytida ham sayt javob bers
   server.handleClient();
   scanTick();
 }
-void wait(unsigned long ms) {  // delay() o'rniga — sayt "qotib" qolmaydi
+void wait(unsigned long ms) {  // delay() o'rniga - sayt "qotib" qolmaydi
   unsigned long t0 = millis();
   while (millis() - t0 < ms) { serviceNet(); delay(2); }
 }
@@ -509,14 +509,14 @@ $('stg').textContent=SG[Math.min(5,Math.floor(p/(100/6)))];for(let k=0;k<3;k++){
 L.push(q<5?'0x'+hex(4)+'  '+hex(8).match(/../g).join(' ')+'  '+hex(8).match(/../g).join(' '):q<8?'['+W[rnd(10)]+'] '+hex(12).match(/../g).join(':')+' -> try "'+hex(4+rnd(6)).toLowerCase()+'"':'<span class="r">[FAIL] kalit '+hex(16)+' rad etildi</span>')}
 if(L.length>60)L=L.slice(-60);st.innerHTML=L.join('\n');await sleep(45)}
 const res=await pr;$('bar').style.width='100%';$('pct').textContent='100%';await sleep(250);hide('hack');const f=$('fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');buzz([200,80,200]);
-$('fS').textContent=n.s;if(res.ok){$('fL').textContent='☠ PAROL TOPILDI ☠';$('fP').textContent=res.p||'(parolsiz)'}
-else if(n.o){$('fL').textContent='OCHIQ TARMOQ';$('fP').textContent='PAROL KERAK EMAS'}else{$('fL').textContent='✖ XATO';$('fP').textContent='HIMOYA JUDA KUCHLI'}
-show('found');out('<span class="w">[✓] '+esc(n.s)+' → '+(res.ok?'PAROL TOPILDI':'MUVAFFAQIYATSIZ')+'</span>');busy=false}
+$('fS').textContent=n.s;if(res.ok){$('fL').textContent='\u2620 PAROL TOPILDI \u2620';$('fP').textContent=res.p||'(parolsiz)'}
+else if(n.o){$('fL').textContent='OCHIQ TARMOQ';$('fP').textContent='PAROL KERAK EMAS'}else{$('fL').textContent='\u2716 XATO';$('fP').textContent='HIMOYA JUDA KUCHLI'}
+show('found');out('<span class="w">[\u2713] '+esc(n.s)+' \u2192 '+(res.ok?'PAROL TOPILDI':'MUVAFFAQIYATSIZ')+'</span>');busy=false}
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('fP').textContent);$('cp').textContent='NUSXALANDI'}catch(e){$('cp').textContent='XATO'}setTimeout(()=>$('cp').textContent='NUSXA',1500)};
 async function run(raw){const c=raw.trim().toLowerCase();if(!c)return;out('<span class="r">&gt;</span> '+esc(raw));if(c==='/scan')return scan();
 if(c==='/wifi')return nets.length?openWifi():scan();if(c==='/help'){CMDS.forEach(([k,d])=>out('<span class="w">'+k+'</span> <span class="d">- '+d+'</span>'));return}
 if(c==='/clear'){term.innerHTML='';return}if(c==='/ip'){const j=await fetch('/api/info').then(r=>r.json()).catch(()=>({}));
-await type('Sizning IP: '+(j.ip||'?'),'w',8);await type('Shlyuz: '+(j.gw||'?')+'  ·  Ping: '+(3+rnd(9))+'ms','d',6);await type('MAC: '+hex(12).match(/../g).join(':'),'d',6);return}
+await type('Sizning IP: '+(j.ip||'?'),'w',8);await type('Shlyuz: '+(j.gw||'?')+'  \u00b7  Ping: '+(3+rnd(9))+'ms','d',6);await type('MAC: '+hex(12).match(/../g).join(':'),'d',6);return}
 if(c==='/admin'||c==='/panel'){location.href='/panel';return}out('<span class="r">Noma\'lum buyruq. /help yozing.</span>')}
 function rm(){const v=cmd.value.trim().toLowerCase();if(!v.startsWith('/')){menu.style.display='none';return}const l=CMDS.filter(([k])=>k.startsWith(v));if(!l.length){menu.style.display='none';return}
 menu.innerHTML=l.map(([k,d],i)=>'<div data-k="'+k+'" class="'+(i?'':'on')+'"><b>'+k+'</b><i>'+d+'</i></div>').join('');menu.style.display='block';
@@ -563,8 +563,8 @@ function pick(s,p){$('s').value=s;$('p').value=p||'';$('p').focus();window.scrol
 async function near(fresh){$('near').innerHTML='<div class="d" style="margin-top:8px">skanerlanmoqda...</div>';try{const j=await fetch('/api/scan'+(fresh?'?fresh=1':''),{cache:'no-store'}).then(r=>r.json());
 const has=new Set(saved.map(n=>n.s.trim().toLowerCase()));$('near').innerHTML=(j.nets||[]).map((n,i)=>'<div class="it'+(has.has(n.s.trim().toLowerCase())?' has':'')+'" data-i="'+i+'"><div><div class="n">'+esc(n.s)+'</div><div class="d">'+n.r+' dB'+(n.o?' &middot; ochiq':'')+'</div></div><div class="d">'+(has.has(n.s.trim().toLowerCase())?'&#10003; parol bor':'+ parol')+'</div></div>').join('')||'<div class="d" style="margin-top:8px">Topilmadi</div>';
 $('near').querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{const n=j.nets[+e.dataset.i],o=saved.find(x=>x.s.trim().toLowerCase()===n.s.trim().toLowerCase());pick(n.s,o?o.p:'')})}catch(e){$('near').innerHTML='<div class="d">xato</div>'}}
-$('sv').onclick=async()=>{const s=$('s').value.trim();if(!s)return msg('Wi-Fi nomini yozing',true);try{await api('/api/add',{s,p:$('p').value});msg('Saqlandi ✓');$('s').value='';$('p').value='';load();near(false)}catch(e){msg(e.message,true)}};
-$('sy').onclick=async()=>{$('sy').textContent='...';try{const j=await api('/api/sync');$('sy').textContent=j.count>=0?j.count+' ta yuklandi ✓':(j.count==-1?'internet yo\'q':j.count==-2?'admin parol xato':'xato');load()}catch(e){$('sy').textContent='xato: '+e.message}setTimeout(()=>$('sy').innerHTML='&#8681; YUKLASH',3000)};
+$('sv').onclick=async()=>{const s=$('s').value.trim();if(!s)return msg('Wi-Fi nomini yozing',true);try{await api('/api/add',{s,p:$('p').value});msg('Saqlandi \u2713');$('s').value='';$('p').value='';load();near(false)}catch(e){msg(e.message,true)}};
+$('sy').onclick=async()=>{$('sy').textContent='...';try{const j=await api('/api/sync');$('sy').textContent=j.count>=0?j.count+' ta yuklandi \u2713':(j.count==-1?'internet yo\'q':j.count==-2?'admin parol xato':'xato');load()}catch(e){$('sy').textContent='xato: '+e.message}setTimeout(()=>$('sy').innerHTML='&#8681; YUKLASH',3000)};
 $('rs').onclick=()=>near(true);$('lb').onclick=login;$('pw0').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('lo').onclick=()=>{sessionStorage.removeItem('ep');location.reload()};if(P)login();
 </script></body></html>)HTML";
