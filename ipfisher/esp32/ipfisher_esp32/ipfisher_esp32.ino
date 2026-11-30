@@ -61,7 +61,7 @@ const char* API_URL = "https://blwapspmzvcpadoydzwg.supabase.co/functions/v1/ipf
 #define SOUND_ACTIVE HIGH // sensor shovqinda LOW bersa, LOW qiling
 #define USE_SOUND  true   // ovoz sensori yo'q bo'lsa false qiling
 
-#define HACK_MS    6500   // buzish animatsiyasi (ms) - saytdagi animatsiya bilan bir xil
+#define HACK_MS    16000  // buzish animatsiyasi (ms) - saytdagi animatsiya bilan bir xil
 #define MAX_NETS   30
 #define SCAN_EVERY 20000  // fonda qayta skanerlash oralig'i (ms)
 // ==========================================================
