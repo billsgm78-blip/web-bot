@@ -1,144 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1330" viewBox="0 0 1600 1330" font-family="Arial,Helvetica,sans-serif">
-<rect width="1600" height="1330" fill="#f7f7f4"/>
-<text x="800" y="50" text-anchor="middle" font-size="34" font-weight="bold" fill="#111">IP FISHER — ESP32 ulanish sxemasi</text>
-<text x="800" y="84" text-anchor="middle" font-size="18" fill="#555">ESP32 DevKit (30 pin) · LCD 1602 I2C · ovoz sensori · LED · batareya</text>
-<text x="205" y="992" font-size="16" fill="#e11d1d" font-weight="bold">5V yo'li (+)</text>
-<text x="205" y="1068" font-size="16" fill="#111" font-weight="bold">GND yo'li (−)</text>
-<polyline points="200,1000 1330,1000" fill="none" stroke="#e11d1d" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="200,1040 1330,1040" fill="none" stroke="#111" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="600" y="180" width="320" height="740" rx="18" fill="#1f2937"/>
-<rect x="700" y="196" width="120" height="50" rx="6" fill="#9ca3af"/><text x="760" y="227" text-anchor="middle" font-size="14" fill="#111">antenna</text>
-<rect x="690" y="560" width="140" height="150" rx="8" fill="#9ca3af"/><text x="760" y="630" text-anchor="middle" font-size="26" font-weight="bold" fill="#111">ESP32</text><text x="760" y="658" text-anchor="middle" font-size="15" fill="#111">DevKit V1</text>
-<rect x="730" y="890" width="60" height="40" rx="5" fill="#6b7280"/><text x="760" y="955" text-anchor="middle" font-size="14" fill="#555">USB</text>
-<rect x="810" y="890" width="56" height="26" rx="4" fill="#e5e7eb"/><text x="838" y="908" text-anchor="middle" font-size="11" fill="#111">BOOT</text>
-<rect x="604" y="259" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="276" font-size="16" fill="#fff" font-weight="normal">EN</text>
-<rect x="604" y="303" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="320" font-size="16" fill="#fff" font-weight="normal">VP</text>
-<rect x="604" y="347" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="364" font-size="16" fill="#fff" font-weight="normal">VN</text>
-<rect x="604" y="391" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="634" y="408" font-size="16" fill="#fff" font-weight="bold">D34</text>
-<rect x="604" y="435" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="452" font-size="16" fill="#fff" font-weight="normal">D35</text>
-<rect x="604" y="479" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="496" font-size="16" fill="#fff" font-weight="normal">D32</text>
-<rect x="604" y="523" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="540" font-size="16" fill="#fff" font-weight="normal">D33</text>
-<rect x="604" y="567" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="584" font-size="16" fill="#fff" font-weight="normal">D25</text>
-<rect x="604" y="611" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="628" font-size="16" fill="#fff" font-weight="normal">D26</text>
-<rect x="604" y="655" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="672" font-size="16" fill="#fff" font-weight="normal">D27</text>
-<rect x="604" y="699" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="716" font-size="16" fill="#fff" font-weight="normal">D14</text>
-<rect x="604" y="743" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="760" font-size="16" fill="#fff" font-weight="normal">D12</text>
-<rect x="604" y="787" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="634" y="804" font-size="16" fill="#fff" font-weight="normal">D13</text>
-<rect x="604" y="831" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="634" y="848" font-size="16" fill="#fff" font-weight="bold">GND</text>
-<rect x="604" y="875" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="634" y="892" font-size="16" fill="#fff" font-weight="bold">VIN</text>
-<rect x="894" y="259" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="276" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D23</text>
-<rect x="894" y="303" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="886" y="320" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D22</text>
-<rect x="894" y="347" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="364" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">TX0</text>
-<rect x="894" y="391" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="408" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">RX0</text>
-<rect x="894" y="435" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="886" y="452" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D21</text>
-<rect x="894" y="479" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="496" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D19</text>
-<rect x="894" y="523" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="540" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D18</text>
-<rect x="894" y="567" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="584" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D5</text>
-<rect x="894" y="611" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="628" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">TX2</text>
-<rect x="894" y="655" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="672" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">RX2</text>
-<rect x="894" y="699" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="716" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D4</text>
-<rect x="894" y="743" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="886" y="760" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D2</text>
-<rect x="894" y="787" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="804" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D15</text>
-<rect x="894" y="831" width="22" height="22" rx="3" fill="#d1d5db"/>
-<text x="886" y="848" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">GND</text>
-<rect x="894" y="875" width="22" height="22" rx="3" fill="#facc15"/>
-<text x="886" y="892" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">3V3</text>
-<rect x="1100" y="150" width="440" height="230" rx="10" fill="#15803d"/>
-<rect x="1150" y="195" width="360" height="120" rx="6" fill="#1e3a8a"/>
-<text x="1170" y="245" font-family="Courier New,monospace" font-size="28" fill="#e0f2fe" font-weight="bold">☠ IP FISHER ☠</text>
-<text x="1170" y="290" font-family="Courier New,monospace" font-size="28" fill="#e0f2fe">v6.6.6 DARK</text>
-<text x="1320" y="360" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">LCD 1602 + I2C plata</text>
-<rect x="1040" y="180" width="60" height="170" rx="6" fill="#0f172a"/>
-<rect x="1030" y="195" width="20" height="20" rx="3" fill="#facc15"/><text x="1060" y="210" font-size="15" fill="#fff" font-weight="bold">GND</text>
-<rect x="1030" y="235" width="20" height="20" rx="3" fill="#facc15"/><text x="1060" y="250" font-size="15" fill="#fff" font-weight="bold">VCC</text>
-<rect x="1030" y="275" width="20" height="20" rx="3" fill="#facc15"/><text x="1060" y="290" font-size="15" fill="#fff" font-weight="bold">SDA</text>
-<rect x="1030" y="315" width="20" height="20" rx="3" fill="#facc15"/><text x="1060" y="330" font-size="15" fill="#fff" font-weight="bold">SCL</text>
-<polyline points="916,446 980,446 980,285 1030,285" fill="none" stroke="#1d63e1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="916,314 960,314 960,325 1030,325" fill="none" stroke="#16a34a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1030,245 1010,245 1010,1000" fill="none" stroke="#e11d1d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1030,205 995,205 995,150 1560,150 1560,1040 1330,1040" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1010" cy="1000" r="7" fill="#e11d1d" stroke="#fff" stroke-width="2"/>
-<rect x="110" y="320" width="330" height="170" rx="10" fill="#dc2626"/>
-<circle cx="170" cy="405" r="38" fill="#cbd5e1"/><circle cx="170" cy="405" r="26" fill="#111"/>
-<rect x="230" y="350" width="40" height="40" rx="4" fill="#2563eb"/><text x="250" y="408" text-anchor="middle" font-size="12" fill="#fff">vint</text>
-<text x="275" y="470" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">Ovoz sensori</text>
-<rect x="440" y="335" width="20" height="20" rx="3" fill="#facc15"/><text x="430" y="350" text-anchor="end" font-size="15" fill="#fff" font-weight="bold">AO</text>
-<rect x="440" y="370" width="20" height="20" rx="3" fill="#facc15"/><text x="430" y="385" text-anchor="end" font-size="15" fill="#fff" font-weight="bold">G</text>
-<rect x="440" y="405" width="20" height="20" rx="3" fill="#facc15"/><text x="430" y="420" text-anchor="end" font-size="15" fill="#fff" font-weight="bold">+</text>
-<rect x="440" y="440" width="20" height="20" rx="3" fill="#facc15"/><text x="430" y="455" text-anchor="end" font-size="15" fill="#fff" font-weight="bold">DO</text>
-<text x="470" y="350" font-size="13" fill="#777">(AO ulanmaydi)</text>
-<polyline points="460,450 530,450 530,402 604,402" fill="none" stroke="#d4b000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="460,380 500,380 500,1040" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="460,415 515,415 515,960 950,960 950,886 916,886" fill="none" stroke="#f08c00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="500" cy="1040" r="7" fill="#111" stroke="#fff" stroke-width="2"/>
-<polyline points="604,886 570,886 570,1000" fill="none" stroke="#e11d1d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="570" cy="1000" r="7" fill="#e11d1d" stroke="#fff" stroke-width="2"/>
-<polyline points="604,842 550,842 550,1040" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="550" cy="1040" r="7" fill="#111" stroke="#fff" stroke-width="2"/>
-<polyline points="916,754 1060,754" fill="none" stroke="#9333ea" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="1060" y="740" width="90" height="28" rx="6" fill="#d6b48a" stroke="#7c5a33" stroke-width="2"/>
-<rect x="1078" y="740" width="8" height="28" fill="#8b4513"/>
-<rect x="1098" y="740" width="8" height="28" fill="#111"/>
-<rect x="1118" y="740" width="8" height="28" fill="#8b4513"/>
-<text x="1105" y="730" text-anchor="middle" font-size="15" fill="#111" font-weight="bold">220 Ω</text>
-<polyline points="1150,754 1220,754" fill="none" stroke="#9333ea" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M1220 754 l40 -24 l0 48 z" fill="#ef4444"/><rect x="1260" y="728" width="6" height="52" fill="#111"/>
-<text x="1243" y="718" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">LED</text>
-<text x="1222" y="800" font-size="13" fill="#111">+ uzun oyoq</text>
-<text x="1272" y="818" font-size="13" fill="#111">− qisqa</text>
-<polyline points="1266,754 1320,754 1320,1040" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1320" cy="1040" r="7" fill="#111" stroke="#fff" stroke-width="2"/>
-<rect x="200" y="1110" width="190" height="70" rx="30" fill="#2563eb"/><text x="295" y="1152" text-anchor="middle" font-size="18" fill="#fff" font-weight="bold">18650 3.7V</text>
-<rect x="470" y="1110" width="200" height="70" rx="8" fill="#1e40af"/><text x="570" y="1142" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">TP4056</text><text x="570" y="1162" text-anchor="middle" font-size="13" fill="#cbd5e1">zaryadlash</text>
-<rect x="750" y="1110" width="220" height="70" rx="8" fill="#334155"/><text x="860" y="1142" text-anchor="middle" font-size="17" fill="#fff" font-weight="bold">MT3608 boost</text><text x="860" y="1162" text-anchor="middle" font-size="13" fill="#cbd5e1">vint bilan 5.0V qiling</text>
-<polyline points="390,1130 470,1130" fill="none" stroke="#e11d1d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="390,1160 470,1160" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="430" y="1104" text-anchor="middle" font-size="12" fill="#555">B+ / B−</text>
-<polyline points="670,1130 750,1130" fill="none" stroke="#e11d1d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="670,1160 750,1160" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="710" y="1104" text-anchor="middle" font-size="12" fill="#555">OUT+ / OUT−</text>
-<polyline points="970,1130 1060,1130 1060,1000" fill="none" stroke="#e11d1d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="970,1160 1090,1160 1090,1040" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="1060" cy="1000" r="7" fill="#e11d1d" stroke="#fff" stroke-width="2"/>
-<circle cx="1090" cy="1040" r="7" fill="#111" stroke="#fff" stroke-width="2"/>
-<text x="1110" y="1135" font-size="14" fill="#555">VOUT+ → 5V yo'li</text><text x="1110" y="1160" font-size="14" fill="#555">VOUT− → GND yo'li</text>
-<rect x="1110" y="435" width="430" height="225" rx="10" fill="#fff" stroke="#ccc"/>
-<text x="1130" y="462" font-size="19" font-weight="bold" fill="#111">Qisqa jadval</text>
-<rect x="1130" y="484" width="26" height="8" rx="3" fill="#e11d1d"/><text x="1166" y="492" font-size="15" fill="#111">LCD VCC, ESP32 VIN</text><text x="1430" y="492" font-size="15" font-weight="bold" fill="#111">→ 5V (+)</text>
-<rect x="1130" y="509" width="26" height="8" rx="3" fill="#111"/><text x="1166" y="517" font-size="15" fill="#111">Hamma GND / G / LED −</text><text x="1430" y="517" font-size="15" font-weight="bold" fill="#111">→ GND (−)</text>
-<rect x="1130" y="534" width="26" height="8" rx="3" fill="#1d63e1"/><text x="1166" y="542" font-size="15" fill="#111">LCD SDA</text><text x="1430" y="542" font-size="15" font-weight="bold" fill="#111">→ D21</text>
-<rect x="1130" y="559" width="26" height="8" rx="3" fill="#16a34a"/><text x="1166" y="567" font-size="15" fill="#111">LCD SCL</text><text x="1430" y="567" font-size="15" font-weight="bold" fill="#111">→ D22</text>
-<rect x="1130" y="584" width="26" height="8" rx="3" fill="#f08c00"/><text x="1166" y="592" font-size="15" fill="#111">Sensor +</text><text x="1430" y="592" font-size="15" font-weight="bold" fill="#111">→ 3V3</text>
-<rect x="1130" y="609" width="26" height="8" rx="3" fill="#d4b000"/><text x="1166" y="617" font-size="15" fill="#111">Sensor DO</text><text x="1430" y="617" font-size="15" font-weight="bold" fill="#111">→ D34</text>
-<rect x="1130" y="634" width="26" height="8" rx="3" fill="#9333ea"/><text x="1166" y="642" font-size="15" fill="#111">LED + (220 Ω orqali)</text><text x="1430" y="642" font-size="15" font-weight="bold" fill="#111">→ D2</text>
-<text x="800" y="1260" text-anchor="middle" font-size="16" fill="#b91c1c" font-weight="bold">Diqqat: kod yuklayotganda USB kabel ulanadi — o'sha payt batareya kalitini o'chiring. 18650 ni to'g'ridan-to'g'ri ESP32 ga ulamang.</text>
-<text x="800" y="1290" text-anchor="middle" font-size="15" fill="#555">Sariq kvadratlar — ishlatiladigan pinlar. Tugma: platadagi BOOT (sim kerak emas). LCD yozuvi ko'rinmasa — I2C platadagi ko'k vintni burang.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1450" viewBox="0 0 1700 1450" font-family="Arial,Helvetica,sans-serif">
+<rect width="1700" height="1450" fill="#f7f7f4"/>
+<text x="850" y="50" text-anchor="middle" font-size="34" font-weight="bold" fill="#111">IP FISHER — ESP32 + LCD 1602 (16 oyoq) + 4 tugma</text>
+<text x="850" y="84" text-anchor="middle" font-size="18" fill="#555">Rangli yorliqlar: GND = qora (−), 5V = qizil (+), 3V3 = to'q sariq. Bir xil yorliqlar bir-biriga ulanadi.</text>
+<rect x="600" y="200" width="320" height="740" rx="18" fill="#1f2937"/>
+<rect x="700" y="216" width="120" height="50" rx="6" fill="#9ca3af"/><text x="760" y="247" text-anchor="middle" font-size="14" fill="#111">antenna</text>
+<rect x="690" y="580" width="140" height="150" rx="8" fill="#9ca3af"/><text x="760" y="650" text-anchor="middle" font-size="26" font-weight="bold" fill="#111">ESP32</text><text x="760" y="678" text-anchor="middle" font-size="15" fill="#111">DevKit V1</text>
+<rect x="730" y="910" width="60" height="40" rx="5" fill="#6b7280"/><text x="760" y="975" text-anchor="middle" font-size="14" fill="#555">USB (quvvat)</text>
+<rect x="604" y="279" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="296" font-size="16" fill="#fff" font-weight="normal">EN</text>
+<rect x="604" y="323" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="340" font-size="16" fill="#fff" font-weight="normal">VP</text>
+<rect x="604" y="367" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="384" font-size="16" fill="#fff" font-weight="normal">VN</text>
+<rect x="604" y="411" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="428" font-size="16" fill="#fff" font-weight="normal">D34</text>
+<rect x="604" y="455" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="472" font-size="16" fill="#fff" font-weight="normal">D35</text>
+<rect x="604" y="499" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="516" font-size="16" fill="#fff" font-weight="bold">D32</text>
+<rect x="604" y="543" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="560" font-size="16" fill="#fff" font-weight="bold">D33</text>
+<rect x="604" y="587" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="604" font-size="16" fill="#fff" font-weight="bold">D25</text>
+<rect x="604" y="631" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="648" font-size="16" fill="#fff" font-weight="normal">D26</text>
+<rect x="604" y="675" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="692" font-size="16" fill="#fff" font-weight="bold">D27</text>
+<rect x="604" y="719" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="736" font-size="16" fill="#fff" font-weight="bold">D14</text>
+<rect x="604" y="763" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="780" font-size="16" fill="#fff" font-weight="normal">D12</text>
+<rect x="604" y="807" width="22" height="22" rx="3" fill="#d1d5db"/><text x="634" y="824" font-size="16" fill="#fff" font-weight="normal">D13</text>
+<rect x="604" y="851" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="868" font-size="16" fill="#fff" font-weight="bold">GND</text>
+<rect x="604" y="895" width="22" height="22" rx="3" fill="#facc15"/><text x="634" y="912" font-size="16" fill="#fff" font-weight="bold">VIN</text>
+<rect x="894" y="279" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="296" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D23</text>
+<rect x="894" y="323" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="340" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D22</text>
+<rect x="894" y="367" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="384" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">TX0</text>
+<rect x="894" y="411" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="428" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">RX0</text>
+<rect x="894" y="455" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="472" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D21</text>
+<rect x="894" y="499" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="516" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D19</text>
+<rect x="894" y="543" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="560" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D18</text>
+<rect x="894" y="587" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="604" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D5</text>
+<rect x="894" y="631" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="648" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">TX2</text>
+<rect x="894" y="675" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="692" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">RX2</text>
+<rect x="894" y="719" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="736" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">D4</text>
+<rect x="894" y="763" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="780" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D2</text>
+<rect x="894" y="807" width="22" height="22" rx="3" fill="#d1d5db"/><text x="886" y="824" text-anchor="end" font-size="16" fill="#fff" font-weight="normal">D15</text>
+<rect x="894" y="851" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="868" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">GND</text>
+<rect x="894" y="895" width="22" height="22" rx="3" fill="#facc15"/><text x="886" y="912" text-anchor="end" font-size="16" fill="#fff" font-weight="bold">3V3</text>
+<polyline points="604,862 560,862" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="512" y="848" width="48" height="28" rx="14" fill="#111"/><text x="536.0" y="868" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<polyline points="604,906 560,906" fill="none" stroke="#e11d1d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="522" y="892" width="38" height="28" rx="14" fill="#e11d1d"/><text x="541.0" y="912" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">5V</text>
+<polyline points="916,862 960,862" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="960" y="848" width="48" height="28" rx="14" fill="#111"/><text x="984.0" y="868" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<polyline points="916,906 960,906" fill="none" stroke="#f08c00" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="960" y="892" width="48" height="28" rx="14" fill="#f08c00"/><text x="984.0" y="912" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">3V3</text>
+<rect x="1060" y="130" width="90" height="530" rx="8" fill="#14532d"/>
+<rect x="1150" y="130" width="470" height="300" rx="10" fill="#15803d"/><rect x="1185" y="190" width="400" height="140" rx="6" fill="#1e3a8a"/>
+<text x="1205" y="250" font-family="Courier New,monospace" font-size="30" fill="#e0f2fe" font-weight="bold">☠ IP FISHER ☠</text><text x="1205" y="300" font-family="Courier New,monospace" font-size="30" fill="#e0f2fe">1/5 TP-Link</text>
+<text x="1385" y="395" text-anchor="middle" font-size="19" fill="#fff" font-weight="bold">LCD 1602 (I2C platasiz)</text>
+<rect x="1050" y="150" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="166" font-size="15" fill="#fff" font-weight="bold">1 VSS</text>
+<line x1="1142" y1="160" x2="1190" y2="160" stroke="#111" stroke-width="6"/>
+<rect x="1050" y="182" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="198" font-size="15" fill="#fff" font-weight="bold">2 VDD</text>
+<line x1="1142" y1="192" x2="1190" y2="192" stroke="#e11d1d" stroke-width="6"/>
+<rect x="1050" y="214" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="230" font-size="15" fill="#fff" font-weight="bold">3 V0</text>
+<rect x="1050" y="246" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="262" font-size="15" fill="#fff" font-weight="bold">4 RS</text>
+<rect x="1050" y="278" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="294" font-size="15" fill="#fff" font-weight="bold">5 RW</text>
+<line x1="1142" y1="288" x2="1190" y2="288" stroke="#111" stroke-width="6"/>
+<rect x="1050" y="310" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="326" font-size="15" fill="#fff" font-weight="bold">6 E</text>
+<rect x="1050" y="342" width="20" height="20" rx="3" fill="#9ca3af"/><text x="1076" y="358" font-size="15" fill="#fff" font-weight="bold">7 D0</text>
+<rect x="1050" y="374" width="20" height="20" rx="3" fill="#9ca3af"/><text x="1076" y="390" font-size="15" fill="#fff" font-weight="bold">8 D1</text>
+<rect x="1050" y="406" width="20" height="20" rx="3" fill="#9ca3af"/><text x="1076" y="422" font-size="15" fill="#fff" font-weight="bold">9 D2</text>
+<rect x="1050" y="438" width="20" height="20" rx="3" fill="#9ca3af"/><text x="1076" y="454" font-size="15" fill="#fff" font-weight="bold">10 D3</text>
+<rect x="1050" y="470" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="486" font-size="15" fill="#fff" font-weight="bold">11 D4</text>
+<rect x="1050" y="502" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="518" font-size="15" fill="#fff" font-weight="bold">12 D5</text>
+<rect x="1050" y="534" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="550" font-size="15" fill="#fff" font-weight="bold">13 D6</text>
+<rect x="1050" y="566" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="582" font-size="15" fill="#fff" font-weight="bold">14 D7</text>
+<rect x="1050" y="598" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="614" font-size="15" fill="#fff" font-weight="bold">15 A</text>
+<line x1="1142" y1="608" x2="1190" y2="608" stroke="#f08c00" stroke-width="6"/>
+<rect x="1190" y="594" width="48" height="28" rx="14" fill="#f08c00"/><text x="1214.0" y="614" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">3V3</text>
+<rect x="1050" y="630" width="20" height="20" rx="3" fill="#facc15"/><text x="1076" y="646" font-size="15" fill="#fff" font-weight="bold">16 K</text>
+<line x1="1142" y1="640" x2="1190" y2="640" stroke="#111" stroke-width="6"/>
+<rect x="1190" y="626" width="48" height="28" rx="14" fill="#111"/><text x="1214.0" y="646" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<rect x="1152" y="148" width="48" height="24" rx="12" fill="#111"/><text x="1176.0" y="165" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">GND</text>
+<rect x="1152" y="180" width="38" height="24" rx="12" fill="#e11d1d"/><text x="1171.0" y="197" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">5V</text>
+<rect x="1152" y="276" width="48" height="24" rx="12" fill="#111"/><text x="1176.0" y="293" text-anchor="middle" font-size="14" font-weight="bold" fill="#fff">GND</text>
+<text x="1160" y="357" font-size="14" fill="#bbf7d0">ulanmaydi</text>
+<text x="1160" y="389" font-size="14" fill="#bbf7d0">ulanmaydi</text>
+<text x="1160" y="421" font-size="14" fill="#bbf7d0">ulanmaydi</text>
+<text x="1160" y="453" font-size="14" fill="#555">ulanmaydi</text>
+<polyline points="916,290 1035,290 1035,320 1050,320" fill="none" stroke="#16a34a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="916,510 965,510 965,256 1050,256" fill="none" stroke="#1d63e1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="916,554 980,554 980,480 1050,480" fill="none" stroke="#0891b2" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="916,642 995,642 995,512 1050,512" fill="none" stroke="#9333ea" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="916,686 1010,686 1010,544 1050,544" fill="none" stroke="#92400e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="916,730 1025,730 1025,576 1050,576" fill="none" stroke="#0d9488" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604,598 560,598" fill="none" stroke="#db2777" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="482" y="584" width="78" height="28" rx="14" fill="#db2777"/><text x="521.0" y="604" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">LCD V0</text>
+<polyline points="1050,224 1020,224" fill="none" stroke="#db2777" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="972" y="210" width="48" height="28" rx="14" fill="#db2777"/><text x="996.0" y="230" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">D25</text>
+<rect x="280" y="420" width="40" height="40" rx="6" fill="#111"/><circle cx="300" cy="440" r="11" fill="#444"/>
+<text x="268" y="446" text-anchor="end" font-size="17" font-weight="bold" fill="#111">TEPA ▲</text>
+<polyline points="320,440 500,440 500,510 604,510" fill="none" stroke="#0f766e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="300,460 300,478" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="314" y="464" width="48" height="28" rx="14" fill="#111"/><text x="338.0" y="484" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<rect x="280" y="514" width="40" height="40" rx="6" fill="#111"/><circle cx="300" cy="534" r="11" fill="#444"/>
+<text x="268" y="540" text-anchor="end" font-size="17" font-weight="bold" fill="#111">PAST ▼</text>
+<polyline points="320,534 560,534 560,554 604,554" fill="none" stroke="#0f766e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="300,554 300,572" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="314" y="558" width="48" height="28" rx="14" fill="#111"/><text x="338.0" y="578" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<rect x="280" y="680" width="40" height="40" rx="6" fill="#111"/><circle cx="300" cy="700" r="11" fill="#444"/>
+<text x="268" y="706" text-anchor="end" font-size="17" font-weight="bold" fill="#111">ENTER ✔</text>
+<polyline points="320,700 500,700 500,686 604,686" fill="none" stroke="#0f766e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="300,720 300,738" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="314" y="724" width="48" height="28" rx="14" fill="#111"/><text x="338.0" y="744" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<rect x="280" y="860" width="40" height="40" rx="6" fill="#111"/><circle cx="300" cy="880" r="11" fill="#444"/>
+<text x="268" y="886" text-anchor="end" font-size="17" font-weight="bold" fill="#111">ORQAGA ↩</text>
+<polyline points="320,880 470,880 470,730 604,730" fill="none" stroke="#0f766e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="300,900 300,918" fill="none" stroke="#111" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="314" y="904" width="48" height="28" rx="14" fill="#111"/><text x="338.0" y="924" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GND</text>
+<text x="300" y="360" text-anchor="middle" font-size="15" fill="#555">Tugma: bir oyog'i GPIO ga,</text><text x="300" y="380" text-anchor="middle" font-size="15" fill="#555">qarama-qarshi burchakdagisi GND ga</text>
+<rect x="60" y="1050" width="900" height="300" rx="10" fill="#fff" stroke="#ccc"/>
+<text x="80" y="1080" font-size="20" font-weight="bold" fill="#111">Qisqa jadval</text>
+<text x="80" y="1112" font-size="16" fill="#111">LCD 1 VSS, 5 RW, 16 K</text><text x="340" y="1112" font-size="16" font-weight="bold" fill="#111">→ GND</text>
+<text x="80" y="1134" font-size="16" fill="#111">LCD 2 VDD</text><text x="340" y="1134" font-size="16" font-weight="bold" fill="#111">→ VIN (5V)</text>
+<text x="80" y="1156" font-size="16" fill="#111">LCD 3 V0</text><text x="340" y="1156" font-size="16" font-weight="bold" fill="#111">→ GPIO25 (kontrast)</text>
+<text x="80" y="1178" font-size="16" fill="#111">LCD 4 RS</text><text x="340" y="1178" font-size="16" font-weight="bold" fill="#111">→ GPIO19</text>
+<text x="80" y="1200" font-size="16" fill="#111">LCD 6 E</text><text x="340" y="1200" font-size="16" font-weight="bold" fill="#111">→ GPIO23</text>
+<text x="80" y="1222" font-size="16" fill="#111">LCD 11 D4</text><text x="340" y="1222" font-size="16" font-weight="bold" fill="#111">→ GPIO18</text>
+<text x="80" y="1244" font-size="16" fill="#111">LCD 12 D5</text><text x="340" y="1244" font-size="16" font-weight="bold" fill="#111">→ GPIO17 (TX2)</text>
+<text x="80" y="1266" font-size="16" fill="#111">LCD 13 D6</text><text x="340" y="1266" font-size="16" font-weight="bold" fill="#111">→ GPIO16 (RX2)</text>
+<text x="80" y="1288" font-size="16" fill="#111">LCD 14 D7</text><text x="340" y="1288" font-size="16" font-weight="bold" fill="#111">→ GPIO4</text>
+<text x="80" y="1310" font-size="16" fill="#111">LCD 15 A</text><text x="340" y="1310" font-size="16" font-weight="bold" fill="#111">→ 3V3</text>
+<text x="80" y="1332" font-size="16" fill="#111">LCD 7-10 (D0-D3)</text><text x="340" y="1332" font-size="16" font-weight="bold" fill="#111">→ ulanmaydi</text>
+<text x="600" y="1112" font-size="16" fill="#111">TEPA</text><text x="800" y="1112" font-size="16" font-weight="bold" fill="#111">→ GPIO32</text>
+<text x="600" y="1134" font-size="16" fill="#111">PAST</text><text x="800" y="1134" font-size="16" font-weight="bold" fill="#111">→ GPIO33</text>
+<text x="600" y="1156" font-size="16" fill="#111">ENTER</text><text x="800" y="1156" font-size="16" font-weight="bold" fill="#111">→ GPIO27</text>
+<text x="600" y="1178" font-size="16" fill="#111">ORQAGA</text><text x="800" y="1178" font-size="16" font-weight="bold" fill="#111">→ GPIO14</text>
+<text x="600" y="1200" font-size="16" fill="#111">Tugmalarning 2-oyog'i</text><text x="800" y="1200" font-size="16" font-weight="bold" fill="#111">→ GND</text>
+<text x="600" y="1222" font-size="16" fill="#111">LED</text><text x="800" y="1222" font-size="16" font-weight="bold" fill="#111">→ platadagi (GPIO2)</text>
+<text x="600" y="1270" font-size="14" fill="#b91c1c" font-weight="bold">Ekran bo'sh/qora kvadrat: TEPA ni bosib turib</text><text x="600" y="1290" font-size="14" fill="#b91c1c" font-weight="bold">EN ni bosing (kontrast tiklanadi),</text><text x="600" y="1310" font-size="14" fill="#b91c1c" font-weight="bold">keyin ORQAGA → Kontrast.</text>
+<text x="1300" y="1190" text-anchor="middle" font-size="15" fill="#555">Breadboard'da: ESP32 ning GND va VIN</text><text x="1300" y="1212" text-anchor="middle" font-size="15" fill="#555">pinlarini − va + chiziqlarga ulang,</text><text x="1300" y="1234" text-anchor="middle" font-size="15" fill="#555">GND/5V yorliqlarini o'sha chiziqlarga.</text>
 </svg>

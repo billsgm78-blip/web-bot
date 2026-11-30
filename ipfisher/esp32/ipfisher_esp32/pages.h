@@ -36,7 +36,7 @@ h1:after{color:#0ff;left:-2px;clip-path:inset(55% 0 0 0);animation:g2 3s infinit
 .bars{display:flex;align-items:flex-end;gap:2px;height:18px}.bars i{width:4px;background:#333}.bars i.on{background:#fff}
 .bars i:nth-child(1){height:25%}.bars i:nth-child(2){height:50%}.bars i:nth-child(3){height:75%}.bars i:nth-child(4){height:100%}
 .cl{margin-top:auto;background:none;border:1px solid #555;color:#fff;padding:12px;font:14px "Courier New",monospace;border-radius:4px}
-#st{flex:1;overflow:hidden;font-size:12px;line-height:1.45;color:#ddd;white-space:pre-wrap;word-break:break-all}#st .w{color:#fff;font-weight:bold}
+#st{flex:1;overflow:hidden;font-size:11px;line-height:1.3;color:#ddd;white-space:pre}
 .pg{height:16px;border:1px solid #fff;margin:10px 0 4px}.pg div{height:100%;width:0;background:repeating-linear-gradient(45deg,#fff 0 6px,#999 6px 12px)}
 .pc{display:flex;justify-content:space-between;font-size:12px}
 .box{margin:auto 0;text-align:center;border:2px solid #fff;padding:22px 14px;box-shadow:0 0 30px rgba(255,26,26,.7);animation:sh .4s 3}
@@ -79,50 +79,35 @@ function openWifi(){const b=$('nets');if(!nets.length)b.innerHTML='<div class="h
 else b.innerHTML=nets.map((n,i)=>{const s=n.r>=-55?4:n.r>=-67?3:n.r>=-78?2:1;return '<div class="net" data-i="'+i+'"><div class="bars">'+[1,2,3,4].map(k=>'<i class="'+(k<=s?'on':'')+'"></i>').join('')+'</div><div class="nm">'+esc(n.s)+'</div><div class="sec">'+(n.o?'OCHIQ':'&#128274; WPA2')+'</div></div>'}).join('');
 b.querySelectorAll('.net').forEach(e=>e.onclick=()=>crack(nets[+e.dataset.i]));show('wifi')}
 async function hackAnim(ssid, st, stgEl, T) {
-  const t0 = Date.now(), mac = () => hex(12).match(/../g).join(':'), bs = mac(), ch = 1 + rnd(11), E = esc(ssid);
-  let L = [];
-  const draw = () => { if (L.length > 80) L = L.slice(-80); st.innerHTML = L.join('\n'); st.scrollTop = st.scrollHeight; };
-  let goal = 0, pv = 0;
-  const tick = setInterval(() => { pv += (goal - pv) * 0.06; const p = Math.min(99, Math.floor(pv)); $('bar').style.width = p + '%'; $('pct').textContent = p + '%'; }, 100);
-  const S = [
-    ['TARMOQ KARTASI', 'airmon-ng start wlan0', ['[+] monitor rejim yoqildi: wlan0mon']],
-    ['NISHON QIDIRISH', 'airodump-ng --bssid ' + bs + ' -c ' + ch + ' wlan0mon', ['[*] nishon: "' + E + '"  CH ' + ch, '[*] ulangan qurilmalar qidirilmoqda...', '[+] ' + (2 + rnd(4)) + ' ta qurilma topildi']],
-    ['DEAUTH PAKETLAR', 'aireplay-ng --deauth 64 -a ' + bs + ' wlan0mon', ['[>] deauth paketlar yuborilmoqda... 64/64', '<span class="w">[+] WPA HANDSHAKE USHLANDI!</span>']],
-    ['HASH AJRATISH', 'hcxpcapngtool -o hash.22000 capture.cap', ['[+] PMKID: ' + hex(32).toLowerCase(), '[+] 1 ta hash saqlandi']],
-    ['BRUTE-FORCE', 'hashcat -m 22000 hash.22000 -a 3 ?d?d?d?d?d?d?d?d', 0],
-    ["LUG'AT HUJUMI", 'hashcat -m 22000 hash.22000 rockyou.txt', 0],
-    ['SHIFR OCHILMOQDA', 'hashcat --show hash.22000', ['<span class="w">[+] KALIT TOPILDI</span>', '[*] parol shifrdan chiqarilmoqda...']]
-  ];
-  const W = ['inject', 'pmkid', 'eapol', 'nonce', 'mic', 'ptk', 'gtk'];
-  for (let si = 0; si < S.length; si++) {
-    const [stg, cmd, outs] = S[si];
-    stgEl.textContent = stg; goal = (si + 1) / S.length * 100;
-    L.push('<span class="r">root@ipfisher:~#</span> '); const i = L.length - 1;
-    for (const c of cmd) { L[i] += esc(c); draw(); await sleep(14 + rnd(16)); }
-    await sleep(250);
-    if (outs) for (const o of outs) { L.push(o); draw(); await sleep(280 + rnd(220)); }
-    else {
-      const e = Date.now() + 1500 + rnd(400);
-      L.push('[*] tezlik: ' + (180 + rnd(400)) + ' kH/s  \u00b7  GPU#1 ' + (60 + rnd(30)) + '\u00b0C');
-      while (Date.now() < e) {
-        const q = rnd(10);
-        L.push(q < 6 ? '[' + W[rnd(W.length)] + '] try "' + hex(6 + rnd(5)).toLowerCase() + '" ... X' : q < 9 ? '0x' + hex(4) + '  ' + hex(8).match(/../g).join(' ') + '  ' + hex(8).match(/../g).join(' ') : '<span class="r">[FAIL] kalit ' + hex(16) + ' rad etildi</span>');
-        draw(); await sleep(90 + rnd(60));
-      }
-      L.push('[*] ' + (40 + rnd(55)) + '% ... davom etmoqda'); draw();
+  const stages = ['HANDSHAKE USHLANMOQDA', 'DEAUTH PAKETLAR', 'WPA KALIT TAHLILI', 'BRUTE-FORCE', "LUG'AT HUJUMI", 'SHIFR OCHILMOQDA'];
+  const words = ['inject', 'deauth', 'pmkid', 'eapol', 'nonce', 'mic', 'ptk', 'gtk', 'probe', 'beacon'];
+  const t0 = Date.now();
+  let lines = [];
+  while (Date.now() - t0 < T) {
+    const p = Math.min(99, Math.floor((Date.now() - t0) / T * 100));
+    $('bar').style.width = p + '%'; $('pct').textContent = p + '%';
+    stgEl.textContent = stages[Math.min(stages.length - 1, Math.floor(p / (100 / stages.length)))];
+    for (let k = 0, n = 1 + rnd(2); k < n; k++) {
+      const kind = rnd(10);
+      let l;
+      if (kind < 5) l = '0x' + hex(4) + '  ' + hex(8).match(/../g).join(' ') + '  ' + hex(8).match(/../g).join(' ') + '  ' + hex(6);
+      else if (kind < 8) l = '[' + words[rnd(words.length)] + '] ' + hex(12).match(/../g).join(':') + ' -> try "' + hex(4 + rnd(6)).toLowerCase() + '"';
+      else l = '<span class="r">[FAIL] kalit ' + hex(16) + ' rad etildi</span>';
+      lines.push(l);
     }
-    await sleep(200);
+    if (lines.length > 60) lines = lines.slice(-60);
+    st.innerHTML = lines.join('\n');
+    st.scrollTop = st.scrollHeight;
+    await sleep(110 + rnd(50));
   }
-  while (Date.now() - t0 < T) await sleep(50);
-  clearInterval(tick); $('bar').style.width = '100%'; $('pct').textContent = '100%';
 }
 async function crack(n){if(!n||busy)return;busy=true;hide('wifi');show('hack');buzz([30,40,30]);$('hs').textContent='NISHON: '+n.s;const st=$('st');st.innerHTML='';
 const pr=fetch('/api/crack?s='+encodeURIComponent(n.s),{cache:'no-store'}).then(r=>r.json()).catch(()=>({ok:false}));
 await hackAnim(n.s,st,$('stg'),HACK);
 const res=await pr;$('bar').style.width='100%';$('pct').textContent='100%';await sleep(250);hide('hack');const f=$('fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');buzz([200,80,200]);
 $('fS').textContent=n.s;if(res.ok){$('fL').textContent='\u2620 PAROL TOPILDI \u2620';$('fP').textContent=res.p||'(parolsiz)'}
-else if(n.o){$('fL').textContent='OCHIQ TARMOQ';$('fP').textContent='PAROL KERAK EMAS'}else{$('fL').textContent='\u2716 XATO';$('fP').textContent='HIMOYA JUDA KUCHLI'}
-show('found');out('<span class="w">[\u2713] '+esc(n.s)+' \u2192 '+(res.ok?'PAROL TOPILDI':'MUVAFFAQIYATSIZ')+'</span>');busy=false}
+else if(n.o){$('fL').textContent='OCHIQ TARMOQ';$('fP').textContent='PAROL KERAK EMAS'}else{$('fL').textContent='\u2716 URINISH QIYIN BO\'LDI';$('fP').textContent='PAROL TOPILMADI'}
+show('found');out('<span class="w">[\u2713] '+esc(n.s)+' \u2192 '+(res.ok?'PAROL TOPILDI':'URINISH QIYIN BO\'LDI')+'</span>');busy=false}
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('fP').textContent);$('cp').textContent='NUSXALANDI'}catch(e){$('cp').textContent='XATO'}setTimeout(()=>$('cp').textContent='NUSXA',1500)};
 async function run(raw){const c=raw.trim().toLowerCase();if(!c)return;out('<span class="r">&gt;</span> '+esc(raw));if(c==='/scan')return scan();
 if(c==='/wifi')return nets.length?openWifi():scan();if(c==='/help'){CMDS.forEach(([k,d])=>out('<span class="w">'+k+'</span> <span class="d">- '+d+'</span>'));return}
