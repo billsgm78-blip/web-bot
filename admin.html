@@ -3589,6 +3589,7 @@ html, body { background: var(--bg); }
                 toast(x.success ? '✅ Saqlandi' : (x.error || 'Xato'));
             } }),
             h('a', { class: 'act', href: '/sizuchun.html', target: '_blank', style: 'display:block;text-align:center;text-decoration:none;margin-top:10px', text: '💌 Sahifani ochish →' }),
+            h('a', { class: 'act', href: '/gullar.html?from=admin', target: '_blank', style: 'display:block;text-align:center;text-decoration:none;margin-top:10px', text: '🌸 Gullarni ochish →' }),
             h('button', { class: 'btn ghost', style: 'margin-top:10px', text: '🧪 Test (sanoq 220 soniyadan)', onclick: async function () {
                 var x = await admin('gift_test');
                 if (!x.success || !x.testKey) { toast(x.error || 'Xato'); return; }
