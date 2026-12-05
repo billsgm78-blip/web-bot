@@ -18,6 +18,7 @@
        backdrop-filter:blur(6px);transition:opacity .8s,transform .3s;box-shadow:0 0 24px rgba(255,79,163,.25)}
   .btn:hover{transform:scale(1.05);background:rgba(255,79,163,.22)}
   .hide,.btn.hide{opacity:0;pointer-events:none!important}
+  #giftBtn.hide,#flwBtn.hide{display:none}
   /* ---- countdown + gift ---- */
   .cd{position:fixed;left:50%;top:3.2vh;transform:translate(-50%,-14px);opacity:0;transition:opacity 1.4s,transform 1.4s;
       text-align:center;pointer-events:none;z-index:5;width:min(94vw,520px)}
@@ -55,7 +56,6 @@
   @keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .big{font-size:58px;line-height:1;margin-bottom:8px;animation:float 3s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  .flw{position:fixed;top:14px;right:14px;z-index:6;padding:10px 16px;font-size:13px;letter-spacing:.08em;transition:opacity .9s}
   .fov{position:fixed;inset:0;z-index:30;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
   .fov.on{opacity:1;pointer-events:auto}
   .fov iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -67,9 +67,8 @@
 <div class="bg"></div>
 <canvas id="c"></canvas>
 <div class="ui"><button id="open" class="btn">Konvertni oching ♡</button></div>
-<div class="ui"><button id="giftBtn" class="btn gift hide">🎁 Sovg'ani olish</button></div>
+<div class="ui" style="gap:10px;flex-wrap:wrap"><button id="giftBtn" class="btn gift hide">🎁 Sovg'ani olish</button><button id="flwBtn" class="btn hide">🌸 Gullarni ochish</button></div>
 
-<button id="flwBtn" class="btn flw hide">🌸 Gullar</button>
 <div id="fov" class="fov"></div>
 
 <div id="cd" class="cd">
