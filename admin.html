@@ -3730,6 +3730,7 @@ html, body { background: var(--bg); }
                 h('span', { class: 'kc' + (e.sub ? ' ok' : ' no'), text: e.sub ? '📣 Obuna ✓' : '📣 Obuna yo\'q' }),
                 h('span', { class: 'kc' + (e.msgs >= (c.need || 10) ? ' ok' : ''), text: '💬 ' + e.msgs + '/' + (c.need || 10) }),
                 e.bonus ? h('span', { class: 'kc ok', text: '👥 +' + e.bonus }) : null,
+                e.burns ? h('span', { class: 'kc no', title: 'Kanaldan chiqib ketgani uchun yozishmalari kuygan', text: '🔥 Kuydi: ' + e.burns }) : null,
                 h('span', { class: 'kc', text: '🕒 ' + fmtDate(e.joined) })
             ];
             var junkBox = e.junk ? h('div', { class: 'kks-junk' }, [

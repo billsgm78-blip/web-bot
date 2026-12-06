@@ -90,6 +90,7 @@ body.paused{overflow:hidden}
 .pbox .ref code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pbox .ref button{flex-shrink:0}
 .pause{grid-template-columns:minmax(0,1fr)}
+.burnline{margin:10px 0 0;font-size:13px;color:#ffc9a3;background:rgba(255,140,61,.1);border:1px solid rgba(255,140,61,.35);border-radius:10px;padding:8px 11px}
 </style>
 <script>
 // F12, Ctrl+Shift+I/J/C, Ctrl+U va o'ng tugma menyusi o'chirilgan
@@ -158,6 +159,7 @@ body.paused{overflow:hidden}
             <div class="t"><b>Telegram kanalga obuna</b><small>Majburiy · <span id="ch-name">kanal</span></small></div>
             <span class="okt hide" id="s1-ok">Obuna bo'ldingiz</span>
           </div>
+          <div class="burnline hide" id="burnline"></div>
           <div class="row" id="s1-btns">
             <a class="btn p" id="ch-link" href="#" target="_blank" rel="noopener">Obuna bo'lish</a>
             <button class="btn g" id="check" type="button">Tekshirish</button>
@@ -194,7 +196,7 @@ body.paused{overflow:hidden}
   <section class="rules">
     <h2>📜 Konkurs shartlari</h2>
     <ol>
-      <li><b>Kanalga obuna</b> — majburiy. Obunani Telegram bot tekshiradi; g'olib tanlanayotganda qayta tekshiriladi, obunadan chiqqan bo'lsangiz tanlovdan tushib qolasiz.</li>
+      <li><b>Kanalga obuna</b> — majburiy. Obunani Telegram bot tekshiradi va konkurs davomida <b>har soatda</b> qayta tekshiradi. <b>Kanaldan chiqib ketsangiz — yozishmalaringiz kuyadi</b> (0 ga tushadi), botdan va emailingizga xabar keladi; qayta obuna bo'lib, boshidan boshlaysiz.</li>
       <li><b>AI bilan <span class="need">10</span> ta ma'noli xabar</b> — saytda yoki ilovada. <span class="need">10</span> ta bo'lgach sanoq to'xtaydi.</li>
       <li><b>Har xabar orasida kamida <span class="gapm">3</span> daqiqa.</b> Tezroq yuborilgan xabar sanalmaydi (lekin aldash ham hisoblanmaydi) — shunchaki keyingisini kutib yozing.</li>
       <li><b>Kunlik AI limitingiz o'zgarmaydi</b> — konkurs xabarlari alohida sanaladi.</li>
@@ -325,6 +327,9 @@ body.paused{overflow:hidden}
     var gm = me.gapMin || 3; document.querySelectorAll('.gapm').forEach(function (x) { x.textContent = gm; });
     if (me.banAfter) document.querySelectorAll('.bann').forEach(function (x) { x.textContent = me.banAfter; });
     gapUntil = me.nextIn ? Date.now() + me.nextIn * 1000 : 0; tickGap();
+    var bl = $('burnline');
+    if (me.burnedAt && !me.subscribed && !me.banned) { bl.textContent = '🔥 Kanaldan chiqib ketganingiz uchun yozishmalaringiz kuydi (0 ga tushdi). Qayta obuna bo‘ling, «Tekshirish»ni bosing va boshidan boshlang.'; bl.classList.remove('hide'); }
+    else bl.classList.add('hide');
     var jl = $('junkline');
     if (me.junk && !me.banned) { jl.textContent = '⚠️ Sanalmagan bema‘ni xabarlar: ' + me.junk + '/' + (me.banAfter || 10) + ' — ' + (me.banAfter || 10) + ' taga yetsa konkursdan chetlatilasiz.'; jl.classList.remove('hide'); }
     else jl.classList.add('hide');
