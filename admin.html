@@ -3647,7 +3647,8 @@ html, body { background: var(--bg); }
         ].map(function (x) { return h('div', { class: 'kpi' }, [h('b', { text: String(x[1] == null ? 0 : x[1]) }), h('small', { text: x[0] })]); })));
 
         // sozlamalar
-        var on = !!c.on;
+        var on = !!c.on, nt = c.notify !== false;
+        var swN = h('div', { class: 'switch' + (nt ? ' ok' : ''), role: 'switch', onclick: function () { nt = !nt; swN.className = 'switch' + (nt ? ' ok' : ''); } });
         var sw = h('div', { class: 'switch' + (on ? ' ok' : ''), role: 'switch', onclick: function () { on = !on; sw.className = 'switch' + (on ? ' ok' : ''); } });
         var ch = h('input', { class: 'inp mono', placeholder: '@kanal_nomi' }); ch.value = c.channel || '';
         var link = h('input', { class: 'inp', placeholder: 'https://t.me/+... (yopiq kanal bo\'lsa)' }); link.value = c.link || '';
@@ -3658,6 +3659,7 @@ html, body { background: var(--bg); }
         view.appendChild(h('div', { class: 'h', text: '⚙️ Sozlamalar' }));
         view.appendChild(h('div', { class: 'card form kks-form' }, [
             h('div', { class: 'chk', style: 'margin-bottom:12px' }, [sw, h('span', { text: 'Konkurs yoqilgan (saytda, ilovada va botda «Sovg\'ali o\'yin» chiqadi)' })]),
+            h('div', { class: 'chk', style: 'margin-bottom:12px' }, [swN, h('span', { text: '📲 Adminga Telegramdan xabar: yangi qatnashchi, obuna, shartni bajardi, aldashga urinish, avtomatik chetlatish, do\'st bonusi' })]),
             h('div', { class: 'form-row' }, [
                 h('label', { class: 'lb' }, ['📣 Majburiy kanal', ch, h('small', { text: '@username yoki t.me havolasi. Botni kanalga ADMIN qiling!' })]),
                 h('label', { class: 'lb' }, ['🔗 Kanal havolasi (ixtiyoriy)', link, h('small', { text: 'Yopiq kanal uchun taklif havolasi' })]),
@@ -3670,7 +3672,7 @@ html, body { background: var(--bg); }
             ]),
             h('div', { class: 'kks-btns', style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px' }, [
                 h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
-                    var x = await admin('kks_save', { on: on, channel: ch.value, link: link.value, prize: parseInt(prize.value, 10) || 0, need: parseInt(need.value, 10) || 10, start: fromLocal(st.value), end: fromLocal(en.value) });
+                    var x = await admin('kks_save', { on: on, notify: nt, channel: ch.value, link: link.value, prize: parseInt(prize.value, 10) || 0, need: parseInt(need.value, 10) || 10, start: fromLocal(st.value), end: fromLocal(en.value) });
                     toast(x.success ? '✅ Saqlandi' : (x.error || 'Xato')); if (x.success) vKks(view);
                 } }),
                 h('button', { class: 'btn ghost', text: '🔎 Bot kanalda adminmi?', onclick: async function () {
@@ -3730,7 +3732,7 @@ html, body { background: var(--bg); }
 
         view.appendChild(h('div', { class: 'h', text: '🧹 Yangi konkurs' }));
         view.appendChild(h('div', { class: 'card' }, [
-            h('small', { style: 'display:block;color:var(--muted);margin-bottom:10px', text: "Sanalmaydigan xabarlar: juda qisqa, bitta so'z («salom», «rahmat» — sanalmaydi, lekin aldash hisoblanmaydi), bir xil harflar («aaaa», «cc»), ma'nosiz harflar, takroriy, " + '4 soniyadan tez. ' + (j.flagAfter || 3) + " marta shunday bo'lsa — «Shubhali»." }),
+            h('small', { style: 'display:block;color:var(--muted);margin-bottom:10px', text: "Sanalmaydigan xabarlar: bema'ni harflar («a», «bc», «cc»), bir xil harflar, ma'nosiz to'plamlar, takroriy. «salom», «rahmat» kabi bitta so'z va " + (j.gapMin || 3) + " daqiqa o'tmasdan yozilgan xabar ham sanalmaydi, lekin aldash hisoblanmaydi. " + (j.flagAfter || 3) + " ta bema'ni xabar — «Shubhali», " + (j.banAfter || 10) + " ta — avtomatik chetlatiladi (sizga Telegramdan xabar keladi)." }),
             h('button', { class: 'btn ghost danger', text: '🗑 Barcha qatnashchilarni o\'chirish', onclick: async function () {
                 var v = await dialog({ title: 'Hammasini o\'chirish', text: "Barcha qatnashchilar, hisoblar va g'olib o'chadi. Tasdiqlash uchun TOZALASH deb yozing.", fields: [{ label: 'Tasdiqlash so\'zi', placeholder: 'TOZALASH' }], ok: "O'chirish", danger: true });
                 if (!v) return;

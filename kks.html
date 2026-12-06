@@ -68,7 +68,25 @@ button{font:inherit}
 .note{font-size:12px;color:#8d93a3;line-height:1.5;max-width:760px;margin:0}
 .win{border-radius:18px;padding:16px;background:linear-gradient(90deg,rgba(61,123,255,.18),rgba(255,77,61,.16));border:1px solid #ff4d3d;font-size:15px;line-height:1.45}
 .hide{display:none!important}
+
+.gapline{margin-top:10px;font-size:13px;color:#9db8ff;background:rgba(61,123,255,.1);border:1px solid rgba(61,123,255,.3);border-radius:10px;padding:8px 11px}
+.junkline{margin-top:8px;font-size:13px;color:#ffb4ab;background:rgba(255,77,61,.1);border:1px solid rgba(255,77,61,.3);border-radius:10px;padding:8px 11px}
+.rules{position:relative;z-index:1;margin:22px 0 10px;padding:20px 22px;border-radius:18px;background:rgba(18,21,29,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.rules h2{margin:0 0 10px;font-size:18px}
+.rules ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#c9cedb;font-size:14px;line-height:1.5}
+.rules b{color:#eef0f5}
+@media(max-width:600px){.rules{padding:16px 14px}.rules ol{font-size:13.5px;padding-left:18px}}
 </style>
+<script>
+// F12, Ctrl+Shift+I/J/C, Ctrl+U va o'ng tugma menyusi o'chirilgan
+(function(){
+  document.addEventListener('keydown',function(e){
+    var k=(e.key||'').toLowerCase(), c=e.ctrlKey||e.metaKey;
+    if(e.key==='F12'||e.keyCode===123||(c&&e.shiftKey&&(k==='i'||k==='j'||k==='c'))||(c&&e.altKey&&(k==='i'||k==='j'||k==='c'))||(c&&k==='u')||(c&&k==='s')){e.preventDefault();e.stopPropagation();return false;}
+  },true);
+  document.addEventListener('contextmenu',function(e){e.preventDefault();},true);
+})();
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true">
@@ -126,10 +144,12 @@ button{font:inherit}
         <div class="card">
           <div class="head">
             <div class="num" id="n2">2</div>
-            <div class="t"><b>AI bilan <span class="need">10</span> ta yozishish</b><small>Ma'noli savollar sanaladi · <span class="need">10</span> tadan keyin sanoq to'xtaydi</small></div>
+            <div class="t"><b>AI bilan <span class="need">10</span> ta yozishish</b><small>Ma'noli savollar · har biri orasida kamida <span class="gapm">3</span> daqiqa · <span class="need">10</span> tadan keyin sanoq to'xtaydi</small></div>
             <div class="count"><b id="msgs">0</b><span>/<span class="need">10</span></span></div>
           </div>
           <div class="bar"><i id="bar"></i></div>
+          <div class="gapline hide" id="gapline">⏱ Keyingi xabar <b id="gap-left">3:00</b> dan keyin sanaladi</div>
+          <div class="junkline hide" id="junkline"></div>
           <div class="row"><a class="btn w" id="chat-link" href="https://www.bilolsai.uz/">AI bilan yozishish</a></div>
         </div>
 
@@ -138,7 +158,7 @@ button{font:inherit}
         <div class="card">
           <div class="head">
             <div class="num" style="background:#ff4d3d">+1</div>
-            <div class="t"><b>Do'st taklif qiling — +1 imkoniyat</b><small id="ref-sub">Taklif qilgan do'stingiz AI bilan 5 marta yozishsa, g'olib tanlovida sizga qo'shimcha imkoniyat beriladi.</small></div>
+            <div class="t"><b>Do'st taklif qiling — +1 imkoniyat</b><small id="ref-sub">Taklif qilgan do'stingiz kanalga obuna bo'lib, AI bilan 5 marta yozishsa, g'olib tanlovida sizga qo'shimcha imkoniyat beriladi.</small></div>
           </div>
           <div class="ref hide" id="ref-box"><code id="ref-url"></code><button type="button" id="ref-copy">Nusxa</button></div>
           <div class="row"><a class="btn g hide" id="ref-share" href="#" target="_blank" rel="noopener">Do'stga yuborish</a></div>
@@ -148,7 +168,19 @@ button{font:inherit}
     </section>
   </div>
 
-  <p class="note">«a», «b», «bc», «cc» kabi bema'ni, juda qisqa yoki takroriy xabarlar sanalmaydi va bunday urinishlar Control panelda belgilanadi. Kunlik bepul AI xabar limiti o'zgarmaydi. Do'st taklif qilish uchun bonus — taklif qilingan do'st AI bilan <span id="ref-need">5</span> marta yozishgandan keyin beriladi. G'olib tasodifiy tanlanadi; tanlov paytida kanalga obuna qayta tekshiriladi.</p>
+  <section class="rules">
+    <h2>📜 Konkurs shartlari</h2>
+    <ol>
+      <li><b>Kanalga obuna</b> — majburiy. Obunani Telegram bot tekshiradi; g'olib tanlanayotganda qayta tekshiriladi, obunadan chiqqan bo'lsangiz tanlovdan tushib qolasiz.</li>
+      <li><b>AI bilan <span class="need">10</span> ta ma'noli xabar</b> — saytda yoki ilovada. <span class="need">10</span> ta bo'lgach sanoq to'xtaydi.</li>
+      <li><b>Har xabar orasida kamida <span class="gapm">3</span> daqiqa.</b> Tezroq yuborilgan xabar sanalmaydi (lekin aldash ham hisoblanmaydi) — shunchaki keyingisini kutib yozing.</li>
+      <li><b>Kunlik AI limitingiz o'zgarmaydi</b> — konkurs xabarlari alohida sanaladi.</li>
+      <li><b>Sanalmaydi:</b> «a», «b», «bc», «cc» kabi bema'ni harflar, bir xil harflar, ma'nosiz to'plamlar va takroriy xabarlar. «salom», «rahmat» kabi bitta so'z ham sanalmaydi, lekin aldash hisoblanmaydi.</li>
+      <li><b>Aldashga urinish:</b> <span class="flagn">3</span> ta bema'ni xabar — «shubhali» deb belgilanadi, <span class="bann">10</span> tasi — konkursdan <b>avtomatik chetlatiladi</b>.</li>
+      <li><b>+1 imkoniyat:</b> bot orqali taklif qilgan do'stingiz kanalga obuna bo'lib, AI bilan <span id="ref-need">5</span> marta ma'noli yozishsa, g'olib tanlovida sizga qo'shimcha imkoniyat (chipta) beriladi. Konkursdan oldin kelgan do'stlar hisoblanmaydi.</li>
+      <li><b>G'olib tasodifiy tanlanadi</b> — shartni bajarganlar orasidan. Natija shu sahifada e'lon qilinadi, g'olib bilan admin Telegram orqali bog'lanadi.</li>
+    </ol>
+  </section>
 </main>
 
 <script>
@@ -227,6 +259,16 @@ button{font:inherit}
     el.innerHTML = '<b>' + esc(title) + '</b><br><span>' + esc(text) + '</span>';
   }
 
+  var gapUntil = 0;
+  function tickGap() {
+    var left = Math.max(0, Math.round((gapUntil - Date.now()) / 1000)), gl = $('gapline');
+    if (!gl) return;
+    if (!left) { gl.classList.add('hide'); return; }
+    $('gap-left').textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+    gl.classList.remove('hide');
+  }
+  setInterval(tickGap, 1000);
+
   function paintMe(me) {
     if (!me) return;
     if (me.name) { $('me-name').textContent = me.name; $('me-name').classList.remove('hide'); }
@@ -240,13 +282,19 @@ button{font:inherit}
     $('s1-btns').classList.toggle('hide', !!me.subscribed);
     $('chances').textContent = me.chances || 1; $('chances-chip').classList.remove('hide');
     $('ref-need').textContent = me.refNeed || 5;
-    $('ref-sub').textContent = 'Taklif qilgan do‘stingiz AI bilan ' + (me.refNeed || 5) + ' marta yozishsa, g‘olib tanlovida sizga qo‘shimcha imkoniyat beriladi.';
+    $('ref-sub').textContent = 'Taklif qilgan do‘stingiz kanalga obuna bo‘lib, AI bilan ' + (me.refNeed || 5) + ' marta yozishsa, g‘olib tanlovida sizga qo‘shimcha imkoniyat beriladi.';
     if (me.refUrl) {
       $('ref-url').textContent = me.refUrl; $('ref-box').classList.remove('hide');
       $('ref-share').href = 'https://t.me/share/url?url=' + encodeURIComponent(me.refUrl) + '&text=' + encodeURIComponent('Bilols AI konkursi: ' + money(st && st.prize) + ' so‘m sovg‘a! 🎁 Qo‘shiling:');
       $('ref-share').classList.remove('hide');
     }
     $('ref-stat').textContent = (me.refsDone || me.refsWaiting) ? ('Bonus berildi: ' + (me.refsDone || 0) + ' · Yozishyapti: ' + (me.refsWaiting || 0)) : '';
+    var gm = me.gapMin || 3; document.querySelectorAll('.gapm').forEach(function (x) { x.textContent = gm; });
+    if (me.banAfter) document.querySelectorAll('.bann').forEach(function (x) { x.textContent = me.banAfter; });
+    gapUntil = me.nextIn ? Date.now() + me.nextIn * 1000 : 0; tickGap();
+    var jl = $('junkline');
+    if (me.junk && !me.banned) { jl.textContent = '⚠️ Sanalmagan bema‘ni xabarlar: ' + me.junk + '/' + (me.banAfter || 10) + ' — ' + (me.banAfter || 10) + ' taga yetsa konkursdan chetlatilasiz.'; jl.classList.remove('hide'); }
+    else jl.classList.add('hide');
     if (me.banned) return setStatus('err', 'Siz konkursdan chetlatilgansiz', 'Savollar bo‘lsa, admin bilan bog‘laning.');
     if (me.winner) return setStatus('ok', 'Siz g‘olibsiz! 🎉', 'Admin siz bilan Telegram orqali bog‘lanadi.');
     if (me.qualified) return setStatus('ok', 'Siz konkurs qatnashchisisiz!', 'G‘oliblar e‘lon qilinganda Telegram orqali xabar olasiz. Imkoniyatlaringiz: ' + (me.chances || 1) + '.');
