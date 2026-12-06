@@ -80,7 +80,7 @@ button{font:inherit}
 
 <main class="wrap">
   <div class="top">
-    <a class="brand" href="/"><span class="logo">B</span>Bilols AI</a>
+    <a class="brand" href="https://www.bilolsai.uz/"><span class="logo">B</span>Bilols AI</a>
     <div class="row" style="flex:none">
       <span class="pill">kks.bilolsai.uz</span>
       <span class="pill hide" id="me-name"></span>
@@ -103,9 +103,9 @@ button{font:inherit}
 
     <section class="col">
       <div class="card hide" id="login-card">
-        <div class="head"><div class="t"><b>Qatnashish uchun hisobingizga kiring</b><small>Saytda kirgan bo'lsangiz, shu brauzerda sahifani qayta oching. Telegram orqali — parolsiz.</small></div></div>
+        <div class="head"><div class="t"><b>Qatnashish uchun hisobingizga kiring</b><small>Saytga kiring va menyudagi «Sovg'ali o'yin» qatorini bosing — shu yerga avtomatik qaytasiz. Telegram orqali — parolsiz.</small></div></div>
         <div class="row">
-          <a class="btn p" href="/">Saytda kirish</a>
+          <a class="btn p" href="https://www.bilolsai.uz/">Saytda kirish</a>
           <a class="btn g" id="bot-link" href="https://t.me/" target="_blank" rel="noopener">Telegram'da ochish</a>
         </div>
       </div>
@@ -130,7 +130,7 @@ button{font:inherit}
             <div class="count"><b id="msgs">0</b><span>/<span class="need">10</span></span></div>
           </div>
           <div class="bar"><i id="bar"></i></div>
-          <div class="row"><a class="btn w" id="chat-link" href="/">AI bilan yozishish</a></div>
+          <div class="row"><a class="btn w" id="chat-link" href="https://www.bilolsai.uz/">AI bilan yozishish</a></div>
         </div>
 
         <div class="status" id="status"><b>Hali qatnashchi emassiz</b><br><span>Ikkala shart bajarilgach avtomatik ro'yxatga qo'shilasiz.</span></div>
@@ -163,8 +163,29 @@ button{font:inherit}
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function auth() {
     if (TG) return { tg: TG.initData };
-    var ph = (ls('bilol_ai_phone') || ls('ba_phone')).replace(/\D/g, ''), pw = ls('bilol_ai_password') || ls('ba_pass');
+    var ph = (ls('kks_phone') || ls('bilol_ai_phone') || ls('ba_phone')).replace(/\D/g, ''), pw = ls('kks_pass') || ls('bilol_ai_password') || ls('ba_pass');
     return ph && pw ? { phone: ph, password: pw } : null;
+  }
+  // Konkurs doim kks.bilolsai.uz da ochiladi. www saytidan kelinsa — akkaunt bir martalik kod bilan o'tkaziladi
+  // (www va kks alohida domen: brauzer xotirasi umumiy emas).
+  var KKS_HOST = 'kks.bilolsai.uz';
+  if (!TG && /(^|\.)bilolsai\.uz$/.test(location.hostname) && location.hostname !== KKS_HOST) {
+    document.documentElement.style.visibility = 'hidden';
+    var a0 = auth();
+    var go = function (code) { location.replace('https://' + KKS_HOST + '/' + (code ? '#h=' + encodeURIComponent(code) : '')); };
+    if (!a0) go('');
+    else fetch(API + '/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a0) })
+      .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
+    return;
+  }
+  var claimed = Promise.resolve();
+  var hm = /[#&]h=([^&]+)/.exec(location.hash || '');
+  if (hm) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    claimed = fetch(API + '/api/kks/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: decodeURIComponent(hm[1]) }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.success && j.token) { try { localStorage.setItem('kks_phone', j.phone); localStorage.setItem('kks_pass', j.token); } catch (e) {} }
+      }).catch(function () {});
   }
   function post(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -232,7 +253,10 @@ button{font:inherit}
     }
     $('steps').classList.remove('hide');
     post('/api/kks/me', Object.assign({ join: !!join }, a)).then(function (j) {
-      if (j.__status === 403) { $('login-card').classList.remove('hide'); $('steps').classList.add('hide'); return; }
+      if (j.__status === 403) {
+        try { localStorage.removeItem('kks_phone'); localStorage.removeItem('kks_pass'); } catch (e) {}
+        $('login-card').classList.remove('hide'); $('steps').classList.add('hide'); return;
+      }
       if (j.success === false && !j.prize) return;
       paintState(j); paintMe(j.me);
     });
@@ -268,7 +292,7 @@ button{font:inherit}
   }
   setInterval(tick, 1000);
 
-  fetch(API + '/api/kks/state').then(function (r) { return r.json(); }).then(function (j) { paintState(j); tick(); load(j.active); }).catch(function () { load(false); });
+  fetch(API + '/api/kks/state').then(function (r) { return r.json(); }).then(function (j) { paintState(j); tick(); claimed.then(function () { load(j.active); }); }).catch(function () { claimed.then(function () { load(false); }); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && auth()) load(st && st.active); });
 })();
 </script>
