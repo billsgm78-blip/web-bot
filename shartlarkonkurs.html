@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Konkurs shartlari va qo'llanma — Bilols AI</title>
+<meta name="description" content="Bilols AI sovg'ali o'yini: hisob ochish, qatnashish, kanalga obuna, AI bilan yozishish, do'st taklif qilish va sovrinni olish — qadam-baqadam.">
+<meta name="theme-color" content="#0b0d12">
+<meta property="og:title" content="Bilols AI konkursi — qanday qatnashaman?">
+<meta property="og:description" content="Qadam-baqadam qo'llanma: hisob ochishdan sovrinni kartaga olishgacha.">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0d12;color:#eef0f5;font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+a{color:#7fa6ff}
+.bg{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none;overflow:hidden;font-weight:900;font-size:clamp(72px,11vw,150px);letter-spacing:-3px;line-height:1;z-index:0}
+.bg div{display:flex;width:max-content;white-space:nowrap;animation:run 22s linear infinite}
+.bg div:nth-child(2n){animation:runr 26s linear infinite}
+.bg .b{color:rgba(61,123,255,.07)}.bg .r{color:rgba(255,77,61,.06)}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes runr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.bg div{animation:none}}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#eef0f5;text-decoration:none}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3d7bff,#ff4d3d);display:grid;place-items:center;font-weight:900;color:#fff}
+.pill{font-size:13px;color:#c6cad5;border:1px solid #2b303c;border-radius:999px;padding:7px 12px;text-decoration:none;background:rgba(18,21,29,.7)}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.05;letter-spacing:-1.5px;margin:0 0 12px}
+h1 span{background:linear-gradient(90deg,#3d7bff,#ff4d3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:17px;line-height:1.55;color:#c6cad5;margin:0 0 18px;max-width:680px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(18,21,29,.85);border:1px solid #2b303c;color:#c6cad5}
+.chip b{color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.p{background:#3d7bff;color:#fff}.btn.r{background:#ff4d3d;color:#fff}.btn.g{background:rgba(18,21,29,.85);border-color:#353b49;color:#eef0f5}
+.btn:hover{filter:brightness(1.1);color:#fff}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:0 0 30px}
+.toc a{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(18,21,29,.85);border:1px solid #232835;color:#dfe3ec;text-decoration:none;font-size:14px;font-weight:600}
+.toc a:hover{border-color:#3d7bff}
+.toc i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:#1c2230;font-size:12px;font-weight:800;color:#9db8ff;flex:none}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 34px}
+.sum div{padding:16px;border-radius:16px;background:rgba(18,21,29,.88);border:1px solid #232835}
+.sum .ic{display:block;font-size:26px;margin-bottom:6px}
+.sum span b{color:#fff}
+.sum .ic{font-style:normal}
+.sum span{font-size:14px;color:#c6cad5;line-height:1.45}
+.step{position:relative;margin:0 0 18px;padding:22px 22px 20px;border-radius:20px;background:rgba(18,21,29,.9);border:1px solid #232835;scroll-margin-top:16px}
+.step h2{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:21px;letter-spacing:-.4px}
+.n{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#3d7bff;color:#fff;font-weight:900;font-size:17px;flex:none}
+.n.r{background:#ff4d3d}.n.y{background:#ffb020;color:#1a1300}.n.g{background:#22c55e}
+.step p,.step li{font-size:15.5px;line-height:1.6;color:#d3d7e1}
+.step p{margin:0 0 10px}
+.step ol,.step ul{margin:0 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.step b{color:#fff}
+.kbd{display:inline-block;padding:1px 8px;border-radius:7px;background:#1c2230;border:1px solid #2f3646;font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+.tip,.warn,.ok{margin:12px 0 0;padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.55}
+.tip{background:rgba(61,123,255,.1);border:1px solid rgba(61,123,255,.3);color:#cdddff}
+.warn{background:rgba(255,77,61,.09);border:1px solid rgba(255,77,61,.32);color:#ffd2cc}
+.ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);color:#c9f5d8}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.ex div{padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.6}
+.ex .good{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.28)}
+.ex .bad{background:rgba(255,77,61,.07);border:1px solid rgba(255,77,61,.28)}
+.ex b{display:block;margin-bottom:4px}
+.ex code{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#fff}
+.tbl{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14.5px}
+.tbl td{padding:10px 8px;border-top:1px solid #232835;vertical-align:top;color:#d3d7e1;line-height:1.5}
+.tbl td:first-child{white-space:nowrap;font-weight:700;color:#fff;width:1%}
+.faq details{margin:0 0 8px;border-radius:14px;background:rgba(18,21,29,.9);border:1px solid #232835}
+.faq summary{cursor:pointer;padding:15px 16px;font-weight:700;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';color:#7fa6ff;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:'–'}
+.faq p{margin:0;padding:0 16px 15px;font-size:15px;line-height:1.6;color:#c6cad5}
+h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
+.foot{margin-top:30px;text-align:center;color:#8d93a3;font-size:13px}
+@media (max-width:640px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .sum{grid-template-columns:1fr}
+  .ex{grid-template-columns:1fr}
+  .step{padding:18px 16px}
+  .step h2{font-size:19px}
+  .cta .btn{flex:1 1 100%}
+  .tbl td:first-child{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="b">SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · </div>
+  <div class="r">67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · </div>
+  <div class="b">SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · </div>
+</div>
+
+<main class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><span class="logo">B</span>Bilols AI</a>
+    <a class="pill" href="https://kks.bilolsai.uz/">🎁 Konkursga o'tish</a>
+  </div>
+
+  <h1>Konkursda <span>qanday qatnashaman?</span></h1>
+  <p class="lead">Hammasi oddiy. Quyida hisob ochishdan tortib sovrinni kartangizga olishgacha bo'lgan har bir qadamni oddiy tilda, rasmsiz ham tushunarli qilib yozdik. Boshidan oxirigacha o'qib chiqing — 5 daqiqa vaqt oladi.</p>
+  <div class="chips">
+    <div class="chip">💰 Sovrin: <b id="d-prize">67 000</b> so'm</div>
+    <div class="chip">📣 Kanal: <b id="d-channel">—</b></div>
+    <div class="chip" id="d-end-chip">⏰ Tugashi: <b id="d-end">—</b></div>
+  </div>
+  <div class="cta">
+    <a class="btn r" href="https://kks.bilolsai.uz/">🎁 Konkursni ochish</a>
+    <a class="btn p" href="https://t.me/Bilolsai_bot?start=kks" target="_blank" rel="noopener">✈️ Telegram botni ochish</a>
+  </div>
+
+  <div class="sum">
+    <div><i class="ic">1️⃣</i><span><b>Hisob oching</b> — Telegram bot orqali, 1 daqiqada.</span></div>
+    <div><i class="ic">2️⃣</i><span><b>Kanalga obuna bo'ling</b> va konkurs sahifasida «Tekshirish»ni bosing.</span></div>
+    <div><i class="ic">3️⃣</i><span><b>AI bilan <span class="d-need">10</span> ta ma'noli savol</b> yozing — har biri orasida 3 daqiqa.</span></div>
+  </div>
+
+  <nav class="toc" aria-label="Mundarija">
+    <a href="#s1"><i>1</i>Telegram botga kirish</a>
+    <a href="#s2"><i>2</i>Saytda hisob ochish</a>
+    <a href="#s3"><i>3</i>Konkurs sahifasini ochish</a>
+    <a href="#s4"><i>4</i>Kanalga obuna</a>
+    <a href="#s5"><i>5</i>AI bilan yozishish</a>
+    <a href="#s6"><i>6</i>Do'st taklif qilish (+1)</a>
+    <a href="#s7"><i>7</i>G'olib va sovrin</a>
+    <a href="#qoida"><i>!</i>Qoidalar va taqiqlar</a>
+    <a href="#xabar"><i>✉</i>Qanday xabarlar keladi</a>
+    <a href="#faq"><i>?</i>Savol-javoblar</a>
+  </nav>
+
+  <section class="step" id="s1">
+    <h2><span class="n">1</span>Telegram botga kiring</h2>
+    <p>Konkurs Telegram orqali tekshiriladi, shuning uchun avval botimizga kirish <b>shart</b>.</p>
+    <ol>
+      <li>Telegramni oching va <a href="https://t.me/Bilolsai_bot" target="_blank" rel="noopener"><b>@Bilolsai_bot</b></a> ni toping (yoki shu havolani bosing).</li>
+      <li>Pastdagi <span class="kbd">START</span> (yoki <span class="kbd">/start</span>) tugmasini bosing.</li>
+      <li>Tilni tanlang: <span class="kbd">O'zbekcha</span>.</li>
+      <li>Bot so'raganda pastdagi <span class="kbd">📱 Telefon raqamni yuborish</span> tugmasini bosing. Raqamni qo'lda yozish kerak emas — tugma o'zi yuboradi.</li>
+    </ol>
+    <div class="ok">✅ Tayyor! Shu bilan hisobingiz ochildi. Endi botda pastda qizil <span class="kbd">🎁 Konkurs</span> tugmasi chiqadi.</div>
+    <div class="tip">💡 Tugmalar ko'rinmasa — xabar yozish joyidagi <b>⌨️</b> (klaviatura) belgisini bosing.</div>
+  </section>
+
+  <section class="step" id="s2">
+    <h2><span class="n">2</span>Saytda hisob ochish (ixtiyoriy, lekin qulay)</h2>
+    <p>AI bilan saytda (<a href="https://www.bilolsai.uz/">bilolsai.uz</a>) yoki ilovada yozishasiz. Buning uchun saytga ham kiring:</p>
+    <ol>
+      <li><a href="https://www.bilolsai.uz/">www.bilolsai.uz</a> ni oching va <span class="kbd">Ro'yxatdan o'tish</span> bo'limini tanlang.</li>
+      <li><b>Ismingiz</b>, <b>telefon raqamingiz</b> (+998 bilan, botga yuborgan raqam bilan bir xil!) va o'zingiz o'ylab topgan <b>parol</b>ni yozing.</li>
+      <li>«Maxfiylik siyosati»ga rozilik belgisini qo'ying va tugmani bosing.</li>
+      <li>Telegram botga <b>4 xonali kod</b> keladi — uni saytdagi maydonga yozing.</li>
+    </ol>
+    <div class="ok">✅ Hisob ochildi — sayt sizni avtomatik ichkariga kiritadi.</div>
+    <div class="tip">💡 Botda allaqachon ro'yxatdan o'tgan bo'lsangiz, saytda <span class="kbd">Kirish</span> bo'limiga telefon va yangi parol yozing — birinchi kirishda parol o'rnatiladi, tasdiqlash kodi botga keladi.</div>
+    <div class="warn">⚠️ Kod faqat <b>@Bilolsai_bot</b> ga keladi. Kod kelmasa: botni bloklamaganingizni va 1-qadamni bajarganingizni tekshiring.</div>
+  </section>
+
+  <section class="step" id="s3">
+    <h2><span class="n">3</span>Konkurs sahifasini oching</h2>
+    <p>Konkurs sahifasi — <a href="https://kks.bilolsai.uz/"><b>kks.bilolsai.uz</b></a>. Unga 3 xil yo'l bilan kirasiz:</p>
+    <ul>
+      <li><b>Botdan:</b> pastdagi qizil <span class="kbd">🎁 Konkurs</span> tugmasi → <span class="kbd">🎁 Konkursni ochish</span>. Bu yo'lda parol ham kerak emas.</li>
+      <li><b>Saytdan:</b> chap menyu (yoki akkaunt menyusi) → <span class="kbd">🎁 Sovg'ali o'yin</span>.</li>
+      <li><b>To'g'ridan-to'g'ri:</b> brauzerda <b>kks.bilolsai.uz</b> ni yozing. Kirmagan bo'lsangiz <span class="kbd">Saytda kirish</span>ni bosing — kirgach sahifa o'zi qaytadi.</li>
+    </ul>
+    <div class="ok">✅ Sahifani birinchi marta ochganingizda konkursga avtomatik qo'shilasiz.</div>
+  </section>
+
+  <section class="step" id="s4">
+    <h2><span class="n">4</span>Kanalga obuna bo'ling</h2>
+    <ol>
+      <li>Konkurs sahifasida <span class="kbd">Obuna bo'lish</span> ni bosing — kanal <b id="d-channel2">kanal</b> ochiladi.</li>
+      <li>Kanalda <span class="kbd">Join / Qo'shilish</span> ni bosing.</li>
+      <li>Konkurs sahifasiga qayting va <span class="kbd">Tekshirish</span> ni bosing.</li>
+    </ol>
+    <div class="ok">✅ «Obuna bo'ldingiz» yozuvi chiqsa — 1-shart bajarildi.</div>
+    <div class="warn">🔥 <b>Diqqat:</b> konkurs davomida bot obunangizni <b>har soatda</b> tekshiradi. Kanaldan chiqib ketsangiz — <b>yozishmalaringiz kuyadi</b> (hisob 0 ga tushadi) va boshidan boshlaysiz. Bu haqda botdan va emailingizga xabar keladi.</div>
+  </section>
+
+  <section class="step" id="s5">
+    <h2><span class="n">5</span><span>AI bilan <span class="d-need">10</span> ta ma'noli xabar yozing</span></h2>
+    <p>Saytda yoki ilovada AI bilan oddiy suhbatlashing — savol bering, maslahat so'rang, matn yozdiring. Har bir to'g'ri xabar konkursga sanaladi.</p>
+    <ul>
+      <li><b>Har xabar orasida kamida 3 daqiqa</b> bo'lsin. Tezroq yozsangiz xabar sanalmaydi (lekin jarima ham yo'q) — konkurs sahifasida taymer ko'rinadi.</li>
+      <li><b><span class="d-need">10</span> ta bo'lgach</b> sanoq to'xtaydi — undan ortig'i shart emas.</li>
+      <li>Konkurs xabarlari <b>kunlik AI limitingizni kamaytirmaydi</b>.</li>
+      <li>Har xabardan keyin bot sizga yozadi: <b>«✅ sanaldi 4/10»</b> yoki <b>«❌ sanalmadi»</b> va sababi.</li>
+    </ul>
+    <div class="ex">
+      <div class="good"><b>✅ Sanaladi</b>
+        <code>Python nima va u nimaga kerak?</code><br>
+        <code>Ertalabki yugurish foydalimi?</code><br>
+        <code>Ingliz tilini qanday tez o'rgansam bo'ladi?</code></div>
+      <div class="bad"><b>❌ Sanalmaydi</b>
+        <code>a</code>, <code>b</code>, <code>bc</code>, <code>cc</code>, <code>aaaa</code> — bema'ni<br>
+        <code>asdfgh</code> — ma'nosiz harflar<br>
+        bir xil savolni qayta yozish — takror<br>
+        <code>salom</code>, <code>rahmat</code> — bitta so'z (jarimasiz)</div>
+    </div>
+    <div class="ok">✅ Obuna + <span class="d-need">10</span> ta xabar = siz <b>qatnashchisiz</b>! Sahifada «Siz konkurs qatnashchisisiz!» chiqadi.</div>
+  </section>
+
+  <section class="step" id="s6">
+    <h2><span class="n r">+1</span>Do'st taklif qiling — yutish imkoniyatingiz oshadi</h2>
+    <ol>
+      <li>Konkurs sahifasidagi <b>shaxsiy havolangizni</b> nusxalang yoki <span class="kbd">Do'stga yuborish</span> ni bosing.</li>
+      <li>Do'stingiz shu havola orqali botga kiradi va ro'yxatdan o'tadi.</li>
+      <li>U <b>kanalga obuna bo'lib</b>, AI bilan <b>5 ta</b> ma'noli xabar yozsa — sizga <b>+1 imkoniyat</b> (qo'shimcha chipta) beriladi. Bot sizga xabar qiladi.</li>
+    </ol>
+    <div class="tip">💡 Har bir do'st — bitta qo'shimcha chipta. 3 ta do'st = 4 ta imkoniyat. Konkurs boshlanishidan oldin kelgan do'stlar hisoblanmaydi.</div>
+  </section>
+
+  <section class="step" id="s7">
+    <h2><span class="n y">🏆</span>G'olib qanday tanlanadi va pul qanday olinadi</h2>
+    <ol>
+      <li>Konkurs tugagach, admin shartni bajarganlar orasidan <b>tasodifiy</b> g'olibni tanlaydi (do'st taklif qilganlarda chipta ko'proq).</li>
+      <li>Tanlash paytida kanal obunasi <b>yana tekshiriladi</b> — chiqib ketgan bo'lsa tanlovdan tushib qoladi.</li>
+      <li>G'olibga <b>botdan va emailga</b> xabar keladi, natija konkurs sahifasida e'lon qilinadi.</li>
+      <li>G'olib konkurs sahifasida <b>karta raqami</b> (16 ta raqam: Uzcard, Humo, Visa…) va <b>ism-familiyasini</b> (kartadagidek) kiritadi.</li>
+      <li>Admin sovrinni kartaga tashlaydi — <b>«✅ Sovrin kartangizga tashlandi»</b> xabari botga va emailga keladi.</li>
+    </ol>
+    <div class="warn">🔒 Karta raqamini faqat konkurs sahifasiga kiriting. Biz hech qachon karta <b>parolini, SMS kodini yoki CVV</b> ni so'ramaymiz — kim so'rasa, u firibgar.</div>
+  </section>
+
+  <section class="step" id="qoida">
+    <h2><span class="n r">!</span>Qoidalar va taqiqlar</h2>
+    <table class="tbl">
+      <tr><td>🚩 3 ta bema'ni xabar</td><td>«Shubhali» deb belgilanadi, admin ko'radi.</td></tr>
+      <tr><td>⛔ 10 ta bema'ni xabar</td><td>Konkursdan <b>avtomatik chetlatilasiz</b>.</td></tr>
+      <tr><td>🔥 Kanaldan chiqish</td><td>Yozishmalar <b>kuyadi</b> (0 ga tushadi). Qayta obuna bo'lib, boshidan boshlaysiz.</td></tr>
+      <tr><td>⏱ 3 daqiqa</td><td>Xabarlar orasida 3 daqiqa o'tmasa sanalmaydi (jarimasiz).</td></tr>
+      <tr><td>👥 Bitta odam — bitta hisob</td><td>Bir nechta hisob ochib qatnashish taqiqlanadi; aniqlansa chetlatiladi.</td></tr>
+      <tr><td>🛠 Texnik to'xtatish</td><td>Admin konkursni vaqtincha to'xtatishi mumkin — natijalar saqlanadi, do'st taklifi ishlayveradi.</td></tr>
+    </table>
+  </section>
+
+  <section class="step" id="xabar">
+    <h2><span class="n g">✉</span>Botdan qanday xabarlar keladi</h2>
+    <table class="tbl">
+      <tr><td>✅ Sanaldi — 4/10</td><td>Xabaringiz konkursga qo'shildi. Keyingisi 3 daqiqadan keyin sanaladi.</td></tr>
+      <tr><td>⏱ Sanalmadi</td><td>3 daqiqa o'tmagan — ko'rsatilgan vaqtdan keyin yozing.</td></tr>
+      <tr><td>❌ Sanalmadi</td><td>Bema'ni xabar. Bema'ni xabarlar hisobi: x/10.</td></tr>
+      <tr><td>🔥 Yozishmalar kuydi</td><td>Kanaldan chiqib ketgansiz — qayta obuna bo'ling.</td></tr>
+      <tr><td>👥 +1 imkoniyat</td><td>Taklif qilgan do'stingiz shartni bajardi.</td></tr>
+      <tr><td>🏆 Siz g'olibsiz</td><td>Konkurs sahifasida kartangizni kiriting.</td></tr>
+      <tr><td>✅ Sovrin tashlandi</td><td>Pul kartangizga o'tkazildi.</td></tr>
+    </table>
+  </section>
+
+  <h3 class="sec" id="faq">❓ Savol-javoblar</h3>
+  <div class="faq">
+    <details><summary>Qatnashish pullikmi?</summary><p>Yo'q, mutlaqo bepul. Faqat kanalga obuna bo'lish va AI bilan yozishish kerak.</p></details>
+    <details><summary>Telegramim yo'q, qatnasha olamanmi?</summary><p>Afsuski yo'q: kanal obunasi va xabarlar Telegram bot orqali tekshiriladi. Telegramni o'rnatib, @Bilolsai_bot ga kiring.</p></details>
+    <details><summary>«Saytda kirish» bosilsa yana shu oyna chiqyapti</summary><p>Sahifani yangilang (Ctrl+F5) yoki botdagi «🎁 Konkurs» tugmasi orqali oching — u yerda parol ham kerak emas.</p></details>
+    <details><summary>«Tekshirish»ni bosdim, «Obuna topilmadi» deyapti</summary><p>Kanalga aynan Telegram hisobingiz bilan qo'shilganingizni, «Join» bosilganini tekshiring va 10–20 soniyadan keyin qayta bosing. «Telegram bot bilan bog'lanmagan» desa — avval 1-qadamni bajaring.</p></details>
+    <details><summary>Xabarim nega sanalmadi?</summary><p>Bot sababini yozadi: juda qisqa, bema'ni harflar, takror yoki 3 daqiqa o'tmagan. Oddiy, to'liq savol yozing va 3 daqiqa kuting.</p></details>
+    <details><summary>Telegram botdagi AI bilan yozishsam sanaladimi?</summary><p>Hozircha konkursga sayt (bilolsai.uz) va ilovadagi AI xabarlari sanaladi.</p></details>
+    <details><summary>Kunlik limitim tugab qolsa-chi?</summary><p>Konkurs xabarlari limitni kamaytirmaydi, lekin AI javob berishi uchun limitingiz bo'lishi kerak. Limit har kuni yangilanadi.</p></details>
+    <details><summary>Bir nechta g'olib bo'ladimi?</summary><p>Har bir konkursda bitta g'olib tasodifiy tanlanadi. Do'st taklif qilib imkoniyatingizni oshiring.</p></details>
+    <details><summary>G'olib bo'lsam pulni qachon olaman?</summary><p>Kartangizni kiritganingizdan keyin admin pulni tashlaydi va sizga botdan hamda emailga xabar keladi.</p></details>
+    <details><summary>Savolim bor, kimga yozaman?</summary><p>Botda <b>/admin</b> buyrug'ini yuboring yoki saytdagi qo'llab-quvvatlash bo'limiga yozing.</p></details>
+  </div>
+
+  <div class="cta" style="margin-top:28px">
+    <a class="btn r" href="https://kks.bilolsai.uz/">🎁 Konkursda qatnashish</a>
+    <a class="btn g" href="https://t.me/Bilolsai_bot?start=kks" target="_blank" rel="noopener">✈️ @Bilolsai_bot</a>
+  </div>
+  <p class="foot">© Bilols AI · <a href="/maxfiylik">Maxfiylik siyosati</a></p>
+</main>
+
+<script>
+(function () {
+  var API = 'https://bilolsai-api.onrender.com';
+  function money(n) { return Number(n || 0).toLocaleString('ru-RU').replace(/\s/g, ' '); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  fetch(API + '/api/kks/state').then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.success) return;
+    document.getElementById('d-prize').textContent = money(j.prize);
+    if (j.channel) { document.getElementById('d-channel').textContent = j.channel; document.getElementById('d-channel2').textContent = j.channel; }
+    document.querySelectorAll('.d-need').forEach(function (e) { e.textContent = j.need || 10; });
+    if (j.end) { var d = new Date(j.end * 1000); document.getElementById('d-end').textContent = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    else document.getElementById('d-end-chip').style.display = 'none';
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

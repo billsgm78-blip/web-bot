@@ -9,6 +9,14 @@
       "destination": "/kks.html"
     },
     {
+      "source": "/konkurs-shartlari",
+      "destination": "/shartlarkonkurs.html"
+    },
+    {
+      "source": "/shartlarkonkurs",
+      "destination": "/shartlarkonkurs.html"
+    },
+    {
       "source": "/cookie",
       "destination": "/cookie.html"
     },
