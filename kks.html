@@ -76,6 +76,20 @@ button{font:inherit}
 .rules ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;color:#c9cedb;font-size:14px;line-height:1.5}
 .rules b{color:#eef0f5}
 @media(max-width:600px){.rules{padding:16px 14px}.rules ol{font-size:13.5px;padding-left:18px}}
+
+.pause{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(8,10,15,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pause.hide{display:none}
+body.paused{overflow:hidden}
+.pbox{width:min(460px,100%);text-align:center;padding:28px 22px;border-radius:22px;background:#12151d;border:1px solid rgba(255,77,61,.35);box-shadow:0 30px 80px -30px rgba(255,77,61,.45)}
+.pic{font-size:44px;line-height:1;margin-bottom:10px}
+.pbox h2{margin:0 0 10px;font-size:22px}
+.pbox p{margin:0 0 10px;color:#c9cedb;font-size:15px;line-height:1.5}
+.pbox .psub{color:#8d93a3;font-size:13px}
+.pbox{box-sizing:border-box;max-width:100%;min-width:0}
+.pbox .ref{margin-top:12px;text-align:left;display:flex;min-width:0;max-width:100%}
+.pbox .ref code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbox .ref button{flex-shrink:0}
+.pause{grid-template-columns:minmax(0,1fr)}
 </style>
 <script>
 // F12, Ctrl+Shift+I/J/C, Ctrl+U va o'ng tugma menyusi o'chirilgan
@@ -96,6 +110,15 @@ button{font:inherit}
   <div class="r">67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · 67 · SIX SEVEN · </div>
 </div>
 
+<div class="pause hide" id="pause" role="alertdialog" aria-live="assertive">
+  <div class="pbox">
+    <div class="pic">🛠</div>
+    <h2>Konkurs vaqtincha to'xtatilgan</h2>
+    <p id="pause-msg">Konkursda texnik ishlar olib borilmoqda. Tez orada qaytamiz 🙏</p>
+    <p class="psub">Hisobingiz va natijalaringiz saqlanib qoladi. Do'st taklif qilish ishlashda davom etadi.</p>
+    <div class="ref hide" id="p-ref"><code id="p-ref-url"></code><button type="button" id="p-ref-copy">Nusxa</button></div>
+  </div>
+</div>
 <main class="wrap">
   <div class="top">
     <a class="brand" href="https://www.bilolsai.uz/"><span class="logo">B</span>Bilols AI</a>
@@ -237,8 +260,17 @@ button{font:inherit}
 
   var st = null, endAt = 0, skew = 0;
 
+  var wasPaused = false;
+  function paintPause(j) {
+    var on = !!j.paused;
+    $('pause').classList.toggle('hide', !on);
+    document.body.classList.toggle('paused', on);
+    if (on && j.pauseMsg) $('pause-msg').textContent = j.pauseMsg;
+    if (wasPaused && !on) load(j.active);       // qayta yoqildi — holatni yangilaymiz
+    wasPaused = on;
+  }
   function paintState(j) {
-    st = j;
+    st = j; paintPause(j);
     $('prize').innerHTML = money(j.prize) + ' <small>so‘m</small>';
     $('parts').textContent = j.participants == null ? '—' : j.participants;
     document.querySelectorAll('.need').forEach(function (e) { e.textContent = j.need || 10; });
@@ -283,6 +315,7 @@ button{font:inherit}
     $('chances').textContent = me.chances || 1; $('chances-chip').classList.remove('hide');
     $('ref-need').textContent = me.refNeed || 5;
     $('ref-sub').textContent = 'Taklif qilgan do‘stingiz kanalga obuna bo‘lib, AI bilan ' + (me.refNeed || 5) + ' marta yozishsa, g‘olib tanlovida sizga qo‘shimcha imkoniyat beriladi.';
+    if (me.refUrl) { $('p-ref-url').textContent = me.refUrl; $('p-ref').classList.remove('hide'); }
     if (me.refUrl) {
       $('ref-url').textContent = me.refUrl; $('ref-box').classList.remove('hide');
       $('ref-share').href = 'https://t.me/share/url?url=' + encodeURIComponent(me.refUrl) + '&text=' + encodeURIComponent('Bilols AI konkursi: ' + money(st && st.prize) + ' so‘m sovg‘a! 🎁 Qo‘shiling:');
@@ -314,6 +347,7 @@ button{font:inherit}
         $('login-card').classList.remove('hide'); $('steps').classList.add('hide'); return;
       }
       if (j.success === false && !j.prize) return;
+      if (j.paused) { paintState(j); if (j.me) paintMe(j.me); return; }
       paintState(j); paintMe(j.me);
     });
   }
@@ -323,6 +357,7 @@ button{font:inherit}
     var b = this; b.disabled = true; b.textContent = 'Tekshirilmoqda…';
     post('/api/kks/check', a).then(function (j) {
       b.disabled = false; b.textContent = 'Tekshirish';
+      if (j.paused) { paintState(j); return; }
       if (j.me) paintMe(j.me);
       if (j.needBot && j.botUrl) { setStatus('err', 'Telegram bot bilan bog‘lanmagan', j.error); openLink(j.botUrl); return; }
       if (!j.subscribed) setStatus('err', 'Obuna topilmadi', j.error || 'Kanalga obuna bo‘ling va qayta tekshiring.');
@@ -338,6 +373,15 @@ button{font:inherit}
     });
   };
   $('bot-link').href = BOT + '?start=kks';
+  $('p-ref-copy').onclick = function () {
+    var t = $('p-ref-url').textContent, b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Nusxalandi'; setTimeout(function () { b.textContent = 'Nusxa'; }, 1600); }).catch(function () {});
+  };
+  // texnik to'xtatishni darhol sezish: sahifa ochiq turganda holat har 3 soniyada tekshiriladi
+  setInterval(function () {
+    if (document.hidden) return;
+    fetch(API + '/api/kks/state', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.success) paintState(j); }).catch(function () {});
+  }, 3000);
 
   function tick() {
     if (!endAt) { $('timer-chip').classList.add('hide'); return; }

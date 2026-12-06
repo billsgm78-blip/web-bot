@@ -520,6 +520,12 @@ select.inp option { background: #12151c; color: var(--text); }
     .ag-m { max-width: 92%; font-size: 14px; }
 }
 
+
+.kks-pause { border-color: rgba(251,191,36,.25); }
+.kks-pause.on { border-color: rgba(244,63,94,.55); background: rgba(244,63,94,.08); }
+.kks-ph-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.kks-ph-row .btn { white-space: nowrap; }
+@media (max-width: 600px) { .kks-ph-row .btn { width: 100%; } }
 /* konkurs qatnashchilari — kompyuter va telefon */
 .kks-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 12px; align-items: start; padding: 14px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.02); }
 .kks-row.st-bad { background: rgba(244,63,94,.06); border-color: rgba(244,63,94,.28); }
@@ -3619,7 +3625,7 @@ html, body { background: var(--bg); }
         // holat va g'olib
         view.appendChild(h('div', { class: 'card kks-head', style: 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px' }, [
             h('div', {}, [
-                h('b', { text: (j.active ? '🟢 Konkurs faol' : (c.on ? '🟡 Yoqilgan, lekin vaqt oralig\'idan tashqarida' : '⚪ Konkurs o\'chiq')) + ' · ' + money(c.prize) + " so'm" }),
+                h('b', { text: (c.pause && j.active ? '🛠 Texnik to\'xtatilgan' : j.active ? '🟢 Konkurs faol' : (c.on ? '🟡 Yoqilgan, lekin vaqt oralig\'idan tashqarida' : '⚪ Konkurs o\'chiq')) + ' · ' + money(c.prize) + " so'm" }),
                 h('small', { style: 'display:block;color:var(--muted);margin-top:4px', text: (c.end ? 'Tugashi: ' + fmtDate(c.end) + ' · ' : '') + 'Sahifa: kks.bilolsai.uz (www.bilolsai.uz/kks)' })
             ]),
             h('div', { class: 'kks-btns', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
@@ -3632,6 +3638,27 @@ html, body { background: var(--bg); }
                     vKks(view);
                 } })
             ])
+        ]));
+        // 🛠 texnik to'xtatish — bir bosishda darhol: sayt sahifasi va botdagi konkurs bloklanadi, referal ishlayveradi
+        var paused = !!c.pause;
+        var pMsg = h('input', { class: 'inp', placeholder: 'Foydalanuvchilarga ko\'rinadigan matn' }); pMsg.value = c.pause_msg || '';
+        view.appendChild(h('div', { class: 'card kks-pause' + (paused ? ' on' : ''), style: 'margin-bottom:14px' }, [
+            h('div', { class: 'kks-ph-row' }, [
+                h('div', {}, [
+                    h('b', { text: paused ? '🛠 Texnik to\'xtatish YOQILGAN' : '🛠 Texnik to\'xtatish' }),
+                    h('small', { style: 'display:block;color:var(--muted);margin-top:4px', text: paused
+                        ? 'Sahifa (kks.bilolsai.uz) va botdagi «Konkurs» tugmasi bloklangan, xabarlar sanalmayapti. Do\'st taklifi (referal) ishlayapti.'
+                        : 'Bosilsa — darhol: sayt sahifasi va botdagi konkurs to\'xtaydi, xabarlar sanalmaydi. Do\'st taklifi (referal) ishlashda davom etadi. Natijalar saqlanadi.' })
+                ]),
+                h('button', { class: 'btn' + (paused ? '' : ' danger'), text: paused ? '▶️ Davom ettirish' : '⏸ To\'xtatish', onclick: async function () {
+                    var btn = this; btn.disabled = true;
+                    var x = await admin('kks_pause', { pause: !paused, msg: pMsg.value });
+                    btn.disabled = false;
+                    toast(x.success ? (!paused ? '🛠 Konkurs to\'xtatildi' : '▶️ Konkurs davom etyapti') : (x.error || 'Xato'));
+                    if (x.success) vKks(view);
+                } })
+            ]),
+            h('label', { class: 'lb', style: 'margin-top:10px' }, ['💬 To\'xtatish matni', pMsg])
         ]));
         if (w.mask) view.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px;border-color:rgba(255,77,61,.55);background:linear-gradient(90deg,rgba(61,123,255,.14),rgba(255,77,61,.12))' }, [
             h('b', { text: '🏆 G\'olib: ' + (w.name || '') + ' · ' }), h('span', { class: 'mono copy', text: '+' + (w.phone || ''), title: 'Nusxa olish', onclick: function () { try { navigator.clipboard.writeText('+' + w.phone); toast('Nusxalandi'); } catch (e) {} } }),
