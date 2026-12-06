@@ -3545,6 +3545,10 @@ window.addEventListener('message', function (e) {
                 </div>
                 <button type="button" class="new-chat-btn" id="new-chat-btn"><span>＋</span> <b id="lang-new-chat">Yangi suhbat</b></button>
                 <div class="chat-list" id="chat-list"></div>
+                <a class="drawer-support" id="drawer-kks" href="/kks" style="display:none;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(255,77,61,.45);background:linear-gradient(90deg,rgba(61,123,255,.16),rgba(255,77,61,.13))">
+                    <span class="ds-ico">🎁</span>
+                    <span class="ds-text"><b>Sovg'ali o'yin</b><small id="drawer-kks-sub">Konkursda qatnashing</small></span>
+                </a>
                 <button type="button" class="drawer-support" id="drawer-support">
                     <span class="ds-ico">💬</span>
                     <span class="ds-text"><b id="lang-ds-title">Yordam — admin bilan chat</b><small id="ds-status">Savol, taklif yoki muammo</small></span>
@@ -9012,8 +9016,11 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
         // Konkurs faol bo'lsa — "Sovg'ali o'yin" qatori ko'rinadi (kks.bilolsai.uz)
         fetch(((typeof RAILWAY_URL !== 'undefined' && RAILWAY_URL) || 'https://bilolsai-api.onrender.com') + '/api/kks/state')
             .then(function (r) { return r.json(); }).then(function (j) {
-                var b = $('cg-kks'); if (!b || !j || !j.active) return;
-                b.style.display = ''; b.querySelector('.cg-kks-b').textContent = String(j.prize || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+                if (!j || !j.active) return;
+                var pz = String(j.prize || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+                var dk = $('drawer-kks'); if (dk) { dk.style.display = ''; $('drawer-kks-sub').textContent = pz + " so'm · konkursda qatnashing"; }
+                var b = $('cg-kks'); if (!b) return;
+                b.style.display = ''; b.querySelector('.cg-kks-b').textContent = pz;
             }).catch(function () {});
         var hero = document.createElement('div'); hero.className = 'cg-hero cg-only'; hero.id = 'cg-hero';
         hero.innerHTML = '<button type="button" class="cg-pill" id="cg-pill"></button>' + MARK() + '<h2 id="cg-title"></h2>';
@@ -12853,5 +12860,19 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
 })();
 </script>
 <link rel="stylesheet" href="/neon-skin.css?v=2">
+<script>
+/* Konkurs: kks.bilolsai.uz dan «Saytda kirish» bosilgan bo'lsa — kirgandan keyin o'zi konkursga qaytaradi (30 daqiqa amal qiladi) */
+(function () {
+    var t = 0; try { t = +localStorage.getItem('kks_return') || 0; } catch (e) { return; }
+    if (!t) return;
+    if (Date.now() - t > 30 * 60000) { try { localStorage.removeItem('kks_return'); } catch (e) {} return; }
+    var iv = setInterval(function () {
+        var ph = '', pw = '';
+        try { ph = localStorage.getItem('bilol_ai_phone') || ''; pw = localStorage.getItem('bilol_ai_password') || ''; } catch (e) {}
+        if (ph && pw) { clearInterval(iv); try { localStorage.removeItem('kks_return'); } catch (e) {} location.href = '/kks'; }
+        else if (Date.now() - t > 30 * 60000) { clearInterval(iv); try { localStorage.removeItem('kks_return'); } catch (e) {} }
+    }, 800);
+})();
+</script>
 </body>
 </html>

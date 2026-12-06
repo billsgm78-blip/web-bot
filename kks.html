@@ -103,9 +103,9 @@ button{font:inherit}
 
     <section class="col">
       <div class="card hide" id="login-card">
-        <div class="head"><div class="t"><b>Qatnashish uchun hisobingizga kiring</b><small>Saytga kiring va menyudagi «Sovg'ali o'yin» qatorini bosing — shu yerga avtomatik qaytasiz. Telegram orqali — parolsiz.</small></div></div>
+        <div class="head"><div class="t"><b>Qatnashish uchun hisobingizga kiring</b><small>Tugmani bosing va saytda kiring — kirgandan keyin shu yerga avtomatik qaytasiz. Telegram orqali — parolsiz.</small></div></div>
         <div class="row">
-          <a class="btn p" href="https://www.bilolsai.uz/">Saytda kirish</a>
+          <a class="btn p" href="https://www.bilolsai.uz/kks">Saytda kirish</a>
           <a class="btn g" id="bot-link" href="https://t.me/" target="_blank" rel="noopener">Telegram'da ochish</a>
         </div>
       </div>
@@ -173,7 +173,11 @@ button{font:inherit}
     document.documentElement.style.visibility = 'hidden';
     var a0 = auth();
     var go = function (code) { location.replace('https://' + KKS_HOST + '/kks' + (code ? '#h=' + encodeURIComponent(code) : '')); };
-    if (!a0) go('');
+    if (!a0) {      // saytda kirilmagan: kirish sahifasiga, kirgach bosh sahifa o'zi shu yerga qaytaradi
+      try { localStorage.setItem('kks_return', String(Date.now())); } catch (e) {}
+      location.replace('/');
+      return;
+    }
     else fetch(API + '/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a0) })
       .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
     return;
