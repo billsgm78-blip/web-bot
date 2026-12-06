@@ -8897,6 +8897,10 @@ html[data-design="premium"] body .cg-nav { flex-direction: column; gap: 1px; mar
 .cg-nav button, .cg-foot button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent; color: var(--cg-ink); font: inherit; font-size: 14px; font-weight: 500;
     padding: 9px 10px; border-radius: 10px; cursor: pointer; text-align: left; }
 .cg-nav button:hover, .cg-foot button:hover { background: rgba(0, 0, 0, .045); }
+.cg-foot button#cg-kks { background: linear-gradient(90deg, rgba(61, 123, 255, .16), rgba(255, 77, 61, .13)); box-shadow: inset 0 0 0 1px rgba(255, 77, 61, .35); font-weight: 700; }
+.cg-foot button#cg-kks svg { color: #ff4d3d; }
+.cg-foot button#cg-kks span { flex: 1; text-align: left; }
+.cg-kks-b { font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #ff4d3d; border-radius: 999px; padding: 2px 7px; }
 .cg-nav svg, .cg-foot svg { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--cg-ink2); }
 html[data-design="premium"] body .chat-list { gap: 0 !important; }
 html[data-design="premium"] body .ci-group { color: var(--cg-mute) !important; font-size: 11px; padding: 12px 10px 4px; }
@@ -9001,9 +9005,16 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
         foot.innerHTML = '<button type="button" data-k="shop">' + ic('<path d="M3 7h18l-1.5 11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><path d="M8 7a4 4 0 0 1 8 0"/>') + '<span></span></button>' +
             '<button type="button" data-k="apk">' + ic('<path d="M12 3v12M7 10l5 5 5-5"/><rect x="6" y="18" width="12" height="3" rx="1.5"/>') + '<span></span></button>' +
             '<button type="button" data-k="mh">' + ic('<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/>') + '<span></span></button>' +
+            '<button type="button" data-k="kks" id="cg-kks" style="display:none">' + ic('<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/>') + '<span></span><em class="cg-kks-b"></em></button>' +
             '<button type="button" data-k="set">' + ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>') + '<span></span></button>' +
             '<button type="button" class="cg-user" data-k="me"><span class="cg-ava"></span><div><b></b><small></small></div>' + ic('<path d="m7 15 5 5 5-5M7 9l5-5 5 5"/>') + '</button>';
         panel.appendChild(foot);
+        // Konkurs faol bo'lsa — "Sovg'ali o'yin" qatori ko'rinadi (kks.bilolsai.uz)
+        fetch(((typeof RAILWAY_URL !== 'undefined' && RAILWAY_URL) || 'https://bilolsai-api.onrender.com') + '/api/kks/state')
+            .then(function (r) { return r.json(); }).then(function (j) {
+                var b = $('cg-kks'); if (!b || !j || !j.active) return;
+                b.style.display = ''; b.querySelector('.cg-kks-b').textContent = String(j.prize || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            }).catch(function () {});
         var hero = document.createElement('div'); hero.className = 'cg-hero cg-only'; hero.id = 'cg-hero';
         hero.innerHTML = '<button type="button" class="cg-pill" id="cg-pill"></button>' + MARK() + '<h2 id="cg-title"></h2>';
         cs.insertBefore(hero, bar);
@@ -9018,6 +9029,7 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
             else if (k === 'apk') { close(); if (window.__isIOS) { location.href = '/iphone'; return; } window.__openSettingsHub ? window.__openSettingsHub('apk') : (location.href = '/apkyuklash'); }
             else if (k === 'pf') { location.href = '/portfolio'; }
             else if (k === 'mh') { location.href = '/mahalla#me'; }
+            else if (k === 'kks') { location.href = '/kks'; }
             else if (k === 'me') { close(); $('open-wallet-btn') && $('open-wallet-btn').click(); }
         }
         [nav, foot].forEach(function (box) { box.addEventListener('click', function (e) { var b = e.target.closest('button[data-k]'); if (b) { e.stopPropagation(); act(b.getAttribute('data-k')); } }); });
@@ -9031,8 +9043,8 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
     function paint() {
         var nav = $('cg-nav'); if (!nav) return;
         var L = { gen: T('Rasm yaratish', 'Create images', 'Создать изображение'), doc: T('Hujjat tahlili', 'Analyse a document', 'Анализ документа'),
-            mode: T('AI rejimlari', 'AI modes', 'Режимы ИИ'), sup: T('Yordam — admin', 'Support', 'Поддержка'), set: T('Sozlamalar', 'Settings', 'Настройки'), shop: T("Do'kon", 'Shop', 'Магазин'), apk: T('APK yuklash', 'Download APK', 'Скачать APK'), pf: T('Mening portfoliom', 'My portfolio', 'Моё портфолио'), mh: T('🏘 Mahallam — hovlim', '🏘 My mahalla', '🏘 Моя махалля') };
-        document.querySelectorAll('.cg-nav button, .cg-foot button[data-k="set"], .cg-foot button[data-k="shop"], .cg-foot button[data-k="apk"], .cg-foot button[data-k="pf"], .cg-foot button[data-k="mh"]').forEach(function (b) { var s = b.querySelector('span'); if (s) s.textContent = L[b.getAttribute('data-k')] || ''; });
+            mode: T('AI rejimlari', 'AI modes', 'Режимы ИИ'), sup: T('Yordam — admin', 'Support', 'Поддержка'), set: T('Sozlamalar', 'Settings', 'Настройки'), shop: T("Do'kon", 'Shop', 'Магазин'), apk: T('APK yuklash', 'Download APK', 'Скачать APK'), pf: T('Mening portfoliom', 'My portfolio', 'Моё портфолио'), mh: T('🏘 Mahallam — hovlim', '🏘 My mahalla', '🏘 Моя махалля'), kks: T("Sovg'ali o'yin", 'Giveaway', 'Розыгрыш') };
+        document.querySelectorAll('.cg-nav button, .cg-foot button[data-k="set"], .cg-foot button[data-k="shop"], .cg-foot button[data-k="apk"], .cg-foot button[data-k="pf"], .cg-foot button[data-k="mh"], .cg-foot button[data-k="kks"]').forEach(function (b) { var s = b.querySelector('span'); if (s) s.textContent = L[b.getAttribute('data-k')] || ''; });
         var name = (typeof currentName !== 'undefined' && currentName) || localStorage.getItem('bilol_ai_name') || 'Bilols AI';
         var u = document.querySelector('.cg-user');
         if (u) {

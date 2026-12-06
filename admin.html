@@ -1233,7 +1233,7 @@ html, body { background: var(--bg); }
         ['dash', '🧭', 'Dashboard', 'Umumiy'], ['stats', '📊', 'Statistika'], ['agent', '🤖', 'Yordamchi'], ['control', '🚦', 'Boshqaruv'], ['log', '📜', 'Jurnal'],
         ['orders', '🛒', 'Buyurtmalar', 'Savdo'], ['tx', '🧾', 'Tarix'], ['card', '💳', "Karta (avto to'lov)"], ['promo', '🎟️', 'Promo-kodlar'], ['shop', '🏷', 'Narxlar'],
         ['users', '👥', 'Foydalanuvchilar', 'Mijozlar'], ['support', '💬', 'Murojaatlar'], ['msg', '📢', 'Xabar yuborish'], ['email', '📧', 'Email xabarlar'], ['notify', '🔔', 'Bildirishnomalar'],
-        ['ai', '🤖', 'AI sozlamalari', 'Mahsulotlar'], ['call', '📞', "AI qo'ng'iroq"], ['aud', '📲', 'Ilova va bot'], ['mahalla', '🏘', 'Mahalla'], ['coconut', '🥥', "Coconut o'yini"], ['gift', '🎁', "Sovg'a (Malika)"], ['test', '🧪', 'Test (taqdimot)'],
+        ['ai', '🤖', 'AI sozlamalari', 'Mahsulotlar'], ['call', '📞', "AI qo'ng'iroq"], ['aud', '📲', 'Ilova va bot'], ['mahalla', '🏘', 'Mahalla'], ['coconut', '🥥', "Coconut o'yini"], ['kks', '🎲', 'Konkurs'], ['gift', '🎁', "Sovg'a (Malika)"], ['test', '🧪', 'Test (taqdimot)'],
         ['settings', '⚙️', 'Sozlamalar', 'Tizim'], ['security', '🛡', 'Xavfsizlik'], ['load', '⚡', 'Yuklama'], ['nizom', '📕', 'Ichki nizom']
     ];
     var tab = 'dash';
@@ -1278,7 +1278,7 @@ html, body { background: var(--bg); }
         });
     }
     function viewFn(t) {
-        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, aud: vAud, load: vLoad }[t];
+        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, aud: vAud, load: vLoad }[t];
     }
     function go(t) {
         live.interacted = false; live.last = live.tried = Date.now(); sideOpen(false);
@@ -1349,7 +1349,7 @@ html, body { background: var(--bg); }
     // Jim yangilanadi (yuklanish belgisi va animatsiyasiz, aylantirish joyi saqlanadi).
     // Siz biror narsa yozayotgan, oyna ochiq yoki bo'lim ichida biror narsani bosgan bo'lsangiz — sahifa sakramasin deb to'xtab turadi.
     // Har 1 soniyada (oldingi so'rov tugamaguncha yangisi yuborilmaydi). Yozish/suhbat bo'limlari (Yordamchi, Xabar yuborish, Murojaatlar, Yuklama, Nizom) bu ro'yxatda yo'q.
-    var LIVE = { stats: 1, orders: 1, tx: 1, users: 1, log: 1, control: 1, promo: 1, card: 1, call: 1, aud: 1, mahalla: 1, gift: 1, security: 1, shop: 1, ai: 1, notify: 1, email: 1, settings: 1, test: 1, coconut: 1 };
+    var LIVE = { stats: 1, orders: 1, tx: 1, users: 1, log: 1, control: 1, promo: 1, card: 1, call: 1, aud: 1, mahalla: 1, kks: 3, gift: 1, security: 1, shop: 1, ai: 1, notify: 1, email: 1, settings: 1, test: 1, coconut: 1 };
     var live = { busy: false, interacted: false, last: 0, tried: 0, started: 0, timer: null, silent: false };
     function liveBlocked(v) {
         if (live.interacted || $('modal').classList.contains('open')) return true;
@@ -3572,6 +3572,125 @@ html, body { background: var(--bg); }
                 ]));
             });
         }
+    }
+    var kksUi = { filt: 'all', skip: true };   // jonli yangilanishda filtr va belgi saqlanib qoladi
+    async function vKks(view, filt) {
+        if (filt) kksUi.filt = filt; filt = kksUi.filt;
+        var j = await admin('kks_get');
+        if (!j.success) { view.innerHTML = ''; view.appendChild(h('div', { class: 'empty', text: j.error || "Server hali yangilanmagan — birozdan so'ng qayta oching." })); return; }
+        view.innerHTML = '';
+        var c = j.conf || {}, n = j.counts || {}, w = j.winner || {};
+        function toLocal(sec) { if (!sec) return ''; var d = new Date(sec * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+        function fromLocal(v) { return v ? Math.floor(new Date(v).getTime() / 1000) : 0; }
+
+        // holat va g'olib
+        view.appendChild(h('div', { class: 'card', style: 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px' }, [
+            h('div', {}, [
+                h('b', { text: (j.active ? '🟢 Konkurs faol' : (c.on ? '🟡 Yoqilgan, lekin vaqt oralig\'idan tashqarida' : '⚪ Konkurs o\'chiq')) + ' · ' + money(c.prize) + " so'm" }),
+                h('small', { style: 'display:block;color:var(--muted);margin-top:4px', text: (c.end ? 'Tugashi: ' + fmtDate(c.end) + ' · ' : '') + 'Sahifa: kks.bilolsai.uz (www.bilolsai.uz/kks)' })
+            ]),
+            h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+                h('a', { class: 'btn ghost', href: '/kks', target: '_blank', style: 'text-decoration:none', text: '↗ Sahifani ochish' }),
+                h('button', { class: 'btn', text: '🎲 Tasodifiy g\'olibni tanlash', onclick: async function () {
+                    var skip = !!skipBad.checked;
+                    if (!await dialog({ title: '🎲 G\'olibni tanlash', text: 'Shartni bajargan ' + (j.candidates || 0) + " kishi orasidan tasodifiy tanlanadi (do'st taklif qilganlarning imkoniyati ko'proq). Tanlashdan oldin kanal obunasi qayta tekshiriladi." + (w.mask ? '\n\nAvvalgi g\'olib (' + w.mask + ') bekor qilinib, u qayta tanlanmaydi.' : ''), ok: 'Tanlash' })) return;
+                    var x = await admin('kks_draw', { skipBad: skip });
+                    if (x.picked) toast('🏆 G\'olib: ' + (x.picked.name || '') + ' ' + (x.picked.phone || '')); else toast(x.error || 'Xato');
+                    vKks(view);
+                } })
+            ])
+        ]));
+        if (w.mask) view.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px;border-color:rgba(255,77,61,.55);background:linear-gradient(90deg,rgba(61,123,255,.14),rgba(255,77,61,.12))' }, [
+            h('b', { text: '🏆 G\'olib: ' + (w.name || '') + ' · ' }), h('span', { class: 'mono copy', text: '+' + (w.phone || ''), title: 'Nusxa olish', onclick: function () { try { navigator.clipboard.writeText('+' + w.phone); toast('Nusxalandi'); } catch (e) {} } }),
+            h('small', { style: 'display:block;color:var(--muted);margin-top:4px', text: 'Tanlangan: ' + fmtDate(w.at) + ' · saytda «' + w.mask + '» ko\'rinishida e\'lon qilinadi' }),
+            h('button', { class: 'link', style: 'margin-top:6px', text: 'G\'olibni bekor qilish', onclick: async function () {
+                if (!await dialog({ title: 'G\'olibni bekor qilish', text: 'Saytdagi e\'lon olib tashlanadi.', ok: 'Bekor qilish', danger: true })) return;
+                await admin('kks_winner_clear'); vKks(view);
+            } })
+        ]));
+
+        view.appendChild(h('div', { class: 'grid kpis' }, [
+            ['🙋 Kirganlar', n.joined], ['📣 Kanalga obuna', n.subs], ['✅ Shartni bajardi', n.ok], ['🚩 Aldashga urinish', n.bad]
+        ].map(function (x) { return h('div', { class: 'kpi' }, [h('b', { text: String(x[1] == null ? 0 : x[1]) }), h('small', { text: x[0] })]); })));
+
+        // sozlamalar
+        var on = !!c.on;
+        var sw = h('div', { class: 'switch' + (on ? ' ok' : ''), role: 'switch', onclick: function () { on = !on; sw.className = 'switch' + (on ? ' ok' : ''); } });
+        var ch = h('input', { class: 'inp mono', placeholder: '@kanal_nomi' }); ch.value = c.channel || '';
+        var link = h('input', { class: 'inp', placeholder: 'https://t.me/+... (yopiq kanal bo\'lsa)' }); link.value = c.link || '';
+        var prize = h('input', { class: 'inp', inputmode: 'numeric' }); prize.value = c.prize || 67000;
+        var need = h('input', { class: 'inp', inputmode: 'numeric' }); need.value = c.need || 10;
+        var st = h('input', { class: 'inp', type: 'datetime-local' }); st.value = toLocal(c.start);
+        var en = h('input', { class: 'inp', type: 'datetime-local' }); en.value = toLocal(c.end);
+        view.appendChild(h('div', { class: 'h', text: '⚙️ Sozlamalar' }));
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'chk', style: 'margin-bottom:12px' }, [sw, h('span', { text: 'Konkurs yoqilgan (saytda, ilovada va botda «Sovg\'ali o\'yin» chiqadi)' })]),
+            h('div', { class: 'form-row' }, [
+                h('label', { class: 'lb' }, ['📣 Majburiy kanal', ch, h('small', { text: '@username yoki t.me havolasi. Botni kanalga ADMIN qiling!' })]),
+                h('label', { class: 'lb' }, ['🔗 Kanal havolasi (ixtiyoriy)', link, h('small', { text: 'Yopiq kanal uchun taklif havolasi' })]),
+                h('label', { class: 'lb' }, ["💰 Sovrin (so'm)", prize]),
+                h('label', { class: 'lb' }, ['💬 Kerakli xabarlar', need, h('small', { text: 'Shunchadan keyin sanoq to\'xtaydi' })])
+            ]),
+            h('div', { class: 'form-row', style: 'margin-top:10px' }, [
+                h('label', { class: 'lb' }, ['⏱ Boshlanishi', st, h('small', { text: "Bo'sh = darhol" })]),
+                h('label', { class: 'lb' }, ['⏰ Tugashi', en, h('small', { text: "Bo'sh = muddatsiz. 3 kunlik bo'lsa: boshlanish + 3 kun" })])
+            ]),
+            h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px' }, [
+                h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
+                    var x = await admin('kks_save', { on: on, channel: ch.value, link: link.value, prize: parseInt(prize.value, 10) || 0, need: parseInt(need.value, 10) || 10, start: fromLocal(st.value), end: fromLocal(en.value) });
+                    toast(x.success ? '✅ Saqlandi' : (x.error || 'Xato')); if (x.success) vKks(view);
+                } }),
+                h('button', { class: 'btn ghost', text: '🔎 Bot kanalda adminmi?', onclick: async function () {
+                    var x = await admin('kks_check_channel'); toast(x.success ? '✅ Bot kanalda admin — obuna tekshiruvi ishlaydi' : ('⚠️ ' + (x.error || 'Xato')));
+                } }),
+                h('button', { class: 'btn ghost', text: '⏱ 3 kun (hozirdan)', onclick: function () { var now = Math.floor(Date.now() / 1000); st.value = toLocal(now); en.value = toLocal(now + 3 * 86400); } })
+            ])
+        ]));
+
+        // qatnashchilar
+        var list = j.entries || [];
+        var cnt = { all: list.length, ok: 0, wait: 0, bad: 0, banned: 0 };
+        list.forEach(function (e) { cnt[e.status] = (cnt[e.status] || 0) + 1; });
+        view.appendChild(h('div', { class: 'h', text: '👥 Qatnashchilar' }));
+        var skipBad = h('input', { type: 'checkbox', onchange: function () { kksUi.skip = skipBad.checked; } }); skipBad.checked = kksUi.skip;
+        var seg = h('div', { class: 'seg', style: 'margin-bottom:10px' });
+        [['all', 'Hammasi'], ['ok', '✅ Qatnashchilar'], ['wait', '⏳ Jarayonda'], ['bad', '🚩 Aldashga urinish'], ['banned', '⛔ Chetlatilgan']].forEach(function (x) {
+            seg.appendChild(h('button', { class: filt === x[0] ? 'active' : '', text: x[1] + ' (' + (cnt[x[0]] || 0) + ')', onclick: function () { vKks(view, x[0]); } }));
+        });
+        view.appendChild(seg);
+        view.appendChild(h('label', { class: 'chk', style: 'margin-bottom:10px' }, [skipBad, h('span', { text: '🚩 Shubhalilarni g\'olib tanlovidan chiqarib tashlash' })]));
+        var rows = list.filter(function (e) { return filt === 'all' || e.status === filt; });
+        if (!rows.length) view.appendChild(h('div', { class: 'empty', text: 'Hozircha hech kim yo\'q' }));
+        var TAG = { ok: ['done', 'Qatnashchi'], wait: ['pending', 'Jarayonda'], bad: ['red', 'Shubhali'], banned: ['off', 'Chetlatilgan'] };
+        rows.forEach(function (e) {
+            var t = TAG[e.status] || TAG.wait;
+            var junk = (e.samples || []).map(function (s) { return '«' + s.t + '» (' + s.r + ')'; }).join(', ');
+            view.appendChild(h('div', { class: 'row', style: e.status === 'bad' ? 'background:rgba(244,63,94,.05)' : '' }, [
+                h('div', { class: 'r-ico' + (e.winner ? ' in' : ''), text: e.winner ? '🏆' : (e.status === 'ok' ? '✅' : e.status === 'bad' ? '🚩' : e.status === 'banned' ? '⛔' : '⏳') }),
+                h('div', { class: 'r-main' }, [
+                    h('b', { text: (e.name || '—') + ' · +' + e.phone }),
+                    h('small', { text: (e.sub ? '📣 Obuna' : '📣 Obuna yo\'q') + ' · 💬 ' + e.msgs + '/' + (c.need || 10) + (e.bonus ? ' · 👥 +' + e.bonus + ' imkoniyat' : '') + ' · ' + fmtDate(e.joined) }),
+                    e.junk ? h('small', { style: 'color:#fb7185', text: '🚩 Sanalmagan: ' + e.junk + ' ta' + (junk ? ' — ' + junk : '') }) : null,
+                    h('span', { class: 'tag ' + t[0], text: t[1] })
+                ]),
+                e.status === 'banned'
+                    ? h('button', { class: 'btn ghost', text: 'Qaytarish', onclick: async function () { await admin('kks_unban', { phone: e.phone }); vKks(view); } })
+                    : h('button', { class: 'btn ghost', text: 'Chetlatish', onclick: async function () {
+                        if (!await dialog({ title: 'Chetlatish', text: (e.name || '') + ' (+' + e.phone + ') konkursdan chetlatiladi va g\'olib tanlovida qatnashmaydi.', ok: 'Chetlatish', danger: true })) return;
+                        await admin('kks_ban', { phone: e.phone }); vKks(view);
+                    } })
+            ]));
+        });
+
+        view.appendChild(h('div', { class: 'h', text: '🧹 Yangi konkurs' }));
+        view.appendChild(h('div', { class: 'card' }, [
+            h('small', { style: 'display:block;color:var(--muted);margin-bottom:10px', text: "Sanalmaydigan xabarlar: 3 belgidan qisqa, bitta so'z, bir xil harflar («aaaa», «cc»), ma'nosiz harflar, takroriy, " + '4 soniyadan tez. ' + (j.flagAfter || 3) + " marta shunday bo'lsa — «Shubhali»." }),
+            h('button', { class: 'btn ghost danger', text: '🗑 Barcha qatnashchilarni o\'chirish', onclick: async function () {
+                var v = await dialog({ title: 'Hammasini o\'chirish', text: "Barcha qatnashchilar, hisoblar va g'olib o'chadi. Tasdiqlash uchun TOZALASH deb yozing.", fields: [{ label: 'Tasdiqlash so\'zi', placeholder: 'TOZALASH' }], ok: "O'chirish", danger: true });
+                if (!v) return;
+                var x = await admin('kks_clear', { confirm: v[0] }); toast(x.success ? '🧹 Tozalandi' : (x.error || 'Xato')); vKks(view);
+            } })
+        ]));
     }
     async function vGift(view) {
         var j = await admin('gift_get');

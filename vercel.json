@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/kks",
+      "destination": "/kks.html"
+    },
+    {
+      "source": "/konkurs",
+      "destination": "/kks.html"
+    },
+    {
       "source": "/cookie",
       "destination": "/cookie.html"
     },
@@ -212,6 +220,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "kks.bilolsai.uz"
+        }
+      ],
+      "destination": "https://www.bilolsai.uz/kks",
+      "permanent": false
+    },
     {
       "source": "/(.*)",
       "has": [

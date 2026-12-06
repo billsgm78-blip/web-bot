@@ -2281,6 +2281,7 @@
 
     /* ================= YON MENYU ================= */
     var IC = {
+        gift: '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8zm0 0c2-4 6-4 6-1.5S15 8 12 8z"/></svg>',
         chat: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>',
         mode: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
         image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
@@ -2332,6 +2333,14 @@
         }));
         tools.appendChild(drItem(IC.file, L('Fayl yoki rasm tahlili', 'Анализ файла или фото', 'Analyze a file or photo'), function () { closeDrawer(); switchTab('chat'); $('c-pick').click(); }));
         var acc = $('dr-acc'); acc.innerHTML = '';
+        if (kksSt && kksSt.active) {
+            var kIt = drItem(IC.gift || IC.shop, L("Sovg'ali o'yin", 'Розыгрыш', 'Giveaway'), function () {
+                closeDrawer();
+                if (/(^|\.)bilolsai\.uz$/.test(location.hostname)) location.href = SITE + '/kks'; else openExternal(SITE + '/kks');
+            }, { text: money(kksSt.prize || 0), cls: 'badge' });
+            kIt.style.boxShadow = 'inset 0 0 0 1px rgba(255,77,61,.45)';
+            acc.appendChild(kIt);
+        }
         acc.appendChild(drItem(IC.gear, L('Sozlamalar', 'Настройки', 'Preferences'), function () { closeDrawer(); $('tb-me').onclick(); }));
         acc.appendChild(drItem(IC.shop, L("Do'kon", 'Магазин', 'Shop'), function () { closeDrawer(); switchTab('shop'); }, hasSub() ? { text: '⭐', cls: 'gold' } : null, state.tab === 'shop' ? 'on' : ''));
         acc.appendChild(drItem(IC.wallet, L('Hamyon', 'Кошелёк', 'Wallet'), function () { closeDrawer(); switchTab('wallet'); },
@@ -2344,6 +2353,9 @@
         $('dr-name').textContent = state.name || 'Bilols AI';
         $('dr-phone').textContent = state.phone ? '+' + state.phone : '';
     }
+    // Konkurs (kks.bilolsai.uz): faol bo'lsa menyuda "Sovg'ali o'yin" qatori chiqadi
+    var kksSt = null;
+    try { fetch(RAIL + '/api/kks/state').then(function (r) { return r.json(); }).then(function (j) { kksSt = j; }).catch(function () {}); } catch (e) {}
     $('tb-menu').onclick = openDrawer;
     $('dr-close').onclick = closeDrawer;
     $('dr-bg').onclick = closeDrawer;

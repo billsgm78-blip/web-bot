@@ -16,14 +16,14 @@ const LOGIN_MSG = {
 
 // Har bir xabardan oldin limitni tekshiradi. Bot serveri javob bermasa — xabar yuborilmaydi
 // (avval ruxsat berilardi: server uxlab yotganda istalgan odam soxta raqam bilan AI'dan bepul foydalana olardi).
-async function checkQuota(phone, password, model, client, web, pc) {
+async function checkQuota(phone, password, model, client, web, pc, kksText) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 9000);
   try {
     const r = await fetch(`${RAILWAY_URL}/api/chat-quota`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Bilols-Client": client || "web" },
-      body: JSON.stringify({ phone, password, model, web: !!web, pc: !!pc }),
+      body: JSON.stringify({ phone, password, model, web: !!web, pc: !!pc, kksText: kksText || "" }),
       signal: ctrl.signal
     });
     if (r.status === 403) return { allowed: false, needLogin: true };
@@ -330,7 +330,18 @@ export default async function handler(req, res) {
   if (!phone || !password) {
     return res.status(401).json({ error: LOGIN_MSG[uiLang], needLogin: true });
   }
-  const quota = await checkQuota(String(phone), String(password), typeof model === "string" ? model.slice(0, 80) : "", /appassets\.androidplatform\.net/.test(String(req.headers.origin || "")) ? "app" : "web", wantWeb, isPc || isAgent);
+  // Konkurs (kks.bilolsai.uz): oxirgi savol matni server tomonida tekshirilib sanaladi (kompyuter rejimidagi buyruqlar emas)
+  let kksText = "";
+  if (!isPc && !isAgent) {
+    for (let i = history.length - 1; i >= 0; i--) {
+      const m = history[i];
+      if (!m || m.role !== "user") continue;
+      const c = Array.isArray(m.parts) ? m.parts : m.content;
+      kksText = typeof c === "string" ? c : (Array.isArray(c) ? c.map((p) => (p && typeof p.text === "string" ? p.text : "")).join(" ") : "");
+      break;
+    }
+  }
+  const quota = await checkQuota(String(phone), String(password), typeof model === "string" ? model.slice(0, 80) : "", /appassets\.androidplatform\.net/.test(String(req.headers.origin || "")) ? "app" : "web", wantWeb, isPc || isAgent, String(kksText || "").slice(0, 2000));
   if (quota.needLogin) {
     return res.status(401).json({ error: LOGIN_MSG[uiLang], needLogin: true });
   }
