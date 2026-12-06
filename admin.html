@@ -526,6 +526,11 @@ select.inp option { background: #12151c; color: var(--text); }
 .kks-ph-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .kks-ph-row .btn { white-space: nowrap; }
 @media (max-width: 600px) { .kks-ph-row .btn { width: 100%; } }
+
+.kks-win-card { margin-top: 10px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.08); }
+.kks-win-card.wait { color: #fbbf24; font-size: 13px; }
+.kks-win-card.paid { border-color: rgba(52,211,153,.4); }
+@media (max-width: 600px) { .kks-win-card .btn { width: 100%; } }
 /* konkurs qatnashchilari — kompyuter va telefon */
 .kks-row { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 12px; align-items: start; padding: 14px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.02); }
 .kks-row.st-bad { background: rgba(244,63,94,.06); border-color: rgba(244,63,94,.28); }
@@ -3663,6 +3668,22 @@ html, body { background: var(--bg); }
         if (w.mask) view.appendChild(h('div', { class: 'card', style: 'margin-bottom:14px;border-color:rgba(255,77,61,.55);background:linear-gradient(90deg,rgba(61,123,255,.14),rgba(255,77,61,.12))' }, [
             h('b', { text: '🏆 G\'olib: ' + (w.name || '') + ' · ' }), h('span', { class: 'mono copy', text: '+' + (w.phone || ''), title: 'Nusxa olish', onclick: function () { try { navigator.clipboard.writeText('+' + w.phone); toast('Nusxalandi'); } catch (e) {} } }),
             h('small', { style: 'display:block;color:var(--muted);margin-top:4px', text: 'Tanlangan: ' + fmtDate(w.at) + ' · saytda «' + w.mask + '» ko\'rinishida e\'lon qilinadi' }),
+            (function () {
+                var cardTxt = w.card ? w.card.replace(/(\d{4})(?=\d)/g, '$1 ') : '';
+                if (!w.card) return h('div', { class: 'kks-win-card wait', text: '💳 G\'olib hali karta kiritmagan — unga botdan va emailga xabar yuborildi.' });
+                return h('div', { class: 'kks-win-card' + (w.paid_at ? ' paid' : '') }, [
+                    h('div', {}, [
+                        h('span', { class: 'mono copy', style: 'font-size:16px;font-weight:700', text: '💳 ' + cardTxt, title: 'Nusxa olish', onclick: function () { try { navigator.clipboard.writeText(w.card); toast('Karta nusxalandi'); } catch (e) {} } }),
+                        h('small', { style: 'display:block;margin-top:4px', text: '👤 ' + (w.holder || '') + ' · kiritildi: ' + fmtDate(w.card_at) + (w.paid_at ? ' · ✅ to\'landi: ' + fmtDate(w.paid_at) : '') })
+                    ]),
+                    w.paid_at
+                        ? h('button', { class: 'btn ghost', text: '↩ To\'lanmagan deb qaytarish', onclick: async function () { var x = await admin('kks_paid', { paid: false }); toast(x.success ? 'Qaytarildi' : (x.error || 'Xato')); vKks(view); } })
+                        : h('button', { class: 'btn', text: '✅ To\'landi', onclick: async function () {
+                            if (!await dialog({ title: '✅ Sovrin to\'landimi?', text: money(c.prize) + " so'm " + cardTxt + ' (' + (w.holder || '') + ") kartasiga tashlandimi? G'olibga botdan va emailga «pul tashlandi» xabari boradi.", ok: "Ha, to'landi" })) return;
+                            var x = await admin('kks_paid', { paid: true }); toast(x.success ? '✅ G\'olibga xabar yuborildi' : (x.error || 'Xato')); vKks(view);
+                        } })
+                ]);
+            })(),
             h('button', { class: 'link', style: 'margin-top:6px', text: 'G\'olibni bekor qilish', onclick: async function () {
                 if (!await dialog({ title: 'G\'olibni bekor qilish', text: 'Saytdagi e\'lon olib tashlanadi.', ok: 'Bekor qilish', danger: true })) return;
                 await admin('kks_winner_clear'); vKks(view);

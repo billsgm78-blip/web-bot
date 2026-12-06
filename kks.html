@@ -91,6 +91,18 @@ body.paused{overflow:hidden}
 .pbox .ref button{flex-shrink:0}
 .pause{grid-template-columns:minmax(0,1fr)}
 .burnline{margin:10px 0 0;font-size:13px;color:#ffc9a3;background:rgba(255,140,61,.1);border:1px solid rgba(255,140,61,.35);border-radius:10px;padding:8px 11px}
+
+.wincard{border-color:rgba(255,176,32,.55)!important;background:linear-gradient(135deg,rgba(255,176,32,.12),rgba(255,77,61,.08))!important}
+.cardform{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.cardform .btn{flex:none;width:100%}
+.cardform label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c9cedb;font-weight:600}
+.cardform input{min-height:46px;border-radius:12px;border:1px solid #353b49;background:#0b0d12;color:#eef0f5;font:inherit;font-size:16px;padding:0 14px;outline:none}
+.cardform input:focus{border-color:#3d7bff}
+#card-num{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.cerr{font-size:13px;color:#ffb4ab;background:rgba(255,77,61,.1);border:1px solid rgba(255,77,61,.3);border-radius:10px;padding:8px 11px}
+.cardok{margin-top:6px;font-size:14px;line-height:1.6;color:#c9cedb}
+.cardok b{color:#7ee2a8}
+.cardok .link{background:none;border:0;color:#9db8ff;font:inherit;font-size:13px;padding:0;margin-top:6px;cursor:pointer;text-decoration:underline}
 </style>
 <script>
 // F12, Ctrl+Shift+I/J/C, Ctrl+U va o'ng tugma menyusi o'chirilgan
@@ -153,6 +165,17 @@ body.paused{overflow:hidden}
       </div>
 
       <div id="steps" class="hide" style="display:flex;flex-direction:column;gap:12px">
+        <div class="card wincard hide" id="win-card">
+          <div class="head"><div class="num" style="background:#ffb020">🏆</div><div class="t"><b>Siz g'olibsiz! Sovrinni kartangizga olamiz</b><small id="win-sub">Karta raqami va ism-familiyangizni kartadagidek kiriting.</small></div></div>
+          <form id="card-form" class="cardform" autocomplete="off">
+            <label>💳 Karta raqami<input id="card-num" inputmode="numeric" autocomplete="cc-number" placeholder="8600 0000 0000 0000" maxlength="19"></label>
+            <label>👤 Ism va familiya (kartadagidek)<input id="card-holder" autocomplete="cc-name" placeholder="Bilol Abdullayev" maxlength="60"></label>
+            <div class="cerr hide" id="card-err"></div>
+            <button class="btn p" type="submit" id="card-save">Yuborish</button>
+          </form>
+          <div class="cardok hide" id="card-ok"></div>
+        </div>
+
         <div class="card blue" id="s1">
           <div class="head">
             <div class="num" id="n1">1</div>
@@ -203,7 +226,7 @@ body.paused{overflow:hidden}
       <li><b>Sanalmaydi:</b> «a», «b», «bc», «cc» kabi bema'ni harflar, bir xil harflar, ma'nosiz to'plamlar va takroriy xabarlar. «salom», «rahmat» kabi bitta so'z ham sanalmaydi, lekin aldash hisoblanmaydi.</li>
       <li><b>Aldashga urinish:</b> <span class="flagn">3</span> ta bema'ni xabar — «shubhali» deb belgilanadi, <span class="bann">10</span> tasi — konkursdan <b>avtomatik chetlatiladi</b>.</li>
       <li><b>+1 imkoniyat:</b> bot orqali taklif qilgan do'stingiz kanalga obuna bo'lib, AI bilan <span id="ref-need">5</span> marta ma'noli yozishsa, g'olib tanlovida sizga qo'shimcha imkoniyat (chipta) beriladi. Konkursdan oldin kelgan do'stlar hisoblanmaydi.</li>
-      <li><b>G'olib tasodifiy tanlanadi</b> — shartni bajarganlar orasidan. Natija shu sahifada e'lon qilinadi, g'olib bilan admin Telegram orqali bog'lanadi.</li>
+      <li><b>G'olib tasodifiy tanlanadi</b> — shartni bajarganlar orasidan. Natija shu sahifada e'lon qilinadi. G'olibga <b>botdan va emailga</b> xabar boradi — u shu sahifada <b>karta raqami va ism-familiyasini</b> kiritadi, <b>sovrin kartaga tashlanadi</b> va to'langani haqida yana xabar keladi.</li>
     </ol>
   </section>
 </main>
@@ -303,6 +326,39 @@ body.paused{overflow:hidden}
   }
   setInterval(tickGap, 1000);
 
+  var cardEdit = false;
+  function paintPrize(me) {
+    var wc = $('win-card');
+    if (!me.winner || !me.prize) { wc.classList.add('hide'); return; }
+    var p = me.prize; wc.classList.remove('hide');
+    var showForm = !p.paid && (!p.cardSet || cardEdit);
+    $('card-form').classList.toggle('hide', !showForm);
+    $('card-ok').classList.toggle('hide', showForm);
+    $('win-sub').textContent = p.paid ? 'Sovrin to‘landi — tabriklaymiz!' : 'Karta raqami va ism-familiyangizni kartadagidek kiriting.';
+    if (!showForm) {
+      $('card-ok').innerHTML = (p.paid ? '<b>✅ Pul kartangizga tashlandi!</b>' : '<b>✅ Kartangiz qabul qilindi</b>') +
+        '<br>💳 ' + esc(p.cardMask) + ' · ' + esc(p.holder) +
+        (p.paid ? '' : '<br><span>Admin pulni tez orada tashlaydi — Telegram va emailingizga xabar keladi.</span><br><button type="button" class="link" id="card-edit">Kartani o‘zgartirish</button>');
+      var ed = $('card-edit'); if (ed) ed.onclick = function () { cardEdit = true; paintPrize(me); };
+    }
+  }
+  function cardFmt(v) { return v.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 '); }
+  $('card-num').addEventListener('input', function () { var c = this.selectionStart, l = this.value.length; this.value = cardFmt(this.value); try { this.setSelectionRange(c + this.value.length - l, c + this.value.length - l); } catch (e) {} });
+  $('card-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var a = auth(); if (!a) return;
+    var num = $('card-num').value.replace(/\D/g, ''), holder = $('card-holder').value.trim(), err = $('card-err');
+    err.classList.add('hide');
+    if (num.length !== 16) { err.textContent = 'Karta raqami 16 ta raqamdan iborat bo‘lishi kerak'; err.classList.remove('hide'); return; }
+    if (holder.split(/\s+/).length < 2) { err.textContent = 'Ism va familiyani to‘liq kiriting'; err.classList.remove('hide'); return; }
+    var b = $('card-save'); b.disabled = true; b.textContent = 'Yuborilmoqda…';
+    post('/api/kks/card', Object.assign({ card: num, holder: holder }, a)).then(function (j) {
+      b.disabled = false; b.textContent = 'Yuborish';
+      if (!j.success) { err.textContent = j.error || 'Xato. Qayta urinib ko‘ring.'; err.classList.remove('hide'); return; }
+      cardEdit = false; $('card-num').value = ''; load(false);
+    });
+  });
+
   function paintMe(me) {
     if (!me) return;
     if (me.name) { $('me-name').textContent = me.name; $('me-name').classList.remove('hide'); }
@@ -334,7 +390,8 @@ body.paused{overflow:hidden}
     if (me.junk && !me.banned) { jl.textContent = '⚠️ Sanalmagan bema‘ni xabarlar: ' + me.junk + '/' + (me.banAfter || 10) + ' — ' + (me.banAfter || 10) + ' taga yetsa konkursdan chetlatilasiz.'; jl.classList.remove('hide'); }
     else jl.classList.add('hide');
     if (me.banned) return setStatus('err', 'Siz konkursdan chetlatilgansiz', 'Savollar bo‘lsa, admin bilan bog‘laning.');
-    if (me.winner) return setStatus('ok', 'Siz g‘olibsiz! 🎉', 'Admin siz bilan Telegram orqali bog‘lanadi.');
+    paintPrize(me);
+    if (me.winner) return setStatus('ok', 'Siz g‘olibsiz! 🎉', me.prize && me.prize.paid ? 'Sovrin kartangizga tashlandi.' : (me.prize && me.prize.cardSet ? 'Kartangiz qabul qilindi — pul tez orada tashlanadi.' : 'Yuqorida karta raqami va ism-familiyangizni kiriting.'));
     if (me.qualified) return setStatus('ok', 'Siz konkurs qatnashchisisiz!', 'G‘oliblar e‘lon qilinganda Telegram orqali xabar olasiz. Imkoniyatlaringiz: ' + (me.chances || 1) + '.');
     if (st && st.active) setStatus('', 'Hali qatnashchi emassiz', (me.subscribed ? '' : 'Kanalga obuna bo‘ling va «Tekshirish»ni bosing. ') + (msgs < need ? 'AI bilan yana ' + (need - msgs) + ' ta ma‘noli xabar yozing.' : ''));
   }
