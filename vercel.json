@@ -1,16 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "kks.bilolsai.uz"
-        }
-      ],
-      "destination": "/kks.html"
-    },
-    {
       "source": "/kks",
       "destination": "/kks.html"
     },
@@ -230,6 +220,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "kks.bilolsai.uz"
+        }
+      ],
+      "destination": "/kks",
+      "permanent": false
+    },
     {
       "source": "/(.*)",
       "has": [

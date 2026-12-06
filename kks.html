@@ -172,16 +172,20 @@ button{font:inherit}
   if (!TG && /(^|\.)bilolsai\.uz$/.test(location.hostname) && location.hostname !== KKS_HOST) {
     document.documentElement.style.visibility = 'hidden';
     var a0 = auth();
-    var go = function (code) { location.replace('https://' + KKS_HOST + '/' + (code ? '#h=' + encodeURIComponent(code) : '')); };
+    var go = function (code) { location.replace('https://' + KKS_HOST + '/kks' + (code ? '#h=' + encodeURIComponent(code) : '')); };
     if (!a0) go('');
     else fetch(API + '/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a0) })
       .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
     return;
   }
+  // manzil satrida toza «kks.bilolsai.uz» ko'rinsin (yangilansa ham / → /kks qayta ochiladi)
+  if (location.hostname === KKS_HOST && location.pathname !== '/' && !/[#&]h=/.test(location.hash || '') && !TG) {
+    try { history.replaceState(null, '', '/' + location.search); } catch (e) {}
+  }
   var claimed = Promise.resolve();
   var hm = /[#&]h=([^&]+)/.exec(location.hash || '');
   if (hm) {
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', '/' + location.search); } catch (e) {}
     claimed = fetch(API + '/api/kks/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: decodeURIComponent(hm[1]) }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (j && j.success && j.token) { try { localStorage.setItem('kks_phone', j.phone); localStorage.setItem('kks_pass', j.token); } catch (e) {} }
