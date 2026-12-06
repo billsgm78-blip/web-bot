@@ -434,7 +434,7 @@
     function setLang(l) { lang = l; ls('ba_lang', l); applyI18n(); paintLangRow($('auth-lang')); }
 
     /* ================= Kirish sahifasi (landing) va menyu ================= */
-    var BOT_URL = 'https://t.me/BilolsAIbot';
+    var BOT_URL = 'https://t.me/Bilolsai_bot';
     var ADMIN_TG = 'https://t.me/bilolsaiuz';   // admin Telegrami — yordam joylarida
     function lpMenuOpen() { return $('lp-menu').classList.contains('on'); }
     function openLpMenu() { $('lp-menu').classList.add('on'); $('lp-menu').setAttribute('aria-hidden', 'false'); haptic(); }
