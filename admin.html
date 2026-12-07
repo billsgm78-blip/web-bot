@@ -3701,7 +3701,7 @@ html, body { background: var(--bg); }
         var ch = h('input', { class: 'inp mono', placeholder: '@kanal_nomi' }); ch.value = c.channel || '';
         var link = h('input', { class: 'inp', placeholder: 'https://t.me/+... (yopiq kanal bo\'lsa)' }); link.value = c.link || '';
         var prize = h('input', { class: 'inp', inputmode: 'numeric' }); prize.value = c.prize || 67000;
-        var need = h('input', { class: 'inp', inputmode: 'numeric' }); need.value = c.need || 10;
+        var need = h('input', { class: 'inp', inputmode: 'numeric' }); need.value = c.need || 30;
         var st = h('input', { class: 'inp', type: 'datetime-local' }); st.value = toLocal(c.start);
         var en = h('input', { class: 'inp', type: 'datetime-local' }); en.value = toLocal(c.end);
         view.appendChild(h('div', { class: 'h', text: '⚙️ Sozlamalar' }));
@@ -3720,7 +3720,7 @@ html, body { background: var(--bg); }
             ]),
             h('div', { class: 'kks-btns', style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:12px' }, [
                 h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
-                    var x = await admin('kks_save', { on: on, notify: nt, channel: ch.value, link: link.value, prize: parseInt(prize.value, 10) || 0, need: parseInt(need.value, 10) || 10, start: fromLocal(st.value), end: fromLocal(en.value) });
+                    var x = await admin('kks_save', { on: on, notify: nt, channel: ch.value, link: link.value, prize: parseInt(prize.value, 10) || 0, need: parseInt(need.value, 10) || 30, start: fromLocal(st.value), end: fromLocal(en.value) });
                     toast(x.success ? '✅ Saqlandi' : (x.error || 'Xato')); if (x.success) vKks(view);
                 } }),
                 h('button', { class: 'btn ghost', text: '🔎 Bot kanalda adminmi?', onclick: async function () {
@@ -3749,7 +3749,7 @@ html, body { background: var(--bg); }
             var t = TAG[e.status] || TAG.wait;
             var chips = [
                 h('span', { class: 'kc' + (e.sub ? ' ok' : ' no'), text: e.sub ? '📣 Obuna ✓' : '📣 Obuna yo\'q' }),
-                h('span', { class: 'kc' + (e.msgs >= (c.need || 10) ? ' ok' : ''), text: '💬 ' + e.msgs + '/' + (c.need || 10) }),
+                h('span', { class: 'kc' + (e.msgs >= (c.need || 30) ? ' ok' : ''), text: '💬 ' + e.msgs + '/' + (c.need || 30) }),
                 e.bonus ? h('span', { class: 'kc ok', text: '👥 +' + e.bonus }) : null,
                 e.burns ? h('span', { class: 'kc no', title: 'Kanaldan chiqib ketgani uchun yozishmalari kuygan', text: '🔥 Kuydi: ' + e.burns }) : null,
                 h('span', { class: 'kc', text: '🕒 ' + fmtDate(e.joined) })

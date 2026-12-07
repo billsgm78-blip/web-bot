@@ -7,7 +7,7 @@
 <meta name="description" content="Bilols AI konkursi: kanalga obuna bo'ling, AI bilan yozishing va sovg'ani yutib oling.">
 <meta name="theme-color" content="#0b0d12">
 <meta property="og:title" content="Bilols AI — Sovg'ali o'yin">
-<meta property="og:description" content="Kanalga obuna bo'ling, AI bilan 10 marta yozishing — g'olib tasodifiy tanlanadi.">
+<meta property="og:description" content="Kanalga obuna bo'ling, AI bilan 30 marta yozishing — g'olib tasodifiy tanlanadi.">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -300,7 +300,7 @@ body.paused{overflow:hidden}
     st = j; paintPause(j);
     $('prize').innerHTML = money(j.prize) + ' <small>so‘m</small>';
     $('parts').textContent = j.participants == null ? '—' : j.participants;
-    document.querySelectorAll('.need').forEach(function (e) { e.textContent = j.need || 10; });
+    document.querySelectorAll('.need').forEach(function (e) { e.textContent = j.need || 30; });
     $('ch-name').textContent = j.channel || 'kanal';
     if (j.channelLink) $('ch-link').href = j.channelLink;
     endAt = j.end || 0; skew = (j.now || Date.now() / 1000) - Date.now() / 1000;
@@ -364,7 +364,7 @@ body.paused{overflow:hidden}
   function paintMe(me) {
     if (!me) return;
     if (me.name) { $('me-name').textContent = me.name; $('me-name').classList.remove('hide'); }
-    var need = me.need || 10, msgs = Math.min(me.msgs || 0, need);
+    var need = me.need || 30, msgs = Math.min(me.msgs || 0, need);
     $('msgs').textContent = msgs;
     $('bar').style.width = Math.round(msgs / need * 100) + '%';
     $('n2').classList.toggle('ok', msgs >= need);
@@ -382,7 +382,7 @@ body.paused{overflow:hidden}
       $('ref-share').classList.remove('hide');
     }
     $('ref-stat').textContent = (me.refsDone || me.refsWaiting) ? ('Bonus berildi: ' + (me.refsDone || 0) + ' · Yozishyapti: ' + (me.refsWaiting || 0)) : '';
-    var gm = me.gapMin || 3; document.querySelectorAll('.gapm').forEach(function (x) { x.textContent = gm; });
+    var gm = me.gapMin || 5; document.querySelectorAll('.gapm').forEach(function (x) { x.textContent = gm; });
     if (me.banAfter) document.querySelectorAll('.bann').forEach(function (x) { x.textContent = me.banAfter; });
     gapUntil = me.nextIn ? Date.now() + me.nextIn * 1000 : 0; tickGap();
     var bl = $('burnline');
