@@ -2759,9 +2759,23 @@ body.theme-light .uid-chip { color: #0f172a; border-color: rgba(15,23,42,0.15); 
 <script>
 /* yangi landingdagi "Kirish / Boshlash" tugmalari — saytning odatdagi kirish oynasini ochadi */
 window.addEventListener('message', function (e) {
-    if (e.origin !== location.origin || !e.data || e.data.bilols !== 'auth') return;
-    if (typeof openAuthModal === 'function') openAuthModal();
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.bilols === 'auth') { if (typeof openAuthModal === 'function') openAuthModal(); }
+    else if (e.data.bilols === 'support') window.__openSupportFromLanding();
 });
+/* landingdagi «Yordam»: kirgan bo'lsa — admin bilan chat darhol ochiladi; kirmagan bo'lsa — avval kirish, keyin chat o'zi ochiladi */
+window.__openSupportFromLanding = function () {
+    function ready() { return localStorage.getItem('bilol_ai_phone') && localStorage.getItem('bilol_ai_password') && window.BilolSupport; }
+    if (ready()) { window.BilolSupport.open(); return; }
+    if (typeof openAuthModal === 'function') openAuthModal();
+    clearInterval(window.__supWait); var n = 0;
+    window.__supWait = setInterval(function () {
+        if (++n > 600) { clearInterval(window.__supWait); return; }
+        var ls = document.getElementById('landing-screen');
+        if (ready() && (!ls || getComputedStyle(ls).display === 'none')) { clearInterval(window.__supWait); setTimeout(function () { window.BilolSupport.open(); }, 400); }
+    }, 1000);
+};
+if (location.hash === '#support') { try { history.replaceState(null, '', location.pathname); } catch (e) {} window.addEventListener('load', function () { setTimeout(window.__openSupportFromLanding, 600); }); }
 </script>
 <!-- ===== Yangi uzun kirish sahifasi (Premium = pipdot uslubi, Axiom = qora + to'q sariq) ===== -->
 <div class="pd-page pd-only">
