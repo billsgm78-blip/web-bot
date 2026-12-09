@@ -1,16 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/panel",
-      "has": [
-        {
-          "type": "host",
-          "value": "sherzod.bilolsai.uz"
-        }
-      ],
-      "destination": "/sherzod.html"
-    },
-    {
       "source": "/kks",
       "destination": "/kks.html"
     },
@@ -270,17 +260,6 @@
     }
   ],
   "redirects": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "sherzod.bilolsai.uz"
-        }
-      ],
-      "destination": "/panel",
-      "permanent": false
-    },
     {
       "source": "/",
       "has": [
