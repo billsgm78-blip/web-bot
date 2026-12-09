@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/",
+      "source": "/panel",
       "has": [
         {
           "type": "host",
@@ -270,6 +270,17 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "sherzod.bilolsai.uz"
+        }
+      ],
+      "destination": "/panel",
+      "permanent": false
+    },
     {
       "source": "/",
       "has": [
