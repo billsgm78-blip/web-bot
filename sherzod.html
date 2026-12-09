@@ -255,7 +255,8 @@ main{max-width:1060px;padding:24px 28px 60px}
     var m = t.match(/const\s+RAILWAY_URL\s*=\s*"([^"]+)"/); if (m) API = m[1].replace(/\/$/, '');
   }).catch(function () {});
   var $ = function (id) { return document.getElementById(id); };
-  var KEY = 'bilols_sub_token', token = null, me = null, tab = 'dash', unread = 0, supTimer = null;
+  var KEY = 'bilols_sub_token', token = null, me = null, tab = 'dash', unread = 0, pendingN = 0, supTimer = null;
+  var live = { ver: -1, po: -1, gen: 0 }, cur = { thread: null, refresh: null };
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.exp > Date.now()) token = sv.t; } catch (e) {}
 
@@ -395,7 +396,7 @@ main{max-width:1060px;padding:24px 28px 60px}
   $('l-login').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('l-pass').focus(); });
   function logout(expired) {
     if (token && !expired) post('/api/sub-auth/logout', { token: token });
-    token = null; me = null; clearInterval(supTimer);
+    token = null; me = null; clearInterval(supTimer); live.gen++;
     try { localStorage.removeItem(KEY); } catch (e) {}
     $('app').classList.add('hide'); $('login').classList.remove('hide');
     if (expired) { $('l-err').textContent = 'Sessiya tugadi. Qaytadan kiring.'; }
@@ -416,7 +417,7 @@ main{max-width:1060px;padding:24px 28px 60px}
   ];
   function can(k) { return !!(me && me.perms && me.perms[k]); }
   function visible() { return TABS.filter(function (t) { return !t[2] || can(t[2]); }); }
-  function badge(t) { return t[0] === 'support' && unread ? h('span', { class: 'bd', text: String(unread) }) : null; }
+  function badge(t) { var n = t[0] === 'support' ? unread : t[0] === 'orders' ? pendingN : 0; return n ? h('span', { class: 'bd', text: String(n) }) : null; }
   function buildNav() {
     var n = $('nav'); n.innerHTML = '';
     visible().forEach(function (t) { n.appendChild(h('button', { type: 'button', class: 'ni' + (t[0] === tab ? ' on' : ''), onclick: function () { go(t[0]); } }, [ic(t[0]), t[1], badge(t)])); });
@@ -437,7 +438,7 @@ main{max-width:1060px;padding:24px 28px 60px}
   function setHead(title, sub) { $('pg-title').textContent = title; $('pg-sub').textContent = sub || ''; }
   function go(t) {
     if (!visible().some(function (x) { return x[0] === t; })) t = 'dash';
-    tab = t; buildNav(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    tab = t; cur.thread = null; cur.refresh = null; buildNav(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     var meta = TABS.filter(function (x) { return x[0] === t; })[0]; setHead(meta[1], meta[3]);
     var v = $('view'); skeleton(v, t === 'dash' ? 4 : 6);
     ({ dash: vDash, support: vSupport, users: vUsers, orders: vOrders, tx: vTx, promo: vPromo, broadcast: vBroadcast, ai: vAI })[t](v).catch(function (e) { if (e && e.message !== 'auth') { v.innerHTML = ''; v.appendChild(h('div', { class: 'card' }, [empty('alert', e.message || 'Xato')])); } });
@@ -451,8 +452,32 @@ main{max-width:1060px;padding:24px 28px 60px}
     me = info; $('login').classList.add('hide'); $('app').classList.remove('hide');
     var nm = info.login || 'admin'; $('me-name').textContent = nm.charAt(0).toUpperCase() + nm.slice(1);
     var a = av(nm, nm); $('me-av').replaceWith(a); a.id = 'me-av';
-    go('dash'); refreshMe().catch(function () {});
+    go('dash'); refreshMe().catch(function () {}); liveLoop();
     clearInterval(supTimer); supTimer = setInterval(function () { if (!document.hidden && token) refreshMe().catch(function () {}); }, 30000);
+  }
+  // ---------- jonli yangilanish: yangi murojaat, xabar yoki buyurtma kelganda sahifa o'zi yangilanadi ----------
+  async function liveLoop() {
+    var g = ++live.gen; live.ver = -1; live.po = -1;
+    while (token && g === live.gen) {
+      var j;
+      try { j = await api('live', { ver: live.ver, po: live.po }); } catch (e) { return; }
+      if (g !== live.gen) return;
+      if (!j || !j.success) { await new Promise(function (r) { setTimeout(r, 4000); }); continue; }
+      var first = live.ver === -1, verCh = j.ver !== live.ver, poCh = j.po !== live.po, more = j.po > live.po;
+      live.ver = j.ver; live.po = j.po;
+      var nav = (j.unread || 0) !== unread || (j.po || 0) !== pendingN;
+      unread = j.unread || 0; pendingN = j.po || 0;
+      if (nav) buildNav();
+      if (first) continue;
+      if (verCh && tab === 'support') {
+        if (cur.thread && cur.refresh) cur.refresh(); else if (!cur.thread) vSupport($('view'), true);
+      }
+      if (poCh) {
+        if (more) toast('Yangi buyurtma keldi');
+        if (tab === 'orders') vOrders($('view'), true);
+      }
+      if (document.hidden) await new Promise(function (r) { setTimeout(r, 1500); });
+    }
   }
   function locked(v) { v.innerHTML = ''; v.appendChild(h('div', { class: 'card' }, [empty('lock', "Bu bo'lim bosh administrator tomonidan yopilgan.")])); }
 
@@ -571,9 +596,10 @@ main{max-width:1060px;padding:24px 28px 60px}
   }
 
   // ---------- Murojaatlar ----------
-  async function vSupport(v) {
+  async function vSupport(v, silent) {
     if (!can('support')) return locked(v);
     var j = await api('support_threads');
+    if (tab !== 'support' || cur.thread) return;
     v.innerHTML = '';
     var box = h('div', { class: 'card flush' }); v.appendChild(box);
     var th = j.threads || [];
@@ -586,7 +612,7 @@ main{max-width:1060px;padding:24px 28px 60px}
         h('div', { class: 'r' }, [h('small', { style: 'color:var(--mut)', text: when(t.at) }), t.unread ? h('div', { style: 'margin-top:4px' }, [h('span', { class: 'unr' })]) : null])
       ]));
     });
-    stagger(box);
+    if (!silent) stagger(box);
   }
   async function vThread(v, phone) {
     skeleton(v, 4);
@@ -595,14 +621,26 @@ main{max-width:1060px;padding:24px 28px 60px}
     v.appendChild(h('button', { class: 'back', type: 'button', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']));
     var u = j.user || {};
     setHead(u.name || 'Ismsiz', '+' + (u.phone || phone));
-    var chat = h('div', { class: 'chat' });
-    (j.messages || []).forEach(function (m) {
-      var b = h('div', { class: 'msg' + (m.sender === 'admin' ? ' me' : '') });
-      if (m.image) b.appendChild(h('img', { src: (String(m.image).indexOf('http') === 0 ? m.image : API + '/api/support/img/' + m.image), alt: 'rasm', loading: 'lazy' }));
-      if (m.text) b.appendChild(document.createTextNode(m.text));
-      b.appendChild(h('small', { text: when(m.at) })); chat.appendChild(b);
-    });
-    if (!(j.messages || []).length) chat.appendChild(empty('support', "Xabarlar yo'q"));
+    var chat = h('div', { class: 'chat' }), shown = 0;
+    function paint(msgs, fresh) {
+      msgs = msgs || [];
+      if (fresh) { chat.innerHTML = ''; shown = 0; }
+      if (msgs.length < shown) { chat.innerHTML = ''; shown = 0; }
+      var near = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
+      var em = chat.querySelector('.empty'); if (em && msgs.length) em.remove();
+      msgs.slice(shown).forEach(function (m) {
+        var b = h('div', { class: 'msg' + (m.sender === 'admin' ? ' me' : '') });
+        if (m.image) b.appendChild(h('img', { src: (String(m.image).indexOf('http') === 0 ? m.image : API + '/api/support/img/' + m.image), alt: 'rasm', loading: 'lazy' }));
+        if (m.text) b.appendChild(document.createTextNode(m.text));
+        b.appendChild(h('small', { text: when(m.at) })); chat.appendChild(b);
+      });
+      shown = msgs.length;
+      if (!msgs.length && !chat.querySelector('.empty')) chat.appendChild(empty('support', "Xabarlar yo'q"));
+      if (near || fresh) chat.scrollTop = chat.scrollHeight;
+    }
+    paint(j.messages, true);
+    cur.thread = phone;
+    cur.refresh = async function () { var x = await api('support_thread', { target: u.phone || phone }); if (cur.thread === phone && x.success) paint(x.messages); };
     var ta = h('textarea', { class: 'inp', placeholder: 'Javob yozing… (Enter — yuborish, Shift+Enter — yangi qator)' });
     var sb = h('button', { class: 'btn', type: 'button', 'aria-label': 'Yuborish', onclick: send }, [ic('send', 18)]);
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
@@ -610,8 +648,7 @@ main{max-width:1060px;padding:24px 28px 60px}
       var t = ta.value.trim(); if (!t || sb.disabled) return; sb.disabled = true;
       var x = await api('support_reply', { target: u.phone || phone, text: t }); sb.disabled = false;
       if (x.success) {
-        ta.value = ''; var em = chat.querySelector('.empty'); if (em) em.remove();
-        chat.appendChild(h('div', { class: 'msg me' }, [t, h('small', { text: when(Date.now() / 1000) })])); chat.scrollTop = chat.scrollHeight;
+        ta.value = ''; if (cur.refresh) await cur.refresh(); chat.scrollTop = chat.scrollHeight;
         toast(x.telegram ? "Yuborildi (Telegram'ga ham)" : 'Yuborildi');
       } else toast(x.error || 'Xato', 'bad');
     }
@@ -620,9 +657,11 @@ main{max-width:1060px;padding:24px 28px 60px}
   }
 
   // ---------- Buyurtmalar ----------
-  async function vOrders(v) {
+  async function vOrders(v, silent) {
     if (!can('orders')) return locked(v);
     var j = await api('orders');
+    if (tab !== 'orders') return;
+    pendingN = (j.orders || []).length; buildNav();
     v.innerHTML = '';
     var box = h('div', { class: 'card flush' }); v.appendChild(box);
     var os = j.orders || [];
@@ -636,7 +675,7 @@ main{max-width:1060px;padding:24px 28px 60px}
         h('button', { class: 'btn red sm', type: 'button', title: 'Bekor qilish', onclick: function () { setO(o.id, 'cancelled'); } }, [ic('x', 15)])
       ]));
     });
-    stagger(box);
+    if (!silent) stagger(box);
     async function setO(id, st) {
       if (!await dialog({ title: 'Buyurtma #' + id, text: st === 'done' ? 'Bajarildi deb belgilansinmi?' : "Bekor qilinsinmi? Pul foydalanuvchiga qaytariladi.", ok: st === 'done' ? 'Bajarildi' : 'Bekor qilish', danger: st !== 'done' })) return;
       res(await api('order', { id: id, status: st }), 'Saqlandi'); vOrders(v);

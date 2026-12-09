@@ -5102,6 +5102,16 @@ html, body { background: var(--bg); }
                 h('button', { class: 'btn ghost', text: '🚪 Hammasini chiqarish', onclick: async function () { if (await save({ logoutAll: true }, '✅ Yordamchining barcha sessiyalari yopildi')) vSubadmin(view); } })
             ])
         ]));
+        view.appendChild(h('div', { class: 'h', text: '📲 Telegram bildirishnomalar' }));
+        var tgi = h('input', { class: 'inp mono', placeholder: 'Yordamchining Telegram ID raqami (masalan 123456789)', inputmode: 'numeric' }); tgi.value = j.tgId || '';
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'sum', style: 'line-height:1.55', text: "Yangi murojaat va buyurtmalar haqida yordamchiga ham botdan xabar boradi (faqat unga ochiq funksiyalar bo'yicha). ID ni @userinfobot orqali bilish mumkin. Yordamchi avval botga /start bosgan bo'lishi kerak." }),
+            h('label', { class: 'lb' }, ['Telegram ID', tgi]),
+            h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
+                h('button', { class: 'btn', style: 'flex:1', text: '💾 Saqlash va sinov xabari', onclick: async function () { if (await save({ tgId: tgi.value.trim() }, tgi.value.trim() ? '✅ Saqlandi — yordamchiga sinov xabari yuborildi' : "✅ Telegram ID o'chirildi")) vSubadmin(view); } }),
+                j.tgId ? h('button', { class: 'btn ghost', text: "O'chirish", onclick: async function () { if (await save({ tgId: '' }, "✅ O'chirildi")) vSubadmin(view); } }) : null
+            ])
+        ]));
         view.appendChild(h('div', { class: 'h', text: '🎛 Funksiyalar (yoqish / o\'chirish)' }));
         var box = h('div', { class: 'card form' });
         (j.groups || []).forEach(function (g) {
