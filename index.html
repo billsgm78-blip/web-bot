@@ -2698,14 +2698,16 @@ body.theme-light .uid-chip { color: #0f172a; border-color: rgba(15,23,42,0.15); 
             try {
                 var u = typeof input === 'string' ? input : (input && input.url) || '';
                 if (!fired && res.status === 403 && /(railway\.app|onrender\.com)\/api\//.test(u) && !/\/api\/(login|register|admin|reset)/.test(u)
-                    && localStorage.getItem('bilol_ai_phone') && localStorage.getItem('bilol_ai_password')) {
+                    && localStorage.getItem('bilol_ai_phone')) {
                     res.clone().json().then(function (j) {
                         if (fired || !j || !/Qaytadan kiring/i.test(j.error || '')) return;
                         fired = true;
                         var ph = localStorage.getItem('bilol_ai_phone') || '';
                         ['bilol_ai_password', 'bilol_ai_phone', 'bilol_ai_name'].forEach(function (k) { localStorage.removeItem(k); });
                         try { sessionStorage.setItem('bl_sess_expired', ph || '1'); } catch (e) {}
-                        location.reload();
+                        // Qayta yuklash aylanib qolmasin: 30 soniyada bir martadan ko'p emas
+                        var last = 0; try { last = +sessionStorage.getItem('bl_sess_reload') || 0; sessionStorage.setItem('bl_sess_reload', String(Date.now())); } catch (e) {}
+                        if (Date.now() - last > 30000) location.reload();
                     }).catch(function () {});
                 }
             } catch (e) {}
@@ -2740,6 +2742,8 @@ body.theme-light .uid-chip { color: #0f172a; border-color: rgba(15,23,42,0.15); 
     window.addEventListener('error', function (e) {
         var f = e.filename || '';
         if (f && f.indexOf(location.origin) !== 0) return; // boshqa saytlar/kengaytmalar xatolari emas
+        // "Script error." — boshqa domendagi skript (CDN, Telegram/brauzer qo'shgan kod) xatosi: matni yashirin, foydalanuvchiga keraksiz
+        if (!f && /^Script error\.?$/i.test(String(e.message || '').trim())) return;
         show((e.message || 'Error') + (e.lineno ? ' (qator ' + e.lineno + ')' : ''));
     });
 })();
