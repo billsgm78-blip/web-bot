@@ -94,7 +94,7 @@
         'box-shadow:inset 0 10px 18px -10px rgba(140,175,215,.7)}' +
         '#bilols-drift.sweep{transition:transform .9s cubic-bezier(.5,0,.75,0)!important;transform:translate3d(110%,10%,0)!important}' +
         '#bilols-ctl{position:fixed;left:12px;z-index:2147483001;display:flex;gap:8px;align-items:center;' +
-        'bottom:max(88px,calc(var(--bs-lv,0) * var(--bs-max) + 14px));transition:bottom 2.8s linear;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+        'bottom:max(var(--bs-ctlmin,88px),calc(var(--bs-lv,0) * var(--bs-max) + 14px));transition:bottom 2.8s linear;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif}' +
         '#bilols-ctl button{display:inline-flex;align-items:center;gap:7px;min-height:40px;min-width:40px;padding:0 12px;border-radius:999px;cursor:pointer;' +
         'border:1px solid rgba(160,190,225,.55);background:rgba(15,28,52,.82);color:#eaf3ff;box-shadow:0 6px 18px -8px rgba(0,0,0,.6);' +
         '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font:inherit}' +
@@ -110,6 +110,8 @@
         '.bs-broom svg{width:100%;height:100%}' +
         '@keyframes bsBroom{0%{transform:translateX(0) rotate(-20deg)}50%{transform:translateX(50vw) rotate(10deg)}100%{transform:translateX(110vw) rotate(-20deg)}}' +
         'html.bs-paused #bilols-snow i{animation-play-state:paused}' +
+        'html.bs-typing #bilols-drift{transition:transform .3s ease-in!important;transform:translate3d(0,100%,0)!important}' +
+        'html.bs-typing #bilols-ctl{visibility:hidden}' +
         '@media print{#bilols-snow,#bilols-drift,#bilols-ctl,.bs-hat{display:none!important}}';
 
     var DUR = 4 * 60 * 1000;  // ekran pastini to'liq qor bosishi uchun vaqt (4 daqiqa)
@@ -121,6 +123,7 @@
         return Math.max(0, Math.min(1, (Date.now() - t) / DUR));
     }
     function setLevel() {
+        layout();
         var lv = level();
         document.documentElement.style.setProperty('--bs-lv', lv.toFixed(3));
         if (cleanBtn) cleanBtn.hidden = lv < 0.12;
@@ -128,6 +131,24 @@
     function maxDrift() {
         var h = window.innerHeight || 800;
         return Math.round(Math.min(h * 0.28, 260));
+    }
+    var EDIT = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,[contenteditable="true"]';
+    function isEdit(el) { try { return !!(el && el.matches && el.matches(EDIT)); } catch (e) { return false; } }
+    // Pastda yozish maydoni bo'lsa (AI chat), qor uni to'smasin: uyum maydondan pastda qoladi, tugmalar undan yuqorida
+    function layout() {
+        var h = window.innerHeight || 800, top = h, bottom = h, list = document.querySelectorAll(EDIT);
+        for (var i = 0; i < list.length; i++) {
+            var el = list[i];
+            if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 60 || r.height < 14 || r.bottom <= 0 || r.top >= h || r.top < h * 0.5) continue;
+            if (r.top < top) { top = r.top; bottom = r.bottom; }
+        }
+        var md = maxDrift(), ctlMin = 88;
+        if (top < h) { md = Math.max(0, Math.min(md, Math.round(h - bottom - 14))); ctlMin = Math.round(h - top + 12); }
+        var st = document.documentElement.style;
+        st.setProperty('--bs-max', md + 'px');
+        st.setProperty('--bs-ctlmin', ctlMin + 'px');
     }
 
     function makeFlakes() {
@@ -216,9 +237,15 @@
         }).observe(document.body, { childList: true, subtree: true });
 
         if (inFrame || reduce) return;
-        document.documentElement.style.setProperty('--bs-max', maxDrift() + 'px');
-        window.addEventListener('resize', function () {
-            document.documentElement.style.setProperty('--bs-max', maxDrift() + 'px');
+        layout();
+        window.addEventListener('resize', layout);
+        var root = document.documentElement, tOut;
+        document.addEventListener('focusin', function (e) {
+            if (isEdit(e.target)) { clearTimeout(tOut); root.classList.add('bs-typing'); }
+        });
+        document.addEventListener('focusout', function () {
+            clearTimeout(tOut);
+            tOut = setTimeout(function () { if (!isEdit(document.activeElement)) { root.classList.remove('bs-typing'); layout(); } }, 250);
         });
         makeControls();
         render(ls('bilols_snow') !== '0');
