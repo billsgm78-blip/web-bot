@@ -270,7 +270,35 @@ var mobile = innerWidth < 760;
 function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 var TGW = window.Telegram && Telegram.WebApp && Telegram.WebApp.initData ? Telegram.WebApp : null;
 if (TGW) { try { TGW.ready(); TGW.expand(); TGW.setHeaderColor && TGW.setHeaderColor('#15122a'); } catch (e) {} }
-var TEMP = TGW ? { tg: TGW.initData } : null;   // "Hovlimni top" orqali kiritilgan raqam+parol — faqat shu sahifa ochiq turganda, hech qayerga saqlanmaydi
+var TEMP = TGW ? { tg: TGW.initData } : null;
+/* Mahalla o'z manzilida: mahalla.bilolsai.uz. www saytidan kelinsa — akkaunt bir martalik kod bilan o'tkaziladi
+   (domenlar alohida: brauzer xotirasi umumiy emas). Telegram mini ilovasi ichida manzil o'zgarmaydi. */
+var MH_HOST = 'mahalla.bilolsai.uz';
+var hm0 = /[#&]h=([^&]+)/.exec(location.hash || '');
+if (!TGW && location.hostname === MH_HOST && hm0) {
+    document.documentElement.style.visibility = 'hidden';
+    fetch(API + '/api/kks/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: decodeURIComponent(hm0[1]) }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+            if (j && j.success) { try { localStorage.setItem('bilol_ai_phone', j.phone); localStorage.setItem('bilol_ai_password', j.token); } catch (e) {} }
+        }).catch(function () {}).then(function () { try { history.replaceState(null, '', '/#me'); } catch (e) {} location.reload(); });
+    return;
+}
+var noRedir = false; try { noRedir = sessionStorage.getItem('mh_noredir') === '1'; } catch (e) {}
+if (!TGW && !noRedir && /(^|\.)bilolsai\.uz$/.test(location.hostname) && location.hostname !== MH_HOST) {
+    document.documentElement.style.visibility = 'hidden';
+    var stay = function () { try { sessionStorage.setItem('mh_noredir', '1'); } catch (e) {} location.reload(); };
+    // mahalla.bilolsai.uz hali ulanmagan bo'lsa (DNS) — shu yerda qolamiz
+    var probe = new Promise(function (ok, no) { var t = setTimeout(no, 3500); fetch('https://' + MH_HOST + '/icons/icon-192.png', { mode: 'no-cors', cache: 'no-store' }).then(function () { clearTimeout(t); ok(); }, no); });
+    probe.then(function () {
+        var ph = ls('bilol_ai_phone').replace(/\D/g, ''), pw = ls('bilol_ai_password');
+        var go = function (code) { location.replace('https://' + MH_HOST + '/' + (code ? '#h=' + encodeURIComponent(code) : '#me')); };
+        if (!ph || !pw) return go('');
+        fetch(API + '/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: ph, password: pw }) })
+            .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
+    }, stay);
+    return;
+}
+   // "Hovlimni top" orqali kiritilgan raqam+parol — faqat shu sahifa ochiq turganda, hech qayerga saqlanmaydi
 function creds() { return TEMP || { phone: ls('bilol_ai_phone').replace(/\D/g, ''), password: ls('bilol_ai_password') }; }
 function money(n) { return Number(n || 0).toLocaleString('ru-RU').replace(/ /g, ' '); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
