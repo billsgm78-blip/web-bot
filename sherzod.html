@@ -609,7 +609,7 @@ main{max-width:1060px;padding:24px 28px 60px}
   var SIT = [
     { t: "Mijoz «to'lov qildim, pul tushmadi» desa", need: ['tx'], d: "Tarix bo'limida mijoz raqami bo'yicha to'lovni qidiring. Chek (skrinshot) so'rang: summa, vaqt va karta oxirgi 4 raqami.", ask: "Tarixda to'lov ko'rinmasa yoki summa mos kelmasa — balans qo'shmang, bosh adminga chek bilan yuboring." },
     { t: "Pulni qo'lda qo'shish kerak bo'lsa", need: ['balance'], d: "Faqat to'lov aniq tasdiqlangan bo'lsa qo'shing va izohga sababini yozing.", ask: "Katta summa (100 000 so'mdan ko'p) yoki pulni qaytarish (vozvrat) — avval bosh admindan so'rang." },
-    { t: "Mijoz hisobiga kira olmasa", need: ['users'], d: "Mijozlar bo'limida raqamini qidiring: bloklanganmi, ro'yxatdan o'tganmi — tekshiring. Parolni «Parolni unutdim» orqali o'zi tiklashini tushuntiring.", ask: "Raqamni almashtirish, hisobni o'chirish yoki boshqa odamga o'tkazish — faqat bosh admin." },
+    { t: "Mijoz hisobiga kira olmasa", need: ['users', 'support'], d: "Raqamini qidirib, bloklanmaganini tekshiring. Parolni unutgan bo'lsa — uning chatini oching va tepadagi «Parol havolasi» tugmasini bosing: mijozga shaxsiy, 30 daqiqalik havola boradi.", ask: "Raqamni almashtirish, hisobni o'chirish yoki boshqa odamga o'tkazish — faqat bosh admin." },
     { t: "Yordam chatiga savol kelsa", need: ['support'], d: "Iloji boricha 10 daqiqa ichida, xushmuomala javob bering. Narx, tarif, konkurs shartlari — saytdagi ma'lumotga tayanib javob bering.", ask: "Shikoyat, huquqiy savol, hamkorlik yoki reklama taklifi — javob bermasdan bosh adminga yo'naltiring." },
     { t: "Yangi buyurtma kelsa", need: ['orders'], d: "To'lov tushganini Tarixdan tekshirib, keyin tasdiqlang. Mijozga natijani yozing.", ask: "Buyurtmani bekor qilish va pulni qaytarish — bosh admin bilan kelishib oling." },
     { t: "Spam yoki haqorat qilinsa", need: ['ban'], d: "Bir marta ogohlantiring; takrorlansa bloklang va sababini yozing.", ask: "Ko'p pul to'lagan yoki eski mijozni bloklashdan oldin bosh admindan so'rang." },
@@ -743,8 +743,16 @@ main{max-width:1060px;padding:24px 28px 60px}
     skeleton(v, 4);
     var j = await api('support_thread', { target: phone });
     v.innerHTML = '';
-    v.appendChild(h('button', { class: 'back', type: 'button', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']));
     var u = j.user || {};
+    var rb = h('button', { class: 'btn ghost', type: 'button', style: 'width:auto;height:34px;padding:0 12px;font-size:13px;gap:6px', title: "Mijozga shaxsiy parolni almashtirish havolasini chatga yuborish", onclick: async function () {
+      var ok = await dialog({ title: 'Parol havolasini yuborish', text: (u.name || 'Mijoz') + " (+" + (u.phone || phone) + ") ga shaxsiy, bir martalik havola chatga (va Telegram'iga) yuboriladi. Havola 30 daqiqa amal qiladi. Faqat mijozning o'zi so'raganda yuboring.", ok: 'Yuborish' });
+      if (!ok) return; rb.disabled = true;
+      var x = await api('support_reset', { target: u.phone || phone }); rb.disabled = false;
+      if (x.success) { if (cur.refresh) await cur.refresh(); toast('Havola yuborildi'); } else toast(x.error || 'Xato', 'bad');
+    } }, [ic('key', 15), 'Parol havolasi']);
+    v.appendChild(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
+      h('button', { class: 'back', type: 'button', style: 'margin-bottom:0', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']), rb]));
+    v.lastChild.style.marginBottom = '12px';
     setHead(u.name || 'Ismsiz', '+' + (u.phone || phone));
     var chat = h('div', { class: 'chat' }), shown = 0;
     function paint(msgs, fresh) {
