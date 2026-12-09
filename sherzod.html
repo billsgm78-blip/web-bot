@@ -170,6 +170,17 @@ main{max-width:1060px;padding:24px 28px 60px}
 .kv div b{font-weight:600}
 .perm{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--bd)}
 .perm:last-child{border-bottom:0}
+.lnk{background:none;border:0;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer;margin-top:12px;padding:4px 6px;border-radius:6px}
+.lnk:hover{color:var(--tx);text-decoration:underline}
+.ok-msg{color:var(--ok);font-size:13px;margin-top:10px;text-align:center}
+.gd{padding:14px 16px;border-bottom:1px solid var(--bd)}
+.gd:last-child{border-bottom:0}
+.gd b{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.gd p{margin:6px 0 0;color:var(--tx2);font-size:13px;line-height:1.55}
+.gd .ask{margin-top:8px;font-size:12.5px;color:var(--warn);display:flex;gap:6px;align-items:flex-start}
+.gperm{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--bd)}
+.gperm:last-child{border-bottom:0}
+.gperm .m{flex:1;min-width:0}.gperm .m small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px;line-height:1.45}
 .search{position:relative;margin-bottom:12px}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut)}
 .search .inp{padding-left:40px}
@@ -219,7 +230,22 @@ main{max-width:1060px;padding:24px 28px 60px}
       <button class="eye" id="l-eye" type="button" aria-label="Parolni ko'rsatish"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <button class="btn" id="l-go" type="button" style="margin-top:6px">Kirish</button>
     <div class="err" id="l-err" role="alert"></div>
+    <div style="text-align:center"><button class="lnk" id="l-forgot" type="button">Parolni unutdingizmi?</button></div>
     <div class="lfoot"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Himoyalangan ulanish · Har bir kirish qayd etiladi</div>
+  </div>
+  <div class="lcard hide" id="rcard">
+    <div class="brand"><img src="/icons/icon-192.png" alt=""><div><b>Bilols AI</b><small>Boshqaruv paneli</small></div></div>
+    <h1>Yangi parol</h1>
+    <p class="sub" id="r-sub">Havola tekshirilmoqda…</p>
+    <div id="r-form" class="hide">
+      <div class="fld"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input class="inp" id="r-p1" type="password" placeholder="Yangi parol (kamida 8 belgi)" autocomplete="new-password"></div>
+      <div class="fld"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <input class="inp" id="r-p2" type="password" placeholder="Parolni takrorlang" autocomplete="new-password"></div>
+      <button class="btn" id="r-go" type="button" style="margin-top:6px">Parolni saqlash</button>
+    </div>
+    <div class="err" id="r-err" role="alert"></div>
+    <div style="text-align:center"><button class="lnk" id="r-back" type="button">Kirish sahifasiga qaytish</button></div>
   </div>
 </section>
 
@@ -270,6 +296,7 @@ main{max-width:1060px;padding:24px 28px 60px}
     promo: '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6z"/><path d="M14 5v2M14 11v2M14 17v2"/>',
     broadcast: '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
     ai: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M2 12v2M22 12v2"/>',
+    guide: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20v-3M8 7h8M8 11h6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/>',
     more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
     up: '<path d="M7 17L17 7M9 7h8v8"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', msg: '<path d="M4 5h16v11H8l-4 4z"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',
@@ -402,6 +429,43 @@ main{max-width:1060px;padding:24px 28px 60px}
     if (expired) { $('l-err').textContent = 'Sessiya tugadi. Qaytadan kiring.'; }
   }
   $('logout').onclick = $('logout-m').onclick = function () { logout(false); };
+
+  // ---------- parolni almashtirish (havola Telegram'ga keladi) ----------
+  async function requestReset(login) {
+    var j = await post('/api/sub-auth/reset-request', login ? { login: login } : { token: token });
+    if (j.success) toast(j.message || "Havola Telegram'ingizga yuborildi"); else toast(j.error || 'Xato', 'bad');
+    return j;
+  }
+  $('l-forgot').onclick = async function () {
+    var r = await dialog({ title: 'Parolni tiklash', text: "Loginingizni yozing. Parolni almashtirish havolasi Telegram botga yuboriladi (30 daqiqa amal qiladi).", fields: [{ label: 'Login', value: $('l-login').value.trim() }], ok: 'Havola yuborish' });
+    if (!r || !r[0]) return; requestReset(r[0]);
+  };
+  function showLogin() { $('rcard').classList.add('hide'); $('lcard').classList.remove('hide'); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  $('r-back').onclick = showLogin;
+  var resetTok = (location.hash.match(/^#reset=([A-Za-z0-9]{45})$/) || [])[1];
+  if (resetTok) {
+    $('lcard').classList.add('hide'); $('rcard').classList.remove('hide');
+    (async function () {
+      await apiReady;
+      var j = await post('/api/sub-auth/reset', { token: resetTok, check: true });
+      if (j.success && j.valid) { $('r-sub').textContent = 'Login: ' + (j.login || '') + ' — yangi parol o\'ylab toping'; $('r-form').classList.remove('hide'); setTimeout(function () { $('r-p1').focus(); }, 80); }
+      else { $('r-sub').textContent = "Havola eskirgan yoki allaqachon ishlatilgan. «Parolni unutdingizmi?» orqali yangisini so'rang."; }
+    })();
+  }
+  async function doReset() {
+    var e = $('r-err'), a = $('r-p1').value, b = $('r-p2').value, btn = $('r-go'); e.textContent = '';
+    if (a.length < 8) { e.textContent = 'Parol kamida 8 ta belgi bo\'lsin'; return; }
+    if (a !== b) { e.textContent = 'Parollar bir xil emas'; return; }
+    btn.disabled = true; btn.innerHTML = '<span class="sp"></span>Saqlanmoqda…';
+    var j = await post('/api/sub-auth/reset', { token: resetTok, password: a });
+    btn.disabled = false; btn.textContent = 'Parolni saqlash';
+    if (!j.success) { e.textContent = j.error || 'Xato'; if (j.expired) $('r-form').classList.add('hide'); return; }
+    token = null; try { localStorage.removeItem(KEY); } catch (x) {}
+    $('r-p1').value = $('r-p2').value = '';
+    showLogin(); toast('Parol almashtirildi. Yangi parol bilan kiring.');
+  }
+  $('r-go').onclick = doReset;
+  $('r-p2').addEventListener('keydown', function (e) { if (e.key === 'Enter') doReset(); });
   $('refresh').onclick = function () { var s = $('refresh').querySelector('svg'); if (s && !reduce) s.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 600, easing: 'ease' }); go(tab); };
 
   // ---------- bo'limlar ----------
@@ -413,7 +477,8 @@ main{max-width:1060px;padding:24px 28px 60px}
     ['tx', 'Tarix', 'tx', 'Barcha tranzaksiyalar'],
     ['promo', 'Promo-kodlar', 'promo', 'Yaratish va boshqarish'],
     ['broadcast', "E'lon", 'broadcast', 'Barcha foydalanuvchilarga xabar'],
-    ['ai', 'AI yordamchi', 'ai', "Savol bering yoki topshiriq bering"]
+    ['ai', 'AI yordamchi', 'ai', "Savol bering yoki topshiriq bering"],
+    ['guide', "Qo'llanma", null, "Huquqlaringiz va qaysi vaziyatda nima qilish"]
   ];
   function can(k) { return !!(me && me.perms && me.perms[k]); }
   function visible() { return TABS.filter(function (t) { return !t[2] || can(t[2]); }); }
@@ -441,7 +506,7 @@ main{max-width:1060px;padding:24px 28px 60px}
     tab = t; cur.thread = null; cur.refresh = null; buildNav(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     var meta = TABS.filter(function (x) { return x[0] === t; })[0]; setHead(meta[1], meta[3]);
     var v = $('view'); skeleton(v, t === 'dash' ? 4 : 6);
-    ({ dash: vDash, support: vSupport, users: vUsers, orders: vOrders, tx: vTx, promo: vPromo, broadcast: vBroadcast, ai: vAI })[t](v).catch(function (e) { if (e && e.message !== 'auth') { v.innerHTML = ''; v.appendChild(h('div', { class: 'card' }, [empty('alert', e.message || 'Xato')])); } });
+    ({ dash: vDash, support: vSupport, users: vUsers, orders: vOrders, tx: vTx, promo: vPromo, broadcast: vBroadcast, ai: vAI, guide: vGuide })[t](v).catch(function (e) { if (e && e.message !== 'auth') { v.innerHTML = ''; v.appendChild(h('div', { class: 'card' }, [empty('alert', e.message || 'Xato')])); } });
   }
   async function refreshMe() {
     var j = await api('me');
@@ -523,6 +588,66 @@ main{max-width:1060px;padding:24px 28px 60px}
       list.appendChild(h('div', { class: 'perm' }, [h('span', { style: 'color:' + (on ? 'var(--tx)' : 'var(--mut)') , text: g.label.replace(/^[^\wА-яЁё]+\s*/, '') }), h('span', { class: 'tag ' + (on ? 'ok' : ''), text: on ? 'Ochiq' : 'Yopiq' })]));
     });
     out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Sizga berilgan ruxsatlar' })]), list);
+    v.innerHTML = ''; out.forEach(function (c) { v.appendChild(c); }); stagger(v);
+  }
+
+  // ---------- Qo'llanma: huquqlar, vaziyatlar, qachon bosh admindan so'rash ----------
+  var GDESC = {
+    stats: "Bosh sahifadagi ko'rsatkichlar va 14 kunlik grafik.",
+    users: "Mijozlarni qidirish, profil, balans va tarixini ko'rish.",
+    support: "Saytdagi yordam chatiga javob yozish.",
+    message: "Mijozga bot orqali Telegram'dan shaxsiy xabar yuborish.",
+    ban: "Qoidabuzar mijozni bloklash yoki blokdan chiqarish.",
+    subscr: "Mijozga obuna (tarif) berish.",
+    orders: "Do'kon buyurtmalarini tasdiqlash yoki bekor qilish.",
+    tx: "Barcha to'lov va tranzaksiyalarni ko'rish.",
+    balance: "Mijoz balansiga pul qo'shish yoki yechish.",
+    promo: "Promo-kod yaratish, o'chirish va kim ishlatganini ko'rish.",
+    broadcast: "Barcha foydalanuvchilarga e'lon yuborish.",
+    ai: "Savol berish yoki topshiriqni AI orqali bajarish (faqat ochiq huquqlar doirasida)."
+  };
+  var SIT = [
+    { t: "Mijoz «to'lov qildim, pul tushmadi» desa", need: ['tx'], d: "Tarix bo'limida mijoz raqami bo'yicha to'lovni qidiring. Chek (skrinshot) so'rang: summa, vaqt va karta oxirgi 4 raqami.", ask: "Tarixda to'lov ko'rinmasa yoki summa mos kelmasa — balans qo'shmang, bosh adminga chek bilan yuboring." },
+    { t: "Pulni qo'lda qo'shish kerak bo'lsa", need: ['balance'], d: "Faqat to'lov aniq tasdiqlangan bo'lsa qo'shing va izohga sababini yozing.", ask: "Katta summa (100 000 so'mdan ko'p) yoki pulni qaytarish (vozvrat) — avval bosh admindan so'rang." },
+    { t: "Mijoz hisobiga kira olmasa", need: ['users'], d: "Mijozlar bo'limida raqamini qidiring: bloklanganmi, ro'yxatdan o'tganmi — tekshiring. Parolni «Parolni unutdim» orqali o'zi tiklashini tushuntiring.", ask: "Raqamni almashtirish, hisobni o'chirish yoki boshqa odamga o'tkazish — faqat bosh admin." },
+    { t: "Yordam chatiga savol kelsa", need: ['support'], d: "Iloji boricha 10 daqiqa ichida, xushmuomala javob bering. Narx, tarif, konkurs shartlari — saytdagi ma'lumotga tayanib javob bering.", ask: "Shikoyat, huquqiy savol, hamkorlik yoki reklama taklifi — javob bermasdan bosh adminga yo'naltiring." },
+    { t: "Yangi buyurtma kelsa", need: ['orders'], d: "To'lov tushganini Tarixdan tekshirib, keyin tasdiqlang. Mijozga natijani yozing.", ask: "Buyurtmani bekor qilish va pulni qaytarish — bosh admin bilan kelishib oling." },
+    { t: "Spam yoki haqorat qilinsa", need: ['ban'], d: "Bir marta ogohlantiring; takrorlansa bloklang va sababini yozing.", ask: "Ko'p pul to'lagan yoki eski mijozni bloklashdan oldin bosh admindan so'rang." },
+    { t: "Promo-kod kerak bo'lsa", need: ['promo'], d: "Kod yaratishda chegarani (necha marta ishlatiladi) albatta qo'ying.", ask: "20% dan katta chegirma yoki cheksiz kod — faqat bosh admin ruxsati bilan." },
+    { t: "Hammaga e'lon yuborish", need: ['broadcast'], d: "Matnni xatosiz, qisqa yozing va yuborishdan oldin qayta o'qing — e'lonni qaytarib bo'lmaydi.", ask: "Narx o'zgarishi, texnik ishlar yoki aksiya haqidagi e'lon — matnni bosh admin tasdiqlasin." },
+    { t: "Sayt yoki bot ishlamay qolsa", need: [], d: "Mijozlarga «texnik ishlar ketmoqda, tez orada tiklanadi» deb javob bering.", ask: "Darhol bosh adminga xabar bering — server, sozlamalar va texnik ishlar rejimi faqat unda." },
+    { t: "Sizda yopiq bo'lgan ish kerak bo'lsa", need: [], d: "Mijozga «so'rovingizni adminga yetkazdim» deb javob bering.", ask: "Bosh admindan so'rang yoki huquqni vaqtincha ochib berishini iltimos qiling." }
+  ];
+  async function vGuide(v) {
+    var out = [];
+    var on = (me.groups || []).filter(function (g) { return me.perms[g.key]; }), off = (me.groups || []).filter(function (g) { return !me.perms[g.key]; });
+    function plist(arr, ok) {
+      var c = h('div', { class: 'card flush' });
+      if (!arr.length) c.appendChild(h('div', { class: 'gperm' }, [h('small', { style: 'color:var(--mut)', text: '—' })]));
+      arr.forEach(function (g) {
+        c.appendChild(h('div', { class: 'gperm' }, [h('span', { style: 'color:' + (ok ? 'var(--ok)' : 'var(--mut)') + ';margin-top:1px' }, [ic(ok ? 'check' : 'lock', 17)]),
+          h('div', { class: 'm' }, [h('b', { text: g.label.replace(/^[^\wА-яЁё]+\s*/, '') }), h('small', { text: GDESC[g.key] || '' })])]));
+      });
+      return c;
+    }
+    out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Sizga ochiq (' + on.length + ')' })]), plist(on, true));
+    out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Yopiq — kerak bo\'lsa bosh admindan so\'rang (' + off.length + ')' })]), plist(off, false));
+    var sc = h('div', { class: 'card flush' });
+    SIT.filter(function (x) { return !x.need.length || x.need.some(can); }).forEach(function (x) {
+      sc.appendChild(h('div', { class: 'gd' }, [h('b', { text: x.t }), h('p', { text: x.d }), h('div', { class: 'ask' }, [ic('alert', 14), h('span', { text: x.ask })])]));
+    });
+    out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Qaysi vaziyatda nima qilish' })]), sc);
+    var rules = h('div', { class: 'card' }, [h('div', { style: 'color:var(--tx2);font-size:13px;line-height:1.7' }, [
+      '• Login va parolingizni hech kimga bermang, hatto «admin» deb yozgan odamga ham.', h('br'),
+      '• Mijozning paroli, karta ma\'lumoti yoki SMS kodini hech qachon so\'ramang.', h('br'),
+      '• Har bir amalingiz jurnalga yoziladi va bosh adminga ko\'rinadi.', h('br'),
+      '• Ishonchingiz komil bo\'lmasa — bajarmang, avval so\'rang.'])]);
+    out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Asosiy qoidalar' })]), rules);
+    var pw = h('div', { class: 'card' }, [h('div', { style: 'display:flex;gap:12px;align-items:center;flex-wrap:wrap' }, [
+      h('span', { style: 'color:var(--tx2)' }, [ic('key', 22)]),
+      h('div', { style: 'flex:1;min-width:180px' }, [h('b', { text: 'Parolni almashtirish' }), h('small', { style: 'display:block;color:var(--mut);font-size:12.5px;margin-top:3px', text: "Telegram botingizga 30 daqiqalik bir martalik havola keladi. Havoladan yangi parol qo'yasiz." })]),
+      h('button', { class: 'btn', type: 'button', style: 'width:auto;padding:0 18px', text: 'Havola yuborish', onclick: async function (e) { var b = e.currentTarget; b.disabled = true; await requestReset(); b.disabled = false; } })])]);
+    out.push(h('div', { class: 'sec' }, [h('h3', { text: 'Xavfsizlik' })]), pw);
     v.innerHTML = ''; out.forEach(function (c) { v.appendChild(c); }); stagger(v);
   }
 
