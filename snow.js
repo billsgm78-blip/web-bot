@@ -21,7 +21,7 @@
         '.avatar', '.sp-ava', '.sh-ava', '.qrx-ava', '.cg-ava', '.me-ava', '.dr-ava', '#tb-me',
         '.pm-mark', '.pd-logo', '.auth-logo', '.auth-logo-mini', '.landing-logo', '.au-logo',
         '.mark', '.brand > .logo', '.auth-card',
-        '.lp-brand > img', '.au-sd-brand > img', '.ui.brand > img', '.splash-logo', '.au-logo > img'
+        '.lp-brand > img', 'img.logo', '.brand > img', '.top > img', '.top-in > .brand', 'main > header > img', '.au-sd-brand > img', '.ui.brand > img', '.splash-logo', '.au-logo > img'
     ].join(',');
     var HAT_SVG =
         '<svg viewBox="0 0 100 74" xmlns="http://www.w3.org/2000/svg">' +
@@ -35,6 +35,7 @@
 
     function hatOne(el) {
         if (!el || el.nodeType !== 1 || el.__bsHat) return;
+        if (el.tagName === 'A' && el.querySelector('img')) return;   // logosi rasm bo'lsa — qalpoqcha rasmning o'ziga
         if (el.tagName === 'IMG') {   // rasmga bola element qo'shib bo'lmaydi — o'rab olamiz
             el.__bsHat = 1;
             if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bs-imgw')) return;
@@ -43,6 +44,7 @@
             el = w;
         }
         if (el.classList.contains('auth-card')) el.classList.add('bs-big');
+        else if (el.offsetWidth >= 72 && el.offsetHeight >= 72) el.classList.add('bs-lg');
         el.__bsHat = 1;
         addHat(el);
     }
@@ -75,6 +77,7 @@
         '.bs-hat svg{display:block;width:100%;height:auto}' +
         '.bs-imgw{position:relative;display:inline-block;line-height:0;vertical-align:middle}' +
         '.bs-imgw>img{display:block}' +
+        '.bs-lg>.bs-hat{width:70%;max-width:none;left:-8%;top:-24%}' +
         '.bs-big>.bs-hat{width:42px;max-width:none;left:4px;top:3px}' +
         '#bilols-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}' +
         '#bilols-snow i{position:absolute;top:-30px;display:block;will-change:transform;animation:bsFall linear infinite;' +
