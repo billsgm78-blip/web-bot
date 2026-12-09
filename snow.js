@@ -33,36 +33,51 @@
         '<circle cx="90" cy="40" r="9" fill="#ffffff"/><circle cx="92" cy="43" r="5" fill="#e3ebf5"/>' +
         '</svg>';
 
-    function hatOne(el) {
-        if (!el || el.nodeType !== 1 || el.__bsHat) return;
-        if (el.tagName === 'A' && el.querySelector('img')) return;   // logosi rasm bo'lsa — qalpoqcha rasmning o'ziga
+    // Qalpoqchalar partiyada qo'yiladi: avval hamma o'qish (bitta layout), keyin hamma yozish —
+    // har bir logo uchun alohida o'lchash sahifani qayta-qayta hisoblatib, yuklanishni sekinlatardi
+    function prep(el) {
+        if (!el || el.nodeType !== 1 || el.__bsHat) return null;
+        if (el.tagName === 'A' && el.querySelector('img')) return null;   // logosi rasm bo'lsa — qalpoqcha rasmning o'ziga
         if (el.tagName === 'IMG') {   // rasmga bola element qo'shib bo'lmaydi — o'rab olamiz
             el.__bsHat = 1;
-            if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bs-imgw')) return;
+            if (el.parentNode && el.parentNode.classList && el.parentNode.classList.contains('bs-imgw')) return null;
+            if (!el.parentNode) return null;
             var w = document.createElement('span'); w.className = 'bs-imgw';
             el.parentNode.insertBefore(w, el); w.appendChild(el);
             el = w;
         }
-        if (el.classList.contains('auth-card')) el.classList.add('bs-big');
-        else if (el.offsetWidth >= 72 && el.offsetHeight >= 72) el.classList.add('bs-lg');
         el.__bsHat = 1;
-        addHat(el);
+        return el;
     }
-    function addHat(el) {
-        var cs = getComputedStyle(el);
-        if (cs.position === 'static') el.style.position = 'relative';
-        if (cs.overflow !== 'visible') el.style.overflow = 'visible';
-        var h = document.createElement('span');
-        h.className = 'bs-hat'; h.setAttribute('aria-hidden', 'true');
-        h.innerHTML = HAT_SVG;
-        el.appendChild(h);
+    function hatBatch(els, sizeCheck) {
+        var info = els.map(function (el) {
+            var cs = getComputedStyle(el);
+            return { el: el, pos: cs.position, ov: cs.overflow, big: sizeCheck && !el.classList.contains('auth-card') && el.offsetWidth >= 72 && el.offsetHeight >= 72 };
+        });
+        info.forEach(function (x) {
+            var el = x.el;
+            if (sizeCheck) { if (el.classList.contains('auth-card')) el.classList.add('bs-big'); else if (x.big) el.classList.add('bs-lg'); }
+            if (x.pos === 'static') el.style.position = 'relative';
+            if (x.ov !== 'visible') el.style.overflow = 'visible';
+            var h = document.createElement('span');
+            h.className = 'bs-hat'; h.setAttribute('aria-hidden', 'true');
+            h.innerHTML = HAT_SVG;
+            el.appendChild(h);
+        });
     }
-    function hatAll(root) {
-        try {
-            if (root.matches && root.matches(HAT_TARGETS)) hatOne(root);
-            var list = (root.querySelectorAll ? root.querySelectorAll(HAT_TARGETS) : []);
-            for (var i = 0; i < list.length; i++) hatOne(list[i]);
-        } catch (e) {}
+    function addHat(el) { hatBatch([el], false); }
+    function hatAll(roots) {
+        var els = [];
+        roots.forEach(function (root) {
+            try {
+                if (root.matches && root.matches(HAT_TARGETS)) els.push(root);
+                var list = root.querySelectorAll ? root.querySelectorAll(HAT_TARGETS) : [];
+                for (var i = 0; i < list.length; i++) els.push(list[i]);
+            } catch (e) {}
+        });
+        var ready = [];
+        els.forEach(function (el) { var r = prep(el); if (r) ready.push(r); });
+        if (ready.length) hatBatch(ready, true);
     }
 
     /* ---------------- Qor ---------------- */
@@ -80,14 +95,16 @@
         '.bs-lg>.bs-hat{width:70%;max-width:none;left:-8%;top:-24%}' +
         '.bs-big>.bs-hat{width:42px;max-width:none;left:4px;top:3px}' +
         '#bilols-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}' +
-        '#bilols-snow i{position:absolute;top:-30px;display:block;will-change:transform;animation:bsFall linear infinite}' +
+        '#bilols-snow i{position:absolute;top:-30px;display:block;will-change:transform;animation:bsFall0 linear infinite}' +
         '#bilols-snow i.d{border-radius:50%;background:radial-gradient(circle,#fff 55%,rgba(150,185,225,.7) 72%,rgba(150,185,225,0) 100%)}' +
         '#bilols-snow i.f{background:' + FLAKE + ' center/contain no-repeat}' +
-        '@keyframes bsFall{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(var(--sx),27vh,0) rotate(90deg)}' +
-        '50%{transform:translate3d(0,55vh,0) rotate(180deg)}75%{transform:translate3d(calc(var(--sx)*-1),82vh,0) rotate(270deg)}' +
-        '100%{transform:translate3d(0,calc(100vh + 40px),0) rotate(360deg)}}' +
+        [14, 22, 30, 40].map(function (x, k) {   // var() ishlatilmaydi — animatsiya to'liq GPU'da (asosiy oqimga yuk yo'q)
+            return '@keyframes bsFall' + k + '{0%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(' + x + 'px,27vh,0) rotate(90deg)}' +
+                '50%{transform:translate3d(0,55vh,0) rotate(180deg)}75%{transform:translate3d(-' + x + 'px,82vh,0) rotate(270deg)}' +
+                '100%{transform:translate3d(0,calc(100vh + 40px),0) rotate(360deg)}}';
+        }).join('') +
         '#bilols-drift{position:fixed;left:0;right:0;bottom:0;height:var(--bs-max);pointer-events:none;z-index:2147482999;' +
-        'transform:translate3d(0,calc((1 - var(--bs-lv,0)) * 100%),0);transition:transform 2.8s linear;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}' +
+        'transform:translate3d(0,calc((1 - var(--bs-lv,0)) * 100%),0);transition:transform 2s ease-out;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}' +
         '#bilols-drift svg{position:absolute;left:0;top:-38px;width:100%;height:40px;display:block}' +
         '#bilols-drift .b{position:absolute;inset:0;background:linear-gradient(180deg,#ffffff 0%,#f1f6fc 55%,#dbe7f4 100%);' +
         'box-shadow:inset 0 10px 18px -10px rgba(140,175,215,.7)}' +
@@ -97,7 +114,7 @@
         '#bilols-drift.sweep .bs-broom{opacity:1}' +
         '#bilols-drift .bs-broom svg{width:100%;height:100%;transform:rotate(-24deg)}' +
         '#bilols-ctl{position:fixed;left:12px;z-index:2147483001;display:flex;gap:8px;align-items:center;' +
-        'bottom:max(var(--bs-ctlmin,88px),calc(var(--bs-lv,0) * var(--bs-max) + 14px));transition:bottom 2.8s linear;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif}' +
+        'bottom:0;transform:translate3d(0,calc(-1 * max(var(--bs-ctlmin,88px),calc(var(--bs-lv,0) * var(--bs-max,200px) + 14px))),0);transition:transform 2s ease-out;will-change:transform;font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif}' +
         '#bilols-ctl button{display:inline-flex;align-items:center;gap:7px;min-height:40px;min-width:40px;padding:0 12px;border-radius:999px;cursor:pointer;' +
         'border:1px solid rgba(160,190,225,.55);background:rgba(15,28,52,.94);color:#eaf3ff;box-shadow:0 4px 12px -6px rgba(0,0,0,.6);' +
         'font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
@@ -122,9 +139,8 @@
         return Math.max(0, Math.min(1, (Date.now() - t) / DUR));
     }
     function setLevel() {
-        layout();
         var lv = level();
-        document.documentElement.style.setProperty('--bs-lv', lv.toFixed(3));
+        setVar('--bs-lv', lv.toFixed(3));
         if (cleanBtn) cleanBtn.hidden = lv < 0.12;
     }
     function maxDrift() {
@@ -145,10 +161,19 @@
         }
         var md = maxDrift(), ctlMin = 88;
         if (top < h) { md = Math.max(0, Math.min(md, Math.round(h - bottom - 14))); ctlMin = Math.round(h - top + 12); }
-        var st = document.documentElement.style;
-        st.setProperty('--bs-max', md + 'px');
-        st.setProperty('--bs-ctlmin', ctlMin + 'px');
+        setVar('--bs-max', md + 'px');
+        setVar('--bs-ctlmin', ctlMin + 'px');
     }
+    // CSS o'zgaruvchilari faqat qor elementlariga yoziladi va faqat qiymat o'zgarganda —
+    // <html> ga yozilsa butun sahifaning stillari qayta hisoblanardi (katta sahifada qotish)
+    var vars = {};
+    function setVar(k, v) {
+        if (vars[k] === v) return; vars[k] = v; applyVar(k);
+    }
+    function applyVar(k) {
+        [drift, ctl].forEach(function (el) { if (el && vars[k] != null) el.style.setProperty(k, vars[k]); });
+    }
+    function applyVars() { for (var k in vars) applyVar(k); }
 
     function makeFlakes() {
         snowBox = document.createElement('div'); snowBox.id = 'bilols-snow'; snowBox.setAttribute('aria-hidden', 'true');
@@ -162,8 +187,8 @@
             var s = flake ? 10 + Math.random() * 12 : 3 + Math.random() * 5;
             var dur = 7 + Math.random() * 11;
             html += '<i class="' + (flake ? 'f' : 'd') + '" style="left:' + (Math.random() * 100).toFixed(2) + '%;width:' + s.toFixed(1) +
-                'px;height:' + s.toFixed(1) + 'px;opacity:' + (0.55 + Math.random() * 0.45).toFixed(2) + ';--sx:' + (10 + Math.random() * 34).toFixed(0) +
-                'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's"></i>';
+                'px;height:' + s.toFixed(1) + 'px;opacity:' + (0.55 + Math.random() * 0.45).toFixed(2) + ';animation-name:bsFall' + (i % 4) +
+                ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + (-Math.random() * dur).toFixed(1) + 's"></i>';
         }
         snowBox.innerHTML = html;
         document.body.appendChild(snowBox);
@@ -172,6 +197,7 @@
         drift = document.createElement('div'); drift.id = 'bilols-drift'; drift.setAttribute('aria-hidden', 'true');
         drift.innerHTML = '<svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 40 Q40 18 90 24 Q150 4 220 20 Q280 8 340 22 Q410 2 480 19 Q540 8 610 23 Q680 4 750 20 Q810 10 880 24 Q950 2 1020 19 Q1090 8 1150 22 Q1180 16 1200 20 V40 Z" fill="#ffffff"/></svg><div class="b"></div><div class="bs-broom">' + ICON_BROOM + '</div>';
         document.body.appendChild(drift);
+        applyVars();
     }
     function removeSnow() {
         if (snowBox) { snowBox.remove(); snowBox = null; }
@@ -184,7 +210,7 @@
         if (!drift) makeDrift();
         setLevel();
         clearInterval(timer);
-        timer = setInterval(setLevel, 3000);
+        timer = setInterval(function () { if (!document.hidden) setLevel(); }, 10000);
     }
     var sweeping = false;
     function clean() {
@@ -230,25 +256,40 @@
         });
         ctl.appendChild(cleanBtn); ctl.appendChild(offBtn);
         document.body.appendChild(ctl);
+        applyVars();
     }
 
     function start() {
         var st = document.createElement('style'); st.id = 'bilols-snow-css'; st.textContent = css;
         document.head.appendChild(st);
-        hatAll(document.body);
+        hatAll([document.body]);
+        // O'zgarishlar yig'ilib, kadrda bir marta ishlanadi (AI javobi oqib kelganda har bir so'z uchun emas)
+        var qT = [], qA = [], qd = false;
+        function flush() {
+            qd = false; var t = qT, a = qA; qT = []; qA = [];
+            var lost = t.filter(function (el) { return el.isConnected && !el.querySelector(':scope > .bs-hat'); });   // bosh harf yangilansa qalpoqcha qaytadi
+            if (lost.length) hatBatch(lost, false);
+            hatAll(a.filter(function (n) { return n.isConnected; }));
+        }
         new MutationObserver(function (ms) {
             for (var i = 0; i < ms.length; i++) {
                 var t = ms[i].target;
-                // textContent bilan bosh harf yangilansa qalpoqcha o'chib ketadi — qaytaramiz
-                if (t && t.__bsHat && !t.querySelector(':scope > .bs-hat')) addHat(t);
+                if (t && t.__bsHat && qT.indexOf(t) < 0) qT.push(t);
                 var a = ms[i].addedNodes;
-                for (var j = 0; j < a.length; j++) if (a[j].nodeType === 1 && a[j].className !== 'bs-hat') hatAll(a[j]);
+                for (var j = 0; j < a.length; j++) {
+                    var n = a[j];
+                    if (n.nodeType !== 1 || n.className === 'bs-hat' || n.id === 'bilols-snow') continue;
+                    if (!n.firstElementChild && !(n.matches && n.matches(HAT_TARGETS))) continue;   // oddiy matn bo'lagi — tekshirish shart emas
+                    qA.push(n);
+                }
             }
+            if ((qT.length || qA.length) && !qd) { qd = true; requestAnimationFrame(flush); }
         }).observe(document.body, { childList: true, subtree: true });
 
         if (inFrame || reduce) return;
         layout();
-        window.addEventListener('resize', layout);
+        var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(layout, 150); });
+        setTimeout(layout, 1500); setTimeout(layout, 5000);   // chat maydoni kechroq chiziladi
         var root = document.documentElement, tOut;
         document.addEventListener('focusin', function (e) {
             if (isEdit(e.target)) { clearTimeout(tOut); root.classList.add('bs-typing'); }
