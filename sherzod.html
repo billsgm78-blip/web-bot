@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0b0f">
 <title>Bilols AI — Boshqaruv</title>
@@ -217,7 +217,14 @@ main{max-width:1060px;padding:24px 28px 60px}
 .lb{display:block;font-size:12.5px;color:var(--tx2);font-weight:500;margin:0 0 6px}
 #mcard .inp{margin-bottom:12px}
 @media (max-width:560px){#modal{align-items:flex-end;padding:0}#mcard{border-radius:18px 18px 0 0;max-width:none;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+
+/* telefonda ekran qotib turadi: yozishda kattalashmaydi */
+@media (max-width:820px){input,textarea,select{font-size:16px!important}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 </style>
+<script>(function(){var d=document;['gesturestart','gesturechange'].forEach(function(e){d.addEventListener(e,function(ev){ev.preventDefault()},{passive:false})});
+var t=0;d.addEventListener('touchend',function(e){var n=Date.now();if(n-t<300&&!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')))e.preventDefault();t=n},{passive:false});
+d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false})})();</script>
 </head>
 <body>
 
