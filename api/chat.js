@@ -251,8 +251,8 @@ async function runAgentStep(req, res, apiKey, uiLang, langName) {
     "SAFETY: never delete files, uninstall, change passwords/system security, make payments or purchases, send messages/emails or post anything unless the user explicitly asked for exactly that; " +
     "type passwords ONLY via the user's {{SECRETn}} placeholders, never card numbers;  never type commands into cmd/powershell that modify or delete anything; if a captcha, 2FA or verification code is needed (or login data was not given) — take a screenshot, set done=true and tell the user.";
   const body = {
-    model: "google/gemini-2.5-flash",
-    models: ["google/gemini-2.5-flash", "google/gemini-2.5-flash-lite"],
+    model: "google/gemini-3.5-flash",
+    models: ["google/gemini-3.5-flash", "google/gemini-2.5-flash-lite"],
     messages: [
       { role: "system", content: system },
       { role: "user", content: [
@@ -492,7 +492,7 @@ export default async function handler(req, res) {
   // agent ishlamay qolganda obunasiz foydalanuvchi ham obunali agentlarga o'tib ketardi.
   const FREE_MODEL = "google/gemini-2.5-flash-lite";
   // OpenRouter'dan olib tashlangan modellar (bot serveri hali eski id yuborsa ham ishlasin)
-  const RETIRED = { "google/gemini-2.0-flash-001": FREE_MODEL, "google/gemini-2.0-flash-lite-001": FREE_MODEL };
+  const RETIRED = { "google/gemini-2.0-flash-001": FREE_MODEL, "google/gemini-2.0-flash-lite-001": FREE_MODEL, "google/gemini-2.5-flash": "google/gemini-3.5-flash", "google/gemini-2.5-pro": "google/gemini-3.1-pro-preview" };
   if (typeof ai.model === "string" && RETIRED[ai.model]) ai.model = RETIRED[ai.model];
   if (Array.isArray(ai.fallbacks)) ai.fallbacks = [...new Set(ai.fallbacks.map(m => RETIRED[m] || m))];
   const validModel = (m) => typeof m === "string" && /^[\w.-]+\/[\w.:-]+$/.test(m);

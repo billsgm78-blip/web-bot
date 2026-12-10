@@ -2055,8 +2055,8 @@ html, body { background: var(--bg); }
     // ---------- AI sozlamalari ----------
     var AI_MODELS = [
         ['google/gemini-2.5-flash-lite', '⚡ Gemini 2.5 Flash Lite — eng tez va arzon (standart)'],
-        ['google/gemini-2.5-flash', '🧠 Gemini 2.5 Flash — aqlliroq, biroz qimmatroq'],
-        ['google/gemini-2.5-pro', '💎 Gemini 2.5 Pro — eng aqlli, qimmat va sekinroq'],
+        ['google/gemini-3.5-flash', '🧠 Gemini 3.5 Flash — aqlliroq, biroz qimmatroq'],
+        ['google/gemini-3.1-pro-preview', '💎 Gemini 3.1 Pro — eng aqlli, qimmat va sekinroq'],
         ['openai/gpt-4o-mini', '🤖 GPT-4o mini — OpenAI, tez'],
         ['openai/gpt-4o', '🤖 GPT-4o — OpenAI, kuchli, qimmat'],
         ['deepseek/deepseek-chat', '🐋 DeepSeek V3 — arzon, kod va matnda yaxshi'],
@@ -2125,7 +2125,7 @@ html, body { background: var(--bg); }
             models.forEach(function (m, i) {
                 var emo = h('input', { class: 'inp', value: m.emoji || '🤖', maxlength: '4', style: 'width:64px;text-align:center;font-size:20px' }); emo.oninput = function () { m.emoji = emo.value; };
                 var nm = h('input', { class: 'inp', value: m.name || '', placeholder: 'Nomi' }); nm.oninput = function () { m.name = nm.value; };
-                var id = h('input', { class: 'inp mono', value: m.id || '', placeholder: 'google/gemini-2.5-flash', style: 'font-size:13px' }); id.oninput = function () { m.id = id.value.trim(); };
+                var id = h('input', { class: 'inp mono', value: m.id || '', placeholder: 'google/gemini-3.5-flash', style: 'font-size:13px' }); id.oninput = function () { m.id = id.value.trim(); };
                 if (m.sub === undefined) m.sub = (m.price || 0) > 0;   // eski sozlama: narxi bor -> obuna
                 m.price = 0;
                 function paintTag() { tag.textContent = m.sub ? '⭐ OBUNA' : 'BEPUL'; tag.className = 'tag ' + (m.sub ? 'pending' : 'done'); }
