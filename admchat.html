@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adminga yozish — Bilols AI</title>
+<meta name="description" content="Bilols AI adminlari bilan to'g'ridan-to'g'ri chat. Hisob shart emas.">
+<meta name="theme-color" content="#0a0e1a">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#0a0e1a;--line:#232b3d;--text:#eef1f7;--mute:#8e98ad;--spark:#2f66f5;
+  --display:'Outfit',ui-sans-serif,system-ui,sans-serif;--body:'Manrope',ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(900px 500px at 80% -10%,rgba(47,102,245,.22),transparent 60%),radial-gradient(700px 420px at -10% 110%,rgba(255,138,61,.12),transparent 60%),var(--ink);color:var(--text);font-family:var(--body)}
+body{display:flex;flex-direction:column;min-height:100dvh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,40px)}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font:800 18px var(--display)}
+.brand img{width:34px;height:34px;border-radius:10px}
+.top a.site{color:var(--mute);text-decoration:none;font-size:14px;border:1px solid var(--line);padding:8px 14px;border-radius:999px}
+.top a.site:hover{color:var(--text);border-color:#3a4661}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16px 20px}
+#gs{display:none;width:100%;justify-content:center}
+#gs.on{display:flex}
+#gs [hidden]{display:none!important}
+#gs .box{width:min(400px,100%);height:min(620px,100%);margin:0 20px 20px 0;display:flex;flex-direction:column;background:#0f1424;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);animation:gsIn .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes gsIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+#gs .hd2{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+#gs .av{position:relative;width:40px;height:40px;border-radius:12px;background:var(--spark);display:grid;place-items:center;color:#fff;font:800 italic 18px var(--display)}
+#gs .av i{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:#6b7487;border:2px solid #0f1424}
+#gs .av i.on{background:#34d399}
+#gs .who{flex:1;min-width:0}#gs .who b{display:block;font-size:15px}#gs .who small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+#gs .who small.on{color:#34d399}
+#gs .x{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--mute);font-size:22px;cursor:pointer}
+#gs .x:hover{background:rgba(255,255,255,.06);color:var(--text)}
+#gs .body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+#gs .m{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;background:#1a2136;align-self:flex-start;border-bottom-left-radius:4px}
+#gs .m.me{background:var(--spark);color:#fff;align-self:flex-end;border-bottom-left-radius:14px;border-bottom-right-radius:4px}
+#gs .m small{display:block;margin-top:4px;font-size:11px;opacity:.6;text-align:right}
+#gs .m a{color:inherit;text-decoration:underline}
+#gs .hint{color:var(--mute);font-size:13.5px;line-height:1.55;text-align:center;margin:auto 6px}
+#gs form,#gs .start{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+#gs .start{flex-direction:column}
+#gs input,#gs textarea{width:100%;border:1px solid var(--line);background:#0a0e1a;color:var(--text);border-radius:12px;padding:11px 13px;font:inherit;font-size:14.5px;outline:none;resize:none}
+#gs input:focus,#gs textarea:focus{border-color:var(--spark)}
+#gs .go{border:0;border-radius:12px;background:var(--spark);color:#fff;font:700 14.5px var(--display);padding:12px;cursor:pointer}
+#gs .go:disabled{opacity:.5}
+#gs .snd{flex:none;width:46px;border:0;border-radius:12px;background:var(--spark);color:#fff;cursor:pointer;display:grid;place-items:center}
+#gs .err{color:#f87171;font-size:12.5px;min-height:16px}
+
+#gs .box{margin:0;width:min(520px,100%);height:min(720px,calc(100dvh - 96px));box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#gs .x{display:none}
+@media (max-width:560px){main{padding:0}.top{padding:12px 14px}#gs .box{height:calc(100dvh - 62px);border-radius:0;border-left:0;border-right:0;border-bottom:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://www.bilolsai.uz"><img src="/icons/icon-192.png" alt="">Bilols AI</a>
+  <a class="site" href="https://www.bilolsai.uz">bilolsai.uz →</a>
+</header>
+<main>
+<div id="gs" role="region" aria-labelledby="gs-t">
+  <div class="box">
+    <div class="hd2"><div class="av">B<i id="gs-dot"></i></div><div class="who"><b id="gs-t">Adminga yozish</b><small id="gs-st">…</small></div><button class="x" id="gs-x" type="button" aria-label="Yopish">×</button></div>
+    <div class="body" id="gs-body"></div>
+    <div class="start" id="gs-start">
+      <input id="gs-name" maxlength="40" placeholder="Ismingiz" autocomplete="name">
+      <input id="gs-contact" maxlength="60" placeholder="Telefon yoki Telegram (ixtiyoriy)" autocomplete="tel">
+      <div class="err" id="gs-err1" role="alert"></div>
+      <button class="go" id="gs-go" type="button">Suhbatni boshlash</button>
+    </div>
+    <form id="gs-form" hidden><textarea id="gs-in" rows="1" maxlength="1500" placeholder="Xabaringizni yozing…"></textarea><button class="snd" type="submit" aria-label="Yuborish"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+  </div>
+</div>
+</main>
+<script>
+(function(){
+  var d=document, API='https://bilolsai-api.onrender.com', KEY='bilols_guest_sup', tok=null, ver=null, gen=0, online=false, last=0, shown=0;
+  try{tok=localStorage.getItem(KEY)}catch(e){}
+  var $=function(i){return d.getElementById(i)};
+  function L(uz,ru,en){var l=d.documentElement.lang;return l==='ru'?ru:l==='en'?en:uz}
+  function post(path,body){return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})}).catch(function(){return {success:false,error:L("Aloqa yo'q. Internetni tekshiring.",'Нет связи.','No connection.')}})}
+  function ago(t){var s=Math.max(0,Date.now()/1000-t);if(!t)return '';if(s<60)return L('hozirgina','только что','just now');if(s<3600)return Math.round(s/60)+L(' daqiqa oldin',' мин назад',' min ago');if(s<86400)return Math.round(s/3600)+L(' soat oldin',' ч назад',' h ago');return Math.round(s/86400)+L(' kun oldin',' дн назад',' d ago')}
+  function paint(a){
+    if(a){online=!!a.online;last=a.lastSeen||0}
+    [].forEach.call(d.querySelectorAll('#help-btn .hd'),function(e){e.classList.toggle('off',!online)});
+    var hb=$('help-btn'); if(hb)hb.title=online?L('Admin onlayn','Админ в сети','Admin online'):L('Admin oflayn — yozib qoldiring','Админ не в сети — оставьте сообщение','Admin offline — leave a message');
+    $('gs-dot').className=online?'on':'';
+    var st=$('gs-st'); st.className=online?'on':'';
+    st.textContent=online?L('Admin onlayn — hozir javob beradi','Админ в сети — ответит сейчас','Admin online — replies now'):L('Admin oflayn','Админ не в сети','Admin offline')+(last?' · '+L('oxirgi marta ','был ','last seen ')+ago(last):'')+' · '+L('yozib qoldiring','оставьте сообщение','leave a message');
+  }
+  function presence(){ if(d.hidden)return; post('/api/support/presence').then(function(j){if(j.success)paint(j.admin)}) }
+  presence(); setInterval(presence,30000); d.addEventListener('visibilitychange',presence);
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
+  function hm(t){var x=new Date(t*1000);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
+  function render(msgs){
+    var b=$('gs-body'); if(msgs.length<shown){b.innerHTML='';shown=0}
+    if(!msgs.length){b.innerHTML='<div class="hint">'+esc(L("Savolingizni yozing — bosh admin yoki yordamchi admin shu yerda javob beradi. Javob kelganda shu oynani qayta ochsangiz ko'rasiz.",'Напишите вопрос — админ ответит здесь.','Write your question — an admin will reply here.'))+'</div>';shown=0;return}
+    if(!shown)b.innerHTML='';
+    var near=b.scrollHeight-b.scrollTop-b.clientHeight<120;
+    msgs.slice(shown).forEach(function(m){var e=d.createElement('div');e.className='m'+(m.sender==='user'?' me':'');e.innerHTML=linkify(m.text||'')+'<small>'+hm(m.at)+(m.sender==='user'?(m.read?' ✓✓':' ✓'):'')+'</small>';b.appendChild(e)});
+    shown=msgs.length; if(near||shown<=msgs.length)b.scrollTop=b.scrollHeight;
+  }
+  function mode(started){$('gs-start').hidden=started;$('gs-form').hidden=!started;if(!started){$('gs-body').innerHTML='<div class="hint">'+esc(L("Salom! Hisobingiz bo'lmasa ham yozishingiz mumkin. Ismingizni yozing va suhbatni boshlang.",'Привет! Можно писать без аккаунта. Укажите имя и начните чат.',"Hi! You can write without an account. Enter your name to start."))+'</div>';shown=0}}
+  async function loop(){
+    var g=++gen; ver=null;
+    while($('gs').classList.contains('on')&&tok&&g===gen){
+      var j=await post('/api/support/guest/list',ver==null?{token:tok}:{token:tok,ver:ver});
+      if(g!==gen)return;
+      if(j.expired){tok=null;try{localStorage.removeItem(KEY)}catch(e){}mode(false);return}
+      if(!j.success){await new Promise(function(r){setTimeout(r,4000)});continue}
+      ver=j.ver; paint(j.admin); render(j.messages||[]);
+    }
+  }
+  function open(){
+    var c=null; try{c=localStorage.getItem('bilol_ai_phone')&&localStorage.getItem('bilol_ai_password')}catch(e){}
+        $('gs').classList.add('on'); paint();
+    if(tok){mode(true);loop();setTimeout(function(){$('gs-in').focus()},200)} else {mode(false);setTimeout(function(){$('gs-name').focus()},200)}
+  }
+  
+  $('gs-go').onclick=async function(){
+    var n=$('gs-name').value.trim(), c=$('gs-contact').value.trim(), er=$('gs-err1'), b=this; er.textContent='';
+    if(n.length<2){er.textContent=L('Ismingizni yozing','Укажите имя','Enter your name');return}
+    b.disabled=true; var j=await post('/api/support/guest/start',{name:n,contact:c}); b.disabled=false;
+    if(!j.success){er.textContent=j.error||'Xato';return}
+    tok=j.token; try{localStorage.setItem(KEY,tok)}catch(e){} mode(true); loop(); $('gs-in').focus();
+  };
+  $('gs-name').addEventListener('keydown',function(e){if(e.key==='Enter')$('gs-contact').focus()});
+  $('gs-contact').addEventListener('keydown',function(e){if(e.key==='Enter')$('gs-go').click()});
+  var inp=$('gs-in');
+  inp.addEventListener('input',function(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'});
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&innerWidth>700){e.preventDefault();$('gs-form').requestSubmit()}});
+  $('gs-form').addEventListener('submit',async function(e){
+    e.preventDefault(); var t=inp.value.trim(); if(!t)return;
+    inp.value=''; inp.style.height='auto';
+    var j=await post('/api/support/guest/send',{token:tok,text:t});
+    if(!j.success){inp.value=t; if(j.expired){tok=null;try{localStorage.removeItem(KEY)}catch(x){}mode(false)} alert(j.error||'Xato');return}
+    if(j.admin)paint(j.admin);
+    var g=++gen; ver=null; loop();
+  });
+  open();
+})();
+</script>
+</body>
+</html>

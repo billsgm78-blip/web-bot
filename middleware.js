@@ -1,11 +1,12 @@
 // Subdomenlar bosh manzilning o'zida ochiladi (manzil satrida qo'shimcha yo'l yo'q):
-//   sherzod.bilolsai.uz → yordamchi admin paneli, mahalla.bilolsai.uz → Mahalla.
+//   sherzod.bilolsai.uz → yordamchi admin paneli, mahalla.bilolsai.uz → Mahalla, admchat.bilolsai.uz → adminga yozish (chat).
 // Middleware fayllardan oldin ishlaydi, shuning uchun index.html o'rniga kerakli sahifa beriladi.
-export const config = { matcher: ['/', '/panel', '/mahalla'] };
+export const config = { matcher: ['/', '/panel', '/mahalla', '/admchat'] };
 
 const HOSTS = {
   'sherzod.': { page: '/sherzod.html', alias: '/panel' },
   'mahalla.': { page: '/mahalla.html', alias: '/mahalla' },
+  'admchat.': { page: '/admchat.html', alias: '/admchat' },
 };
 
 export default function middleware(request) {
