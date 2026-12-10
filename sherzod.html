@@ -871,21 +871,50 @@ main{max-width:1060px;padding:24px 28px 60px}
   }
 
   // ---------- E'lon ----------
+  // Tayyor shablonlar: bosilsa matn maydoniga tushadi, yuborishdan oldin tahrirlash mumkin
+  var BTPL = [
+    ['🎁 Konkurs boshlandi', "🎁 Bilols AI konkursi boshlandi!\n\nQatnashish oson: kanalga obuna bo'ling, bot orqali ro'yxatdan o'ting va AI bilan 30 ta xabar yozing (har biri orasida kamida 5 daqiqa).\n\nG'olib tasodifiy tanlanadi, sovrin kartaga tushadi.\n\n👉 kks.bilolsai.uz\n📖 Shartlar: bilolsai.uz/shartlarkonkurs"],
+    ['⏳ Konkurs: oz qoldi', "⏳ Konkurs yakuniga oz qoldi!\n\nHali 30 ta xabarni yozmagan bo'lsangiz — ulgurib qoling. Kanaldan chiqmang: aks holda hisob nolga tushadi.\n\n👉 kks.bilolsai.uz"],
+    ["🏆 Konkurs g'olibi", "🏆 Konkurs g'olibi aniqlandi!\n\nTabriklaymiz! Sovrin g'olib kartasiga o'tkazildi. Qatnashgan hammaga rahmat — keyingi konkurs tez orada.\n\nKanalni kuzatib boring: t.me/bilolsaiuz"],
+    ['🛠 Texnik ishlar', "🛠 Hurmatli foydalanuvchilar!\n\nBugun qisqa muddatli texnik ishlar o'tkaziladi. Bu vaqtda sayt yoki bot sekin ishlashi mumkin. Noqulaylik uchun uzr so'raymiz — tez orada hammasi tiklanadi."],
+    ['✅ Ishlar tugadi', "✅ Texnik ishlar yakunlandi!\n\nSayt va bot to'liq ishlamoqda. Sabringiz uchun rahmat!\n\n🌐 bilolsai.uz"],
+    ['✨ Yangi imkoniyat', "✨ Bilols AI'da yangilik!\n\n[Yangi imkoniyatni shu yerga yozing]\n\nSinab ko'ring: bilolsai.uz"],
+    ['💳 Aksiya / chegirma', "💳 Aksiya!\n\nFaqat [sana]gacha obuna [foiz]% chegirma bilan. Promo-kod: [KOD]\n\n👉 bilolsai.uz"],
+    ['📱 Ilovani yuklang', "📱 Bilols AI endi telefoningizda!\n\nAndroid ilova: bilolsai.uz/apk\nKompyuter uchun: bilolsai.uz/kompyuter\n\nBitta hisob — sayt, ilova va botda."],
+    ['💬 Yordam chati', "💬 Savolingiz bormi?\n\nSaytdagi «Yordam» tugmasi orqali to'g'ridan-to'g'ri adminlarga yozing — hisobingiz bo'lmasa ham. Javob shu yerda keladi.\n\n🌐 bilolsai.uz"],
+    ['🎄 Bayram tabrigi', "🎄 Yangi yilingiz bilan!\n\nBilols AI jamoasi sizni bayram bilan tabriklaydi. Yangi yilda ham savollaringizga javob berishda davom etamiz!"]
+  ];
   async function vBroadcast(v) {
     if (!can('broadcast')) return locked(v);
     v.innerHTML = '';
-    var ta = h('textarea', { class: 'inp', placeholder: "E'lon matni…", rows: 7 });
+    var ta = h('textarea', { class: 'inp', placeholder: "E'lon matni…", rows: 8 });
     var cnt = h('small', { class: 'num', style: 'color:var(--mut)', text: '0 belgi' });
-    ta.addEventListener('input', function () { cnt.textContent = ta.value.length + ' belgi'; });
+    function upd() { cnt.textContent = ta.value.length + ' belgi'; prev.textContent = ta.value.trim() || '…'; }
+    ta.addEventListener('input', upd);
+    var tpl = h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
+    BTPL.forEach(function (t) {
+      tpl.appendChild(h('button', { class: 'btn ghost', type: 'button', style: 'width:auto;height:34px;padding:0 12px;font-size:13px', text: t[0], onclick: async function () {
+        if (ta.value.trim() && ta.value.trim() !== t[1] && !await dialog({ title: 'Shablonni qo\'yish', text: "Yozilgan matn shablon bilan almashtiriladi.", ok: 'Almashtirish' })) return;
+        ta.value = t[1]; upd(); ta.focus();
+      } }));
+    });
+    var prev = h('div', { style: 'white-space:pre-wrap;font-size:14px;line-height:1.5;color:var(--tx)', text: '…' });
+    v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: 'Tayyor shablonlar' })]));
+    v.appendChild(h('div', { class: 'card' }, [tpl, h('small', { style: 'display:block;color:var(--mut);margin-top:10px;font-size:12.5px', text: "Shablonni bosing, [qavs ichidagi] joylarni o'zgartiring va yuboring." })]));
+    v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "E'lon matni" })]));
     v.appendChild(h('div', { class: 'card' }, [
-      h('div', { style: 'display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--warns);color:var(--warn);font-size:13.5px;margin-bottom:14px' }, [ic('alert', 17), "Xabar Telegram botning barcha foydalanuvchilariga yuboriladi. Yuborilgandan keyin qaytarib bo'lmaydi."]),
-      h('label', { class: 'lb', text: 'Matn' }), ta,
+      h('div', { style: 'display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--warns);color:var(--warn);font-size:13.5px;margin-bottom:14px' }, [ic('alert', 17), "E'lon botdagi barcha foydalanuvchilarga va emaili ulanganlarga emailda boradi. Qaytarib bo'lmaydi — yuborishdan oldin tekshiring."]),
+      ta,
       h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px' }, [cnt, h('button', { class: 'btn sm', type: 'button', onclick: async function () {
         var t = ta.value.trim(); if (!t) return;
-        if (!await dialog({ title: "E'lonni yuborish", text: t.slice(0, 300), ok: 'Yuborish' })) return;
-        if (res(await api('broadcast', { text: t }), "E'lon yuborilmoqda")) { ta.value = ''; cnt.textContent = '0 belgi'; }
+        if (/\[[^\]]+\]/.test(t) && !await dialog({ title: "Matnda [qavs] qolgan", text: "Shablondagi [ ] joylar to'ldirilmagan ko'rinadi. Baribir yuborilsinmi?", ok: 'Baribir yuborish', danger: true })) return;
+        if (!await dialog({ title: "E'lonni yuborish", text: "«HELPER dan xabar» nomi bilan botga va emailga yuboriladi:\n\n" + t.slice(0, 300), ok: 'Yuborish' })) return;
+        var x = await api('broadcast', { text: t });
+        if (res(x, "E'lon yuborilmoqda: botda " + (x.queued || 0) + ' ta, emailda ' + (x.emails || 0) + ' ta')) { ta.value = ''; upd(); }
       } }, [ic('send', 15), 'Yuborish'])])
     ]));
+    v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "Foydalanuvchilar shunday ko'radi" })]));
+    v.appendChild(h('div', { class: 'card' }, [h('b', { text: '📢 HELPER dan xabar', style: 'display:block;margin-bottom:8px' }), prev, h('i', { style: 'display:block;margin-top:10px;color:var(--mut);font-size:13px', text: '— HELPER, Bilols AI' })]));
     stagger(v);
   }
 

@@ -3940,7 +3940,7 @@ html, body { background: var(--bg); }
         view.appendChild(seg);
         var ta = h('textarea', { class: 'inp', placeholder: msgMode === 'all' ? "Masalan: Yangi funksiya — endi rasm ham yaratish mumkin! 🎨" : 'Masalan: Salom! Buyurtmangiz tayyor bo\'ldi ✅' });
         var cnt = h('div', { class: 'sum', text: '0 belgi' });
-        var head = msgMode === 'all' ? "📢 E'lon:" : '✉️ Admin xabari:';
+        var head = msgMode === 'all' ? '📢 CEO dan xabar' : '✉️ Admin xabari:';
         var prev = h('div', { class: 'preview' }, [h('b', { text: head }), h('span', { text: '…' })]);
         ta.oninput = function () { cnt.textContent = ta.value.length + ' belgi'; prev.lastChild.textContent = ta.value || '…'; };
 
@@ -3950,7 +3950,7 @@ html, body { background: var(--bg); }
         if (msgMode === 'all') {
             var alsoMail = h('input', { type: 'checkbox' });
             view.appendChild(h('div', { class: 'card form' }, [
-                h('div', { style: 'font-weight:700', text: "Barcha foydalanuvchilarga e'lon (Telegram botga keladi)" }),
+                h('div', { style: 'font-weight:700', text: "Barcha foydalanuvchilarga e'lon — «📢 CEO dan xabar» nomi bilan botga keladi" }),
                 bar, ta, cnt, h('div', { class: 'sum', text: "Botda shunday ko'rinadi:" }), prev,
                 h('label', { style: 'display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer' }, [alsoMail, "📧 Emailini ulaganlarga xat ham yuborilsin"]),
                 h('button', { class: 'btn', text: '📢 Hammaga yuborish', onclick: async function () {
