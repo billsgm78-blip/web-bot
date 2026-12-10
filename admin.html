@@ -5199,10 +5199,10 @@ html, body { background: var(--bg); }
                     ]),
                     h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:8px' }, [h('span', { style: 'flex:1', text: "🔔 Bildirishnomalar (to'lov, buyurtma, murojaat)" }),
                         sw(function () { return !!u.notify; }, async function (v) { u.notify = v; await save(v ? '🔔 Yoqildi' : "🔕 O'chirildi"); })]),
-                    h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:8px' }, [h('span', { style: 'flex:1', text: "🛡 Control panelga parolsiz kirish tugmasi" }),
+                    h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:8px' }, [h('span', { style: 'flex:1', text: "👤 Yordamchi panelga parolsiz kirish tugmasi" }),
                         sw(function () { return !!u.panel; }, async function (v) {
-                            if (v && !await dialog({ title: 'Panelga kirish', text: (u.name || u.id) + " admin botdagi tugma orqali Control panelga TO'LIQ huquq bilan parolsiz kira oladi. Ishonchingiz komilmi?", ok: 'Ha, ruxsat berish', danger: true })) { paint(); return; }
-                            u.panel = v; await save(v ? '🛡 Panelga kirish ochildi' : '🔒 Panelga kirish yopildi');
+                            if (v && !await dialog({ title: 'Yordamchi panelga kirish', text: (u.name || u.id) + " admin botdagi tugma orqali yordamchi panelga (sherzod.bilolsai.uz) parolsiz kira oladi — faqat «Yordamchi admin» bo'limida yoqilgan funksiyalar bilan.", ok: 'Ruxsat berish' })) { paint(); return; }
+                            u.panel = v; await save(v ? '👤 Yordamchi panelga kirish ochildi' : '🔒 Panelga kirish yopildi');
                         })])
                 ]));
             });
