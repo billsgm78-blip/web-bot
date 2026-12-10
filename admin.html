@@ -3734,7 +3734,7 @@ html, body { background: var(--bg); }
         // qatnashchilar
         var list = j.entries || [];
         var cnt = { all: list.length, ok: 0, wait: 0, bad: 0, banned: 0 };
-        list.forEach(function (e) { cnt[e.status] = (cnt[e.status] || 0) + 1; });
+        list.forEach(function (e) { cnt[e.status] = (cnt[e.status] || 0) + 1; if (e.flag && e.status === 'ok') cnt.bad++; });
         view.appendChild(h('div', { class: 'h', text: '👥 Qatnashchilar' }));
         var skipBad = h('input', { type: 'checkbox', onchange: function () { kksUi.skip = skipBad.checked; } }); skipBad.checked = kksUi.skip;
         var seg = h('div', { class: 'seg kks-seg', style: 'margin-bottom:10px' });
@@ -3743,7 +3743,7 @@ html, body { background: var(--bg); }
         });
         view.appendChild(seg);
         view.appendChild(h('label', { class: 'chk', style: 'margin-bottom:10px' }, [skipBad, h('span', { text: '🚩 Shubhalilarni g\'olib tanlovidan chiqarib tashlash' })]));
-        var rows = list.filter(function (e) { return filt === 'all' || e.status === filt; });
+        var rows = list.filter(function (e) { return filt === 'all' || e.status === filt || (filt === 'bad' && e.flag && e.status === 'ok'); });
         if (!rows.length) view.appendChild(h('div', { class: 'empty', text: 'Hozircha hech kim yo\'q' }));
         var TAG = { ok: ['done', 'Qatnashchi'], wait: ['pending', 'Jarayonda'], bad: ['red', 'Shubhali'], banned: ['off', 'Chetlatilgan'] };
         rows.forEach(function (e) {
@@ -3770,7 +3770,8 @@ html, body { background: var(--bg); }
                 h('div', { class: 'kks-main' }, [
                     h('div', { class: 'kks-top' }, [
                         h('b', { text: e.name || '—' }),
-                        h('span', { class: 'tag ' + t[0], text: t[1] })
+                        h('span', { class: 'tag ' + t[0], text: t[1] }),
+                        (e.flag && e.status === 'ok') ? h('span', { class: 'tag red', text: 'Shubhali' }) : null
                     ]),
                     h('span', { class: 'mono copy kks-ph', text: '+' + e.phone, title: 'Nusxa olish', onclick: function () { try { navigator.clipboard.writeText('+' + e.phone); toast('Nusxalandi'); } catch (x) {} } }),
                     h('div', { class: 'kks-chips' }, chips),
