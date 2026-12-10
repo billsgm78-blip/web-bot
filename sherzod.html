@@ -423,6 +423,7 @@ main{max-width:1060px;padding:24px 28px 60px}
   $('l-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
   $('l-login').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('l-pass').focus(); });
   function logout(expired) {
+    clearInterval(hereTimer); goOff();
     if (token && !expired) post('/api/sub-auth/logout', { token: token });
     token = null; me = null; clearInterval(supTimer); live.gen++;
     try { localStorage.removeItem(KEY); } catch (e) {}
@@ -519,9 +520,19 @@ main{max-width:1060px;padding:24px 28px 60px}
     me = info; $('login').classList.add('hide'); $('app').classList.remove('hide');
     var nm = info.login || 'admin'; $('me-name').textContent = nm.charAt(0).toUpperCase() + nm.slice(1);
     var a = av(nm, nm); $('me-av').replaceWith(a); a.id = 'me-av';
-    go('dash'); refreshMe().catch(function () {}); liveLoop();
+    go('dash'); refreshMe().catch(function () {}); liveLoop(); startHere();
     clearInterval(supTimer); supTimer = setInterval(function () { if (!document.hidden && token) refreshMe().catch(function () {}); }, 30000);
   }
+  // ---------- onlayn holati: faqat panel oynasi ko'rinib turganda (har 1 s), chiqib ketsa — darhol oflayn ----------
+  var hereTimer = null;
+  function here() { if (token && !document.hidden) post('/api/sub/here', {}).catch(function () {}); }
+  function goOff() {
+    if (!token) return;
+    try { fetch(API + '/api/sub/offline', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ token: token }) }); } catch (e) {}
+  }
+  function startHere() { clearInterval(hereTimer); here(); hereTimer = setInterval(here, 1000); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) goOff(); else here(); });
+  window.addEventListener('pagehide', goOff);
   // ---------- jonli yangilanish: yangi murojaat, xabar yoki buyurtma kelganda sahifa o'zi yangilanadi ----------
   async function liveLoop() {
     var g = ++live.gen; live.ver = -1; live.po = -1;

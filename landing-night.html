@@ -834,8 +834,19 @@ onScroll();
     var st=$('gs-st'); st.className=online?'on':'';
     st.textContent=online?L('Admin onlayn — hozir javob beradi','Админ в сети — ответит сейчас','Admin online — replies now'):L('Admin oflayn','Админ не в сети','Admin offline')+(last?' · '+L('oxirgi marta ','был ','last seen ')+ago(last):'')+' · '+L('yozib qoldiring','оставьте сообщение','leave a message');
   }
-  function presence(){ if(d.hidden)return; post('/api/support/presence').then(function(j){if(j.success)paint(j.admin)}) }
-  presence(); setInterval(presence,30000); d.addEventListener('visibilitychange',presence);
+  // Jonli holat: server holat o'zgarguncha kutadi (uzoq so'rov) — admin kirsa/chiqsa darhol ko'rinadi
+  var pgen=0;
+  function presence(){
+    var g=++pgen, first=true;
+    (function loop(){
+      if(g!==pgen||d.hidden)return;
+      post('/api/support/presence',first?{}:{known:online}).then(function(j){
+        if(g!==pgen)return;
+        if(j.success){paint(j.admin);first=false;loop()}else setTimeout(loop,3000);
+      });
+    })();
+  }
+  presence(); setInterval(function(){if(!d.hidden)paint()},30000); d.addEventListener('visibilitychange',function(){if(!d.hidden)presence();else pgen++});
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')}
   function hm(t){var x=new Date(t*1000);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
