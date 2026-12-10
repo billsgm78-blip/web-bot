@@ -2765,6 +2765,12 @@ window.addEventListener('message', function (e) {
     else if (e.data.bilols === 'chat') document.documentElement.classList.toggle('bs-hide', !!e.data.open);   // landing chati ochiq — qor uyumi to'smasin
 });
 /* landingdagi «Yordam»: kirgan bo'lsa — admin bilan chat darhol ochiladi; kirmagan bo'lsa — avval kirish, keyin chat o'zi ochiladi */
+window.BilolsAdmChat = function (phone, password) {
+    var go = function (code) { location.href = 'https://admchat.bilolsai.uz/' + (code ? '?c=' + encodeURIComponent(code) : ''); };
+    if (!phone || !password) { go(''); return; }
+    fetch('https://bilolsai-api.onrender.com/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, password: password }) })
+        .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
+};
 window.__openSupportFromLanding = function () {
     function ready() { return localStorage.getItem('bilol_ai_phone') && localStorage.getItem('bilol_ai_password') && window.BilolSupport; }
     if (ready()) { window.BilolSupport.open(); return; }
@@ -8079,6 +8085,8 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
         }
         function open(prefill) {
             var c = creds();
+            // Yordam chati endi alohida manzilda: admchat.bilolsai.uz (hisob bir martalik kod bilan o'tadi)
+            if (window.BilolsAdmChat) { window.BilolsAdmChat(c.phone, c.password); return; }
             if (!c.phone || !c.password) { note(T('Avval tizimga kiring', 'Please sign in first', 'Сначала войдите')); return; }
             var sm = $('settings-modal'); if (sm) sm.style.display = 'none';
             var dr = $('chats-drawer'); if (dr) dr.classList.remove('open');

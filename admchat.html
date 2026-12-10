@@ -52,6 +52,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
 
 #gs .box{margin:0;width:min(520px,100%);height:min(720px,calc(100dvh - 96px));box-shadow:0 30px 80px rgba(0,0,0,.45)}
 #gs .x{display:none}
+#gs .acc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);background:rgba(47,102,245,.07)}
+#gs .acc[hidden]{display:none}
+#gs .acc button{border:0;background:transparent;color:var(--sky,#8fb0ff);font:600 12.5px var(--body);cursor:pointer;padding:4px 0}
 @media (max-width:560px){main{padding:0}.top{padding:12px 14px}#gs .box{height:calc(100dvh - 62px);border-radius:0;border-left:0;border-right:0;border-bottom:0}}
 </style>
 </head>
@@ -64,6 +67,7 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
 <div id="gs" role="region" aria-labelledby="gs-t">
   <div class="box">
     <div class="hd2"><div class="av">B<i id="gs-dot"></i></div><div class="who"><b id="gs-t">Adminga yozish</b><small id="gs-st">…</small></div><button class="x" id="gs-x" type="button" aria-label="Yopish">×</button></div>
+    <div class="acc" id="gs-acc" hidden><span id="gs-acc-t"></span><button type="button" id="gs-acc-x">Mehmon sifatida yozish</button></div>
     <div class="body" id="gs-body"></div>
     <div class="start" id="gs-start">
       <input id="gs-name" maxlength="40" placeholder="Ismingiz" autocomplete="name">
@@ -77,8 +81,9 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
 </main>
 <script>
 (function(){
-  var d=document, API='https://bilolsai-api.onrender.com', KEY='bilols_guest_sup', tok=null, ver=null, gen=0, online=false, last=0, shown=0;
+  var d=document, API='https://bilolsai-api.onrender.com', KEY='bilols_guest_sup', AKEY='bilols_adm_acc', tok=null, acc=null, ver=null, gen=0, online=false, last=0, shown=0;
   try{tok=localStorage.getItem(KEY)}catch(e){}
+  try{acc=JSON.parse(localStorage.getItem(AKEY)||'null')}catch(e){}
   var $=function(i){return d.getElementById(i)};
   function L(uz,ru,en){var l=d.documentElement.lang;return l==='ru'?ru:l==='en'?en:uz}
   function post(path,body){return fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})}).catch(function(){return {success:false,error:L("Aloqa yo'q. Internetni tekshiring.",'Нет связи.','No connection.')}})}
@@ -101,15 +106,17 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
     if(!msgs.length){b.innerHTML='<div class="hint">'+esc(L("Savolingizni yozing — bosh admin yoki yordamchi admin shu yerda javob beradi. Javob kelganda shu oynani qayta ochsangiz ko'rasiz.",'Напишите вопрос — админ ответит здесь.','Write your question — an admin will reply here.'))+'</div>';shown=0;return}
     if(!shown)b.innerHTML='';
     var near=b.scrollHeight-b.scrollTop-b.clientHeight<120;
-    msgs.slice(shown).forEach(function(m){var e=d.createElement('div');e.className='m'+(m.sender==='user'?' me':'');e.innerHTML=linkify(m.text||'')+'<small>'+hm(m.at)+(m.sender==='user'?(m.read?' ✓✓':' ✓'):'')+'</small>';b.appendChild(e)});
+    msgs.slice(shown).forEach(function(m){var e=d.createElement('div');e.className='m'+(m.sender==='user'?' me':'');e.innerHTML=(m.image?'<a href="'+API+'/api/support/img/'+encodeURIComponent(m.image)+'" target="_blank" rel="noopener"><img src="'+API+'/api/support/img/'+encodeURIComponent(m.image)+'" alt="" style="display:block;max-width:100%;max-height:260px;border-radius:10px;margin-bottom:6px"></a>':'')+linkify(m.text||'')+'<small>'+hm(m.at)+(m.sender==='user'?(m.read?' ✓✓':' ✓'):'')+'</small>';b.appendChild(e)});
     shown=msgs.length; if(near||shown<=msgs.length)b.scrollTop=b.scrollHeight;
   }
   function mode(started){$('gs-start').hidden=started;$('gs-form').hidden=!started;if(!started){$('gs-body').innerHTML='<div class="hint">'+esc(L("Salom! Hisobingiz bo'lmasa ham yozishingiz mumkin. Ismingizni yozing va suhbatni boshlang.",'Привет! Можно писать без аккаунта. Укажите имя и начните чат.',"Hi! You can write without an account. Enter your name to start."))+'</div>';shown=0}}
   async function loop(){
     var g=++gen; ver=null;
-    while($('gs').classList.contains('on')&&tok&&g===gen){
-      var j=await post('/api/support/guest/list',ver==null?{token:tok}:{token:tok,ver:ver});
+    while($('gs').classList.contains('on')&&(tok||acc)&&g===gen){
+      var j=acc?await post('/api/support/list',ver==null?{phone:acc.phone,password:acc.token}:{phone:acc.phone,password:acc.token,ver:ver})
+               :await post('/api/support/guest/list',ver==null?{token:tok}:{token:tok,ver:ver});
       if(g!==gen)return;
+      if(acc&&j._s===403){dropAcc();return}
       if(j.expired){tok=null;try{localStorage.removeItem(KEY)}catch(e){}mode(false);return}
       if(!j.success){await new Promise(function(r){setTimeout(r,4000)});continue}
       ver=j.ver; paint(j.admin); render(j.messages||[]);
@@ -118,7 +125,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
   function open(){
     var c=null; try{c=localStorage.getItem('bilol_ai_phone')&&localStorage.getItem('bilol_ai_password')}catch(e){}
         $('gs').classList.add('on'); paint();
-    if(tok){mode(true);loop();setTimeout(function(){$('gs-in').focus()},200)} else {mode(false);setTimeout(function(){$('gs-name').focus()},200)}
+    paintAcc();
+    if(tok||acc){mode(true);loop();setTimeout(function(){$('gs-in').focus()},200)} else {mode(false);setTimeout(function(){$('gs-name').focus()},200)}
   }
   
   $('gs-go').onclick=async function(){
@@ -136,12 +144,28 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
   $('gs-form').addEventListener('submit',async function(e){
     e.preventDefault(); var t=inp.value.trim(); if(!t)return;
     inp.value=''; inp.style.height='auto';
-    var j=await post('/api/support/guest/send',{token:tok,text:t});
-    if(!j.success){inp.value=t; if(j.expired){tok=null;try{localStorage.removeItem(KEY)}catch(x){}mode(false)} alert(j.error||'Xato');return}
+    var j=acc?await post('/api/support/send',{phone:acc.phone,password:acc.token,text:t}):await post('/api/support/guest/send',{token:tok,text:t});
+    if(!j.success){inp.value=t; if(acc&&j._s===403){dropAcc();return} if(j.expired){tok=null;try{localStorage.removeItem(KEY)}catch(x){}mode(false)} alert(j.error||'Xato');return}
     if(j.admin)paint(j.admin);
     var g=++gen; ver=null; loop();
   });
-  open();
+  function mask(p){p=String(p||'').replace(/\D/g,'');return p.length>=9?'+'+p.slice(0,-7)+' ** *** '+p.slice(-4,-2)+' '+p.slice(-2):'+'+p}
+  function paintAcc(){
+    var w=$('gs-acc'); if(!w)return;
+    w.hidden=!acc; if(acc)$('gs-acc-t').textContent=L('Hisobingiz: ','Аккаунт: ','Account: ')+mask(acc.phone);
+  }
+  function dropAcc(){acc=null;try{localStorage.removeItem(AKEY)}catch(e){}gen++;ver=null;shown=0;$('gs-body').innerHTML='';paintAcc();mode(!!tok);if(tok)loop()}
+  $('gs-acc-x').onclick=function(){dropAcc()};
+  async function boot(){
+    var m=location.search.match(/[?&]c=([^&]+)/);
+    if(m){
+      try{history.replaceState(null,'',location.pathname)}catch(e){}
+      var j=await post('/api/kks/claim',{code:decodeURIComponent(m[1])});
+      if(j.success&&j.phone&&j.token){acc={phone:j.phone,token:j.token};try{localStorage.setItem(AKEY,JSON.stringify(acc))}catch(e){}}
+    }
+    open();
+  }
+  boot();
 })();
 </script>
 </body>
