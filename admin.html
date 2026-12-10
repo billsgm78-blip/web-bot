@@ -1279,7 +1279,7 @@ html, body { background: var(--bg); }
         ['orders', '🛒', 'Buyurtmalar', 'Savdo'], ['tx', '🧾', 'Tarix'], ['card', '💳', "Karta (avto to'lov)"], ['promo', '🎟️', 'Promo-kodlar'], ['shop', '🏷', 'Narxlar'],
         ['users', '👥', 'Foydalanuvchilar', 'Mijozlar'], ['support', '💬', 'Murojaatlar'], ['msg', '📢', 'Xabar yuborish'], ['email', '📧', 'Email xabarlar'], ['notify', '🔔', 'Bildirishnomalar'],
         ['ai', '🤖', 'AI sozlamalari', 'Mahsulotlar'], ['call', '📞', "AI qo'ng'iroq"], ['aud', '📲', 'Ilova va bot'], ['mahalla', '🏘', 'Mahalla'], ['coconut', '🥥', "Coconut o'yini"], ['kks', '🎲', 'Konkurs'], ['gift', '🎁', "Sovg'a (Malika)"], ['test', '🧪', 'Test (taqdimot)'],
-        ['settings', '⚙️', 'Sozlamalar', 'Tizim'], ['security', '🛡', 'Xavfsizlik'], ['subadmin', '👤', 'Yordamchi admin'], ['load', '⚡', 'Yuklama'], ['nizom', '📕', 'Ichki nizom']
+        ['settings', '⚙️', 'Sozlamalar', 'Tizim'], ['security', '🛡', 'Xavfsizlik'], ['subadmin', '👤', 'Yordamchi admin'], ['abot', '🛡', 'Admin bot'], ['load', '⚡', 'Yuklama'], ['nizom', '📕', 'Ichki nizom']
     ];
     var tab = 'dash';
     // Telefon: pastki panel (4 ta asosiy bo'lim + Menyu) — Menyu yon oynani ochadi
@@ -1323,7 +1323,7 @@ html, body { background: var(--bg); }
         });
     }
     function viewFn(t) {
-        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, aud: vAud, load: vLoad }[t];
+        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, abot: vAbot, aud: vAud, load: vLoad }[t];
     }
     function go(t) {
         live.interacted = false; live.last = live.tried = Date.now(); sideOpen(false);
@@ -5158,6 +5158,72 @@ html, body { background: var(--bg); }
         ]));
         view.appendChild(box);
         view.appendChild(h('a', { class: 'btn ghost', href: 'https://sherzod.bilolsai.uz', target: '_blank', rel: 'noopener', style: 'display:block;text-align:center;margin-top:12px;text-decoration:none', text: '↗ Yordamchi panelini ochish' }));
+    }
+
+    // ---------- 🛡 Admin bot: kim foydalana oladi (faqat bosh admin; yordamchi panelda yo'q) ----------
+    async function vAbot(view) {
+        view.innerHTML = '';
+        var j = await admin('adminbot_get');
+        if (!j.success) { view.appendChild(h('div', { class: 'card', text: j.error || "Yuklab bo'lmadi" })); return; }
+        var users = (j.users || []).map(function (u) { return Object.assign({}, u); });
+        function sw(get, set) { var el = h('div', { class: 'switch' + (get() ? ' ok' : ''), role: 'switch', tabindex: '0', onclick: function () { set(!get()); el.className = 'switch' + (get() ? ' ok' : ''); } }); return el; }
+        async function save(msg) {
+            var x = await admin('adminbot_set', { users: users });
+            if (!x.success) { toast(x.error || 'Xato'); return false; }
+            users = x.users || users; toast(msg || '✅ Saqlandi'); return true;
+        }
+        view.appendChild(h('div', { class: 'h', text: '🛡 Admin bot' }));
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'row', style: 'border:none' }, [
+                h('div', { class: 'r-ico', text: j.active ? '🟢' : '⚪' }),
+                h('div', { class: 'r-main' }, [h('b', { text: j.active ? ('Ishlayapti' + (j.username ? ' · @' + j.username : '')) : 'Ulanmagan' }),
+                    h('small', { text: j.active ? "To'lov, buyurtma, murojaat va panelga kirish kodi shu botga keladi." : "Serverda ADMIN_BOT_TOKEN yo'q yoki bot ishga tushmadi — hammasi asosiy botda." })]),
+                j.username ? h('a', { class: 'act', href: 'https://t.me/' + j.username, target: '_blank', rel: 'noopener', text: '↗ Ochish' }) : null
+            ]),
+            h('div', { class: 'sum', style: 'line-height:1.55', text: "Bosh admin (ID " + (j.mainId || '?') + ") doim kira oladi. Pastda yozilgan IDlar ham admin botdan foydalana oladi: admin buyruqlari (/pul, /broadcast, /reply, /getdb…), to'lov tugmalari va AI yordamchi. Boshqa hech kim botdan foydalana olmaydi." })
+        ]));
+        view.appendChild(h('div', { class: 'h', text: '👥 Ruxsat berilgan IDlar' }));
+        var list = h('div', { class: 'card form' });
+        view.appendChild(list);
+        function paint() {
+            list.innerHTML = '';
+            if (!users.length) list.appendChild(h('div', { class: 'sum', text: "Hozircha faqat siz. Pastdan ID qo'shing." }));
+            users.forEach(function (u, i) {
+                list.appendChild(h('div', { style: 'padding:10px 0;border-bottom:1px solid var(--line, rgba(127,127,127,.15))' }, [
+                    h('div', { style: 'display:flex;align-items:center;gap:10px' }, [
+                        h('div', { style: 'flex:1;min-width:0' }, [h('b', { text: u.name || 'Nomsiz' }), h('div', { class: 'mono', style: 'opacity:.7;font-size:13px', text: 'ID ' + u.id })]),
+                        h('button', { class: 'act red', text: "O'chirish", onclick: async function () {
+                            if (!await dialog({ title: "Ruxsatni olib tashlash", text: (u.name || u.id) + " admin botdan foydalana olmaydi.", ok: "O'chirish", danger: true })) return;
+                            users.splice(i, 1); if (await save("✅ Olib tashlandi")) paint();
+                        } })
+                    ]),
+                    h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:8px' }, [h('span', { style: 'flex:1', text: "🔔 Bildirishnomalar (to'lov, buyurtma, murojaat)" }),
+                        sw(function () { return !!u.notify; }, async function (v) { u.notify = v; await save(v ? '🔔 Yoqildi' : "🔕 O'chirildi"); })]),
+                    h('div', { style: 'display:flex;align-items:center;gap:10px;margin-top:8px' }, [h('span', { style: 'flex:1', text: "🛡 Control panelga parolsiz kirish tugmasi" }),
+                        sw(function () { return !!u.panel; }, async function (v) {
+                            if (v && !await dialog({ title: 'Panelga kirish', text: (u.name || u.id) + " admin botdagi tugma orqali Control panelga TO'LIQ huquq bilan parolsiz kira oladi. Ishonchingiz komilmi?", ok: 'Ha, ruxsat berish', danger: true })) { paint(); return; }
+                            u.panel = v; await save(v ? '🛡 Panelga kirish ochildi' : '🔒 Panelga kirish yopildi');
+                        })])
+                ]));
+            });
+        }
+        paint();
+        view.appendChild(h('div', { class: 'h', text: "➕ ID qo'shish" }));
+        var idi = h('input', { class: 'inp mono', placeholder: 'Telegram ID (masalan 123456789)', inputmode: 'numeric' });
+        var nmi = h('input', { class: 'inp', placeholder: 'Ism (ixtiyoriy)' });
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'sum', style: 'line-height:1.55', text: "ID ni @userinfobot orqali bilish mumkin. Qo'shilgach, u odam admin botga /start bosishi kerak." }),
+            h('label', { class: 'lb' }, ['Telegram ID', idi]),
+            h('label', { class: 'lb' }, ['Ism', nmi]),
+            h('button', { class: 'btn', text: "➕ Qo'shish", onclick: async function () {
+                var id = idi.value.replace(/[^0-9-]/g, '');
+                if (!/^-?\d{4,16}$/.test(id)) { toast("ID noto'g'ri"); return; }
+                if (id === String(j.mainId)) { toast('Bu sizning ID — siz doim kira olasiz'); return; }
+                if (users.some(function (u) { return u.id === id; })) { toast("Bu ID allaqachon bor"); return; }
+                users.push({ id: id, name: nmi.value.trim(), notify: true, panel: false });
+                if (await save("✅ Qo'shildi")) { idi.value = ''; nmi.value = ''; paint(); } else users.pop();
+            } })
+        ]));
     }
 
     async function vSecurity(view) {
