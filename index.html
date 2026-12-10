@@ -2762,6 +2762,7 @@ window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data) return;
     if (e.data.bilols === 'auth') { if (typeof openAuthModal === 'function') openAuthModal(); }
     else if (e.data.bilols === 'support') window.__openSupportFromLanding();
+    else if (e.data.bilols === 'chat') document.documentElement.classList.toggle('bs-hide', !!e.data.open);   // landing chati ochiq — qor uyumi to'smasin
 });
 /* landingdagi «Yordam»: kirgan bo'lsa — admin bilan chat darhol ochiladi; kirmagan bo'lsa — avval kirish, keyin chat o'zi ochiladi */
 window.__openSupportFromLanding = function () {
@@ -12892,6 +12893,6 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
     }, 800);
 })();
 </script>
-<script src="/snow.js?v=5" defer></script>
+<script src="/snow.js?v=6" defer></script>
 </body>
 </html>

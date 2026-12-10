@@ -128,12 +128,17 @@
         'html.bs-paused #bilols-snow i{animation-play-state:paused}' +
         'html.bs-typing #bilols-drift{transition:transform .3s ease-in!important;transform:translate3d(0,100%,0)!important}' +
         'html.bs-typing #bilols-ctl{visibility:hidden}' +
+        'html.bs-hide #bilols-drift,html.bs-hide #bilols-ctl{visibility:hidden}' +
+        '#bilols-drift.thin{transition:none}#bilols-drift.thin svg{top:-9px;height:10px}' +
         '@media print{#bilols-snow,#bilols-drift,#bilols-ctl,.bs-hat{display:none!important}}';
 
     var DUR = 4 * 60 * 1000;  // ekran pastini to'liq qor bosishi uchun vaqt (4 daqiqa)
     var snowBox, drift, ctl, cleanBtn, offBtn, timer;
 
+    // Telefonda qor uyumi o'smaydi: pastda yupqa (taxminan 2 mm) qatlam doim turadi, tozalash tugmasi yo'q
+    function phone() { return (window.innerWidth || 1024) < 768; }
     function level() {
+        if (phone()) return 1;
         var t = Number(ls('bilols_snow_clean') || 0);
         if (!t) { t = Date.now(); ls('bilols_snow_clean', String(t)); }
         return Math.max(0, Math.min(1, (Date.now() - t) / DUR));
@@ -141,9 +146,11 @@
     function setLevel() {
         var lv = level();
         setVar('--bs-lv', lv.toFixed(3));
-        if (cleanBtn) cleanBtn.hidden = lv < 0.12;
+        if (cleanBtn) cleanBtn.hidden = phone() || lv < 0.12;
+        if (drift) drift.classList.toggle('thin', phone());
     }
     function maxDrift() {
+        if (phone()) return 8;
         var h = window.innerHeight || 800;
         return Math.round(Math.min(h * 0.28, 260));
     }
@@ -288,7 +295,7 @@
 
         if (inFrame || reduce) return;
         layout();
-        var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(layout, 150); });
+        var rT; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { layout(); if (drift) setLevel(); }, 150); });
         setTimeout(layout, 1500); setTimeout(layout, 5000);   // chat maydoni kechroq chiziladi
         var root = document.documentElement, tOut;
         document.addEventListener('focusin', function (e) {

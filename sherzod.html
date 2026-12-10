@@ -751,9 +751,9 @@ main{max-width:1060px;padding:24px 28px 60px}
       if (x.success) { if (cur.refresh) await cur.refresh(); toast('Havola yuborildi'); } else toast(x.error || 'Xato', 'bad');
     } }, [ic('key', 15), 'Parol havolasi']);
     v.appendChild(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
-      h('button', { class: 'back', type: 'button', style: 'margin-bottom:0', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']), rb]));
+      h('button', { class: 'back', type: 'button', style: 'margin-bottom:0', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']), j.guest ? null : rb]));
     v.lastChild.style.marginBottom = '12px';
-    setHead(u.name || 'Ismsiz', '+' + (u.phone || phone));
+    setHead(u.name || 'Ismsiz', j.guest ? 'Hisobsiz mehmon (saytdan)' : '+' + (u.phone || phone));
     var chat = h('div', { class: 'chat' }), shown = 0;
     function paint(msgs, fresh) {
       msgs = msgs || [];
