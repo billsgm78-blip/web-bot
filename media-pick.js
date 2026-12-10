@@ -29,6 +29,9 @@
         '.mp-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(127,140,170,.12);font-size:12.5px;width:max-content;max-width:100%}' +
         '.mp-x{height:34px;padding:0 14px;border-radius:10px;border:1px solid rgba(239,68,68,.45);background:transparent;color:#ef4444;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;width:max-content}' +
         '.mp-err{color:#ef4444;font-size:13px}' +
+        '.mp-pre{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 6px;border-radius:12px;border:1px solid rgba(127,140,170,.35);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;width:max-content;transition:all .18s}' +
+        '.mp-pre:hover{border-color:#6d7cff}.mp-pre.on{border-color:#6d7cff;background:rgba(109,124,255,.12)}' +
+        '.mp-pre video{width:48px;height:28px;border-radius:7px;object-fit:cover;background:#1e3a5a}' +
         '.mp-hide{display:none!important}' +
         '@keyframes mpIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}';
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -74,7 +77,19 @@
         var meta = el('div', 'mp-meta');
         var err = el('div', 'mp-err mp-hide');
         row.appendChild(tg); row.appendChild(meta);
-        root.appendChild(input); root.appendChild(drop); root.appendChild(err); root.appendChild(fmt); root.appendChild(row);
+        root.appendChild(input); root.appendChild(drop);
+        var preBtn = null;
+        if (opt.preset) {   // tayyor shablon: botdagi /start animatsiyasi
+            preBtn = el('button', 'mp-pre', '<video muted autoplay loop playsinline src="' + esc(opt.preset.src) + '"></video>' + esc(opt.preset.label || 'Start animatsiyasi'));
+            preBtn.type = 'button';
+            preBtn.onclick = function () {
+                showErr('');
+                state.file = { type: 'video/mp4', preset: true }; state.url = opt.preset.src; state.img = null; state.anim = true; state.size = 0; state.fmt = 'orig';
+                paintFmt(); render();
+            };
+            root.appendChild(preBtn);
+        }
+        root.appendChild(err); root.appendChild(fmt); root.appendChild(row);
 
         FMTS.forEach(function (f) {
             var b = el('button', f[0] === state.fmt ? 'on' : '', f[3] + esc(f[1])); b.type = 'button'; b.dataset.f = f[0];
@@ -128,6 +143,7 @@
         function render() {
             var has = !!state.file;
             row.classList.toggle('mp-hide', !has);
+            if (preBtn) preBtn.classList.toggle('on', !!(state.file && state.file.preset));
             if (opt.onChange) { try { opt.onChange(has); } catch (e) { } }
             drop.querySelector('.mp-t').textContent = has ? 'Boshqa rasm tanlash' : (opt.title || "Rasm qo'shish");
             if (!has) return;
@@ -144,10 +160,11 @@
             }
             var dims = state.img ? cropBox() : null;
             meta.innerHTML = '';
-            var kind = state.anim ? (state.file.type === 'video/mp4' ? '🎬 Video (ovozsiz, takrorlanadi)' : '🎞 GIF animatsiya') : '🖼 Rasm';
+            var kind = state.file.preset ? '🎬 ' + (opt.preset.label || 'Start animatsiyasi') : state.anim ? (state.file.type === 'video/mp4' ? '🎬 Video (ovozsiz, takrorlanadi)' : '🎞 GIF animatsiya') : '🖼 Rasm';
             meta.appendChild(el('span', 'mp-chip', esc(kind)));
-            meta.appendChild(el('span', 'mp-chip', esc((dims ? dims.w + '×' + dims.h + ' · ' : '') + kb(state.size))));
-            if (state.anim) meta.appendChild(el('div', 'mp-s', "GIF va video asl o'lchamida yuboriladi."));
+            if (state.size) meta.appendChild(el('span', 'mp-chip', esc((dims ? dims.w + '×' + dims.h + ' · ' : '') + kb(state.size))));
+            if (state.file.preset) meta.appendChild(el('div', 'mp-s', "Botdagi /start bosilganda chiqadigan animatsiya yuboriladi (Start rasmi almashtirilgan bo'lsa — o'sha)."));
+            if (state.anim && !state.file.preset) meta.appendChild(el('div', 'mp-s', "GIF va video asl o'lchamida yuboriladi."));
             var len = (capTxt || '').length + (opt.head ? 40 : 0);
             if (opt.head && len > 1024) meta.appendChild(el('div', 'mp-s', "Matn uzun (1024 belgidan ko'p) — rasm alohida, matn uning ketidan boradi."));
             var x = el('button', 'mp-x', "✕ Rasmni olib tashlash"); x.type = 'button'; x.onclick = clear;
@@ -160,6 +177,7 @@
             has: function () { return !!state.file; },
             get: async function () {
                 if (!state.file) return null;
+                if (state.file.preset) return { media: opt.preset.value || 'preset:start', mw: null, mh: null, thumb: '' };
                 if (state.anim) {
                     var thumb = '';
                     if (state.img) { try { var c = document.createElement('canvas'), k = Math.min(1, 320 / Math.max(state.img.naturalWidth, state.img.naturalHeight)); c.width = Math.round(state.img.naturalWidth * k); c.height = Math.round(state.img.naturalHeight * k); c.getContext('2d').drawImage(state.img, 0, 0, c.width, c.height); thumb = c.toDataURL('image/jpeg', 0.7); } catch (e) { } }

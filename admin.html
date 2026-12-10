@@ -959,7 +959,7 @@ html, body { background: var(--bg); }
 <div id="modal"><div class="m-card" id="m-card"></div></div>
 <div id="toast"></div>
 
-<script src="/media-pick.js?v=1"></script>
+<script src="/media-pick.js?v=2"></script>
 <script>
 (function () {
     'use strict';
@@ -1559,7 +1559,7 @@ html, body { background: var(--bg); }
             msgs.forEach(function (m) {
                 var img = m.image ? h('img', { src: API + '/api/support/img/' + m.image, class: 'sup-img', alt: '' }) : null;
                 if (img) { img.onload = function () { list.scrollTop = list.scrollHeight; }; img.onclick = function () { window.open(img.src, '_blank'); }; }
-                list.appendChild(h('div', { class: 'sup-msg ' + m.sender }, [img, m.text ? h('span', { text: m.text }) : null, h('small', { text: (m.sender === 'admin' ? 'Siz · ' : '') + fmtDate(m.at) + (m.sender === 'admin' ? (m.read_by_user ? '  ✓✓ o\'qildi' : '  ✓') : '') })]));
+                list.appendChild(h('div', { class: 'sup-msg ' + m.sender }, [img, m.text ? h('span', { text: m.text }) : null, h('small', { text: (m.sender === 'admin' ? ({ ceo: '👑 CEO', helper: '🧑‍💼 HELPER', ai: '🤖 AI' }[m.author] || '👑 CEO') + ' · ' : '') + fmtDate(m.at) + (m.sender === 'admin' ? (m.read_by_user ? '  ✓✓ o\'qildi' : '  ✓') : '') })]));
             });
             list.scrollTop = list.scrollHeight;
         }
@@ -3981,7 +3981,7 @@ html, body { background: var(--bg); }
         var cnt = h('div', { class: 'sum', text: '0 belgi' });
         var head = msgMode === 'all' ? '📢 CEO dan xabar' : '✉️ Admin xabari:';
         var prev = h('div', { class: 'preview' }, [h('b', { text: head }), h('span', { text: '…' })]);
-        var pick = (msgMode === 'all' && window.MediaPick) ? MediaPick({ title: "E'longa rasm qo'shish", head: 'CEO', caption: function () { return ta.value.trim(); },
+        var pick = (msgMode === 'all' && window.MediaPick) ? MediaPick({ title: "E'longa rasm qo'shish", head: 'CEO', preset: { src: '/img/start.mp4', label: 'Start animatsiyasi', value: 'preset:start' }, caption: function () { return ta.value.trim(); },
             onChange: function (has) { prev.style.display = has ? 'none' : ''; prevLbl.style.display = has ? 'none' : ''; } }) : null;
         var prevLbl = h('div', { class: 'sum', text: "Botda shunday ko'rinadi:" });
         ta.oninput = function () { cnt.textContent = ta.value.length + ' belgi'; prev.lastChild.textContent = ta.value || '…'; if (pick && pick.has()) pick.refresh(); };

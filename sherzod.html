@@ -273,7 +273,7 @@ main{max-width:1060px;padding:24px 28px 60px}
 <div id="modal"><div id="mcard"></div></div>
 <div id="toast" role="status"></div>
 
-<script src="/media-pick.js?v=1"></script>
+<script src="/media-pick.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -767,7 +767,7 @@ main{max-width:1060px;padding:24px 28px 60px}
         var b = h('div', { class: 'msg' + (m.sender === 'admin' ? ' me' : '') });
         if (m.image) b.appendChild(h('img', { src: (String(m.image).indexOf('http') === 0 ? m.image : API + '/api/support/img/' + m.image), alt: 'rasm', loading: 'lazy' }));
         if (m.text) b.appendChild(document.createTextNode(m.text));
-        b.appendChild(h('small', { text: when(m.at) })); chat.appendChild(b);
+        b.appendChild(h('small', { text: (m.sender === 'admin' ? ({ ceo: '👑 CEO', helper: '🧑‍💼 HELPER', ai: '🤖 AI' }[m.author] || '👑 CEO') + ' · ' : '') + when(m.at) })); chat.appendChild(b);
       });
       shown = msgs.length;
       if (!msgs.length && !chat.querySelector('.empty')) chat.appendChild(empty('support', "Xabarlar yo'q"));
@@ -925,7 +925,7 @@ main{max-width:1060px;padding:24px 28px 60px}
     if (!can('broadcast')) { await welcomeBlock(v); stagger(v); return; }
     var ta = h('textarea', { class: 'inp', placeholder: "E'lon matni…", rows: 8 });
     var cnt = h('small', { class: 'num', style: 'color:var(--mut)', text: '0 belgi' });
-    var pick = window.MediaPick ? MediaPick({ title: "E'longa rasm qo'shish", head: 'HELPER', caption: function () { return ta.value.trim(); }, onChange: function (has) { if (prevCard) { prevCard.style.display = has ? 'none' : ''; prevSec.style.display = has ? 'none' : ''; } } }) : null;
+    var pick = window.MediaPick ? MediaPick({ title: "E'longa rasm qo'shish", head: 'HELPER', preset: { src: '/img/start.mp4', label: 'Start animatsiyasi', value: 'preset:start' }, caption: function () { return ta.value.trim(); }, onChange: function (has) { if (prevCard) { prevCard.style.display = has ? 'none' : ''; prevSec.style.display = has ? 'none' : ''; } } }) : null;
     var prevCard = null, prevSec = null;
     function upd() { cnt.textContent = ta.value.length + ' belgi'; prev.textContent = ta.value.trim() || '…'; if (pick && pick.has()) pick.refresh(); prevCard.style.display = pick && pick.has() ? 'none' : ''; }
     ta.addEventListener('input', upd);
