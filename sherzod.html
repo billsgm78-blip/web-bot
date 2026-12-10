@@ -996,7 +996,21 @@ main{max-width:1060px;padding:24px 28px 60px}
   }
 
   // ---------- boshlash ----------
-  if (token) {
+  // Admin botdagi «Panelga kirish» tugmasi: sherzod.bilolsai.uz/#tg=… (bir martalik, 2 daqiqa) — parolsiz kirish
+  var tgTok = (location.hash.match(/[#&]tg=([A-Za-z0-9_-]{20,80})/) || [])[1];
+  if (tgTok) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    $('login').classList.add('hide');
+    post('/api/sub-auth/tg', { t: tgTok }).then(function (j) {
+      if (j.success) {
+        token = j.token;
+        try { localStorage.setItem(KEY, JSON.stringify({ t: token, exp: Date.now() + 12 * 3600 * 1000 })); } catch (e) {}
+        start(j); return;
+      }
+      $('login').classList.remove('hide');
+      $('l-err').textContent = j.error || 'Havola eskirgan. Botdan qaytadan bosing.';
+    });
+  } else if (token) {
     $('login').classList.add('hide');
     api('me').then(function (j) { if (j.success) start(j); else logout(true); }).catch(function () {});
   } else setTimeout(function () { $('l-login').focus(); }, 300);

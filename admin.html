@@ -5299,7 +5299,24 @@ html, body { background: var(--bg); }
     }
 
     // ---------- start ----------
-    if (token) enterApp();
+    // Admin botdagi «Control panelga kirish» tugmasi: control.bilolsai.uz/#tg=… (bir martalik, 2 daqiqa) — parolsiz kirish
+    var tgTok = (location.hash.match(/[#&]tg=([A-Za-z0-9_-]{20,80})/) || [])[1];
+    if (tgTok) {
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        (async function () {
+            var msg = $('a-msg'); msg.className = 'msg'; msg.textContent = '⏳ Telegram orqali kirilmoqda…';
+            try {
+                var j = await post('/api/admin-auth/tg', { t: tgTok });
+                if (j.success) {
+                    token = j.token;
+                    try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ t: token, exp: Date.now() + (j.expiresIn || 43200) * 1000 })); } catch (e2) {}
+                    msg.textContent = ''; enterApp(); return;
+                }
+                msg.className = 'msg err'; msg.textContent = j.error || "Havola eskirgan. Botdan qaytadan bosing.";
+            } catch (e3) { msg.className = 'msg err'; msg.textContent = "Server bilan bog'lanib bo'lmadi."; }
+            if (token) enterApp();
+        })();
+    } else if (token) enterApp();
     else setTimeout(function () { $('a-login').focus(); }, 200);
 })();
 </script>
