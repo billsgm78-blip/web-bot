@@ -253,6 +253,14 @@ textarea.inp { height: auto; min-height: 150px; padding: 14px 16px; resize: vert
 .sup-msg.user { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
 .sup-msg.admin { align-self: flex-end; background: var(--grad); color: #fff; border-bottom-right-radius: 5px; }
 .sup-bar { display: flex; gap: 8px; align-items: flex-end; padding-top: 10px; border-top: 1px solid var(--line); }
+.sup-tpl { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
+.sup-tpl::-webkit-scrollbar { display: none; }
+.sup-tpl button { flex: none; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.sup-tpl button:hover { border-color: var(--accent, #6d7cff); }
+.sup-vf { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; }
+.sup-vf.wait { background: rgba(251,191,36,.12); color: #fcd34d; }
+.sup-vf.ok { background: rgba(34,197,94,.14); color: #86efac; }
+.sup-vf b { font-family: ui-monospace, monospace; letter-spacing: .5px; }
 .sup-bar textarea { flex: 1; min-height: 46px; max-height: 140px; resize: none; }
 .or-line { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; color: var(--muted); font-size: 12.5px; }
 .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -1525,6 +1533,36 @@ html, body { background: var(--bg); }
 
     // ---------- Murojaatlar ----------
     var supRefresh = function () {}, supLoop = 0;
+    var SUP_TPL = [
+        ['👋 Salom', 'Assalomu alaykum! Qanday yordam bera olaman?'],
+        ['🆔 ID so\'rash', 'Sizni aniqlashtirishim uchun akkauntingiz ID raqamini yozing.'],
+        ['🔐 Kodni ayting', 'Telegram botimizga (@Bilolsai_bot) 6 xonali kod yubordim — kodni shu chatga yozing.'],
+        ['🛡 Xavfsizlik', "Xavfsizlik uchun: biz hech qachon parolingizni so'ramaymiz. Kodni faqat shu chatga yozing va boshqa hech kimga bermang."],
+        ['✅ Tasdiqlandi', 'Rahmat, shaxsingiz tasdiqlandi. Hozir tekshirib beraman.'],
+        ['🙏 Yakun', "Murojaatingiz uchun rahmat! Yana savol bo'lsa, bemalol yozing."]
+    ];
+    function supTplBar(ta) {
+        return h('div', { class: 'sup-tpl' }, SUP_TPL.map(function (t) {
+            return h('button', { type: 'button', text: t[0], title: t[1], onclick: function () { ta.value = t[1]; ta.focus(); } });
+        }));
+    }
+    function supVerifyBadge(el, v) {
+        el.innerHTML = '';
+        if (!v) { el.style.display = 'none'; return; }
+        el.style.display = '';
+        el.className = 'sup-vf ' + (v.ok ? 'ok' : 'wait');
+        el.appendChild(document.createTextNode(v.ok ? '✅ Shaxs tasdiqlandi · ID ' + (v.pid || '—') : '🔐 Kod yuborildi · ID ' + (v.pid || '—') + ' · kutilyapti'));
+        el.appendChild(h('b', { text: ' · Kod: ' + v.code }));
+    }
+    async function supSendCode(u, guest, after) {
+        var pid = '';
+        if (guest) {
+            var r = await dialog({ title: '🔐 Tasdiqlash kodi', text: "Mijoz aytgan akkaunt ID raqamini yozing. Kod o'sha akkauntning Telegram botiga (@Bilolsai_bot) boradi.", fields: [{ label: 'ID', type: 'number' }], ok: 'Kod yuborish' });
+            if (!r || !r[0]) return; pid = String(r[0]).trim();
+        } else if (!await dialog({ title: '🔐 Tasdiqlash kodi', text: (u.name || 'Mijoz') + " ning Telegram botiga 6 xonali kod yuboriladi. Mijoz kodni chatga yozsa — avtomatik tekshiriladi.", ok: 'Kod yuborish' })) return;
+        var x = await admin('support_verify', pid ? { target: u.phone, pid: pid } : { target: u.phone });
+        if (x.success) { toast('✅ Kod yuborildi: ' + ((x.verify || {}).code || '')); if (after) after(x.verify); } else toast(x.error || 'Xato');
+    }
     async function vSupport(view) {
         var timer = null;
         if (supPhone) return supThread(view, supPhone);
@@ -1532,6 +1570,12 @@ html, body { background: var(--bg); }
         view.innerHTML = '';
         supportUnread = j.unread || 0; buildNav();
         supRefresh = function () { if (tab === 'support' && !supPhone) vSupport(view); };
+        var aiOn = !!j.supportAi;
+        var aiBtn = h('button', { class: 'btn ' + (aiOn ? '' : 'ghost'), style: 'width:auto;padding:0 16px;margin-bottom:10px', text: aiOn ? '🤖 Yordam chatida AI: YOQIQ' : '🤖 Yordam chatida AI: O\'CHIQ', onclick: async function () {
+            var x = await admin('support_ai', { on: !aiOn });
+            if (x.success) { toast(x.supportAi ? '🤖 AI yoqildi' : "🤖 AI o'chirildi"); vSupport(view); } else toast(x.error || 'Xato');
+        } });
+        view.appendChild(aiBtn);
         view.appendChild(h('div', { class: 'sum', style: 'margin-bottom:10px', text: "Foydalanuvchilar saytdagi «💬 Yordam» orqali yozadi. Siz bu yerdan javob berasiz — javob saytda va Telegram botda boradi. Panel ochiq turganda saytda «🟢 Admin onlayn» ko'rinadi." }));
         if (!(j.threads || []).length) { view.appendChild(h('div', { class: 'empty', text: "Hozircha murojaatlar yo'q" })); return; }
         j.threads.forEach(function (t) {
@@ -1549,6 +1593,7 @@ html, body { background: var(--bg); }
         var j = await admin('support_thread', { target: phone });
         view.innerHTML = '';
         var u = j.user || { phone: phone };
+        var vf = h('div', { class: 'sup-vf' }); supVerifyBadge(vf, j.verify);
         var list = h('div', { class: 'sup-list' });
         var ta = h('textarea', { class: 'inp', placeholder: 'Javob yozing... (Enter — yuborish, Shift+Enter — yangi qator)' });
         var last = '';
@@ -1581,7 +1626,7 @@ html, body { background: var(--bg); }
         async function reload() {
             if (tab !== 'support' || supPhone !== phone) return;
             var r = await admin('support_thread', { target: phone });
-            if (r.success) { ver = r.ver; paint(r.messages || []); }
+            if (r.success) { ver = r.ver; paint(r.messages || []); supVerifyBadge(vf, r.verify); }
         }
         // jonli ulanish: yangi xabar yoki "o'qildi" bo'lishi bilan darhol keladi
         var myLoop = ++supLoop;
@@ -1590,7 +1635,7 @@ html, body { background: var(--bg); }
                 try {
                     var r = await admin('support_thread', { target: phone, ver: ver });
                     if (tab !== 'support' || supPhone !== phone) break;
-                    if (r.success) { ver = r.ver; paint(r.messages || []); } else await new Promise(function (ok) { setTimeout(ok, 3000); });
+                    if (r.success) { ver = r.ver; paint(r.messages || []); supVerifyBadge(vf, r.verify); } else await new Promise(function (ok) { setTimeout(ok, 3000); });
                 } catch (e) { if (e && e.message === 'auth') break; await new Promise(function (ok) { setTimeout(ok, 2000); }); }
             }
         })();
@@ -1616,9 +1661,12 @@ html, body { background: var(--bg); }
             h('div', { class: 'sup-head' }, [
                 h('button', { class: 'sq', title: 'Orqaga', text: '‹', onclick: function () { supPhone = null; vSupport(view); } }),
                 h('div', { class: 'r-main' }, [h('b', { text: u.name || "Noma'lum" }), h('small', { text: '+' + u.phone + (u.webOnly ? ' · ⚠️ botga kirmagan — javob faqat saytda ko\'rinadi' : ' · javob botga ham boradi ✈️') })]),
-                h('button', { class: 'act', text: '👤 Profil', onclick: function () { supPhone = null; tab = 'users'; buildNav(); $('page-title').textContent = 'Foydalanuvchilar'; vUser(view, u.phone); } })
+                h('button', { class: 'act', text: '🔐 Kod', title: 'Shaxsni tasdiqlash kodini Telegram botga yuborish', onclick: function () { supSendCode(u, j.guest, function (v) { supVerifyBadge(vf, v); reload(); }); } }),
+                j.guest ? null : h('button', { class: 'act', text: '👤 Profil', onclick: function () { supPhone = null; tab = 'users'; buildNav(); $('page-title').textContent = 'Foydalanuvchilar'; vUser(view, u.phone); } })
             ]),
+            vf,
             list,
+            supTplBar(ta),
             h('div', { class: 'sup-bar' }, [fileIn, h('button', { class: 'sq', title: 'Rasm yuborish', style: 'height:46px;width:46px;font-size:19px', text: '📎', onclick: function () { fileIn.click(); } }),
                 ta, h('button', { class: 'btn', style: 'width:auto;padding:0 18px;height:46px', text: 'Yuborish', onclick: function () { send(); } })])
         ]));

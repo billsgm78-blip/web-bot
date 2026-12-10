@@ -68,7 +68,24 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
 #gs .acc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);background:rgba(47,102,245,.07)}
 #gs .acc[hidden]{display:none}
 #gs .acc button{border:0;background:transparent;color:var(--sky,#8fb0ff);font:600 12.5px var(--body);cursor:pointer;padding:4px 0}
-@media (max-width:560px){main{padding:0}.top{padding:12px 14px}#gs .box{height:calc(100dvh - 62px);border-radius:0;border-left:0;border-right:0;border-bottom:0}}
+@media (max-width:560px){
+  html,body{height:var(--vvh,100dvh);overflow:hidden}
+  body{min-height:0;height:var(--vvh,100dvh)}
+  .top{padding:calc(8px + env(safe-area-inset-top)) 12px 8px;gap:8px}
+  .brand{font-size:16px}.brand img{width:28px;height:28px;border-radius:8px}
+  .top a.site{font-size:12.5px;padding:6px 11px}
+  main{padding:0;min-height:0;align-items:stretch}
+  #gs.on{height:100%}
+  #gs .box{width:100%;height:100%;max-height:none;border-radius:0;border-left:0;border-right:0;border-bottom:0;box-shadow:none;animation:none}
+  #gs .hd2{padding:10px 12px}
+  #gs .body{padding:12px 10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #gs .m{max-width:88%;font-size:15px}
+  #gs form,#gs .start{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  #gs input,#gs textarea{font-size:16px;padding:10px 12px}
+  #gs textarea{max-height:120px}
+  #gs .att,#gs .snd{width:44px;height:44px;align-self:flex-end}
+  #gs .acc{padding:6px 12px}
+}
 </style>
 </head>
 <body>
@@ -94,6 +111,8 @@ main{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16p
 </div>
 </main>
 <script>
+(function(){var vv=window.visualViewport;function fit(){var h=vv?vv.height:window.innerHeight;document.documentElement.style.setProperty('--vvh',h+'px');var b=document.getElementById('gs-body');if(b&&b.scrollHeight-b.scrollTop-b.clientHeight<160)b.scrollTop=b.scrollHeight;window.scrollTo(0,0)}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}window.addEventListener('resize',fit);fit()})();
 (function(){
   var d=document, API='https://bilolsai-api.onrender.com', KEY='bilols_guest_sup', AKEY='bilols_adm_acc', tok=null, acc=null, ver=null, gen=0, online=false, last=0, shown=0;
   try{tok=localStorage.getItem(KEY)}catch(e){}

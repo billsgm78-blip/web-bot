@@ -200,6 +200,10 @@ main{max-width:1060px;padding:24px 28px 60px}
 .send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--bd)}
 .send textarea{flex:1;margin:0;min-height:46px;max-height:160px}
 .send .btn{width:46px;padding:0}
+.sup-tpl{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0;scrollbar-width:none}.sup-tpl::-webkit-scrollbar{display:none}
+.sup-tpl button{flex:none;border:1px solid var(--bd);background:var(--s2,rgba(255,255,255,.04));color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.sup-vf{margin:0 0 10px;padding:9px 12px;border-radius:12px;font-size:13px}.sup-vf.wait{background:rgba(251,191,36,.12);color:#b7791f}.sup-vf.ok{background:rgba(34,197,94,.14);color:#15803d}
+.sup-vf b{font-family:ui-monospace,monospace;letter-spacing:.5px}
 /* toast va oyna */
 #toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,16px);display:flex;align-items:center;gap:8px;background:var(--s3);border:1px solid var(--bd2);color:var(--tx);padding:10px 16px;border-radius:12px;opacity:0;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;z-index:30;max-width:90vw;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -763,9 +767,30 @@ main{max-width:1060px;padding:24px 28px 60px}
       var x = await api('support_reset', { target: u.phone || phone }); rb.disabled = false;
       if (x.success) { if (cur.refresh) await cur.refresh(); toast('Havola yuborildi'); } else toast(x.error || 'Xato', 'bad');
     } }, [ic('key', 15), 'Parol havolasi']);
+    var vf = h('div', { class: 'sup-vf' });
+    function badge(x) {
+      vf.innerHTML = '';
+      if (!x) { vf.style.display = 'none'; return; }
+      vf.style.display = ''; vf.className = 'sup-vf ' + (x.ok ? 'ok' : 'wait');
+      vf.appendChild(document.createTextNode(x.ok ? '✅ Shaxs tasdiqlandi · ID ' + (x.pid || '—') : '🔐 Kod yuborildi · ID ' + (x.pid || '—') + ' · kutilyapti'));
+      vf.appendChild(h('b', { text: ' · Kod: ' + x.code }));
+    }
+    badge(j.verify);
+    var cb = h('button', { class: 'btn ghost', type: 'button', style: 'width:auto;height:34px;padding:0 12px;font-size:13px;gap:6px', title: "Shaxsni tasdiqlash: mijozning Telegram botiga 6 xonali kod yuboriladi", onclick: async function () {
+      var pid = '';
+      if (j.guest) {
+        var r = await dialog({ title: '🔐 Tasdiqlash kodi', text: "Mijoz aytgan akkaunt ID raqamini yozing. Kod o'sha akkauntning Telegram botiga (@Bilolsai_bot) boradi.", fields: [{ label: 'ID', type: 'number' }], ok: 'Kod yuborish' });
+        if (!r || !r[0]) return; pid = String(r[0]).trim();
+      } else if (!await dialog({ title: '🔐 Tasdiqlash kodi', text: (u.name || 'Mijoz') + " ning Telegram botiga 6 xonali kod yuboriladi. Mijoz kodni chatga yozsa — avtomatik tekshiriladi.", ok: 'Kod yuborish' })) return;
+      cb.disabled = true;
+      var x = await api('support_verify', pid ? { target: u.phone || phone, pid: pid } : { target: u.phone || phone }); cb.disabled = false;
+      if (x.success) { badge(x.verify); if (cur.refresh) await cur.refresh(); toast('Kod yuborildi: ' + ((x.verify || {}).code || '')); } else toast(x.error || 'Xato', 'bad');
+    } }, [ic('lock', 15), 'Kod yuborish']);
     v.appendChild(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [
-      h('button', { class: 'back', type: 'button', style: 'margin-bottom:0', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']), j.guest ? null : rb]));
+      h('button', { class: 'back', type: 'button', style: 'margin-bottom:0', onclick: function () { go('support'); } }, [ic('back', 16), 'Murojaatlar']),
+      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [cb, j.guest ? null : rb])]));
     v.lastChild.style.marginBottom = '12px';
+    v.appendChild(vf);
     setHead(u.name || 'Ismsiz', j.guest ? 'Hisobsiz mehmon (saytdan)' : '+' + (u.phone || phone));
     var chat = h('div', { class: 'chat' }), shown = 0;
     function paint(msgs, fresh) {
@@ -786,7 +811,7 @@ main{max-width:1060px;padding:24px 28px 60px}
     }
     paint(j.messages, true);
     cur.thread = phone;
-    cur.refresh = async function () { var x = await api('support_thread', { target: u.phone || phone }); if (cur.thread === phone && x.success) paint(x.messages); };
+    cur.refresh = async function () { var x = await api('support_thread', { target: u.phone || phone }); if (cur.thread === phone && x.success) { paint(x.messages); badge(x.verify); } };
     var ta = h('textarea', { class: 'inp', placeholder: 'Javob yozing… (Enter — yuborish, Shift+Enter — yangi qator)' });
     var sb = h('button', { class: 'btn', type: 'button', 'aria-label': 'Yuborish', onclick: send }, [ic('send', 18)]);
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
@@ -798,7 +823,12 @@ main{max-width:1060px;padding:24px 28px 60px}
         toast(x.telegram ? "Yuborildi (Telegram'ga ham)" : 'Yuborildi');
       } else toast(x.error || 'Xato', 'bad');
     }
-    v.appendChild(h('div', { class: 'card', style: 'padding:0;overflow:hidden' }, [chat, h('div', { class: 'send' }, [ta, sb])]));
+    var TPL = [['👋 Salom', 'Assalomu alaykum! Qanday yordam bera olaman?'], ['🆔 ID so\'rash', 'Sizni aniqlashtirishim uchun akkauntingiz ID raqamini yozing.'],
+      ['🔐 Kodni ayting', 'Telegram botimizga (@Bilolsai_bot) 6 xonali kod yubordim — kodni shu chatga yozing.'],
+      ['🛡 Xavfsizlik', "Xavfsizlik uchun: biz hech qachon parolingizni so'ramaymiz. Kodni faqat shu chatga yozing va boshqa hech kimga bermang."],
+      ['✅ Tasdiqlandi', 'Rahmat, shaxsingiz tasdiqlandi. Hozir tekshirib beraman.'], ['🙏 Yakun', "Murojaatingiz uchun rahmat! Yana savol bo'lsa, bemalol yozing."]];
+    var tplBar = h('div', { class: 'sup-tpl' }, TPL.map(function (t) { return h('button', { type: 'button', text: t[0], title: t[1], onclick: function () { ta.value = t[1]; ta.focus(); } }); }));
+    v.appendChild(h('div', { class: 'card', style: 'padding:0;overflow:hidden' }, [chat, tplBar, h('div', { class: 'send' }, [ta, sb])]));
     chat.scrollTop = chat.scrollHeight;
   }
 
