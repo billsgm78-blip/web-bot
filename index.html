@@ -2766,7 +2766,7 @@ window.addEventListener('message', function (e) {
 });
 /* landingdagi «Yordam»: kirgan bo'lsa — admin bilan chat darhol ochiladi; kirmagan bo'lsa — avval kirish, keyin chat o'zi ochiladi */
 window.BilolsAdmChat = function (phone, password) {
-    var go = function (code) { location.href = 'https://admchat.bilolsai.uz/' + (code ? '?c=' + encodeURIComponent(code) : ''); };
+    var go = function (code) { location.href = 'https://support.bilolsai.uz/' + (code ? '?c=' + encodeURIComponent(code) : ''); };
     if (!phone || !password) { go(''); return; }
     fetch('https://bilolsai-api.onrender.com/api/kks/handoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone, password: password }) })
         .then(function (r) { return r.json(); }).then(function (j) { go(j && j.code); }).catch(function () { go(''); });
@@ -8085,7 +8085,7 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
         }
         function open(prefill) {
             var c = creds();
-            // Yordam chati endi alohida manzilda: admchat.bilolsai.uz (hisob bir martalik kod bilan o'tadi)
+            // Yordam chati endi alohida manzilda: support.bilolsai.uz (hisob bir martalik kod bilan o'tadi)
             if (window.BilolsAdmChat) { window.BilolsAdmChat(c.phone, c.password); return; }
             if (!c.phone || !c.password) { note(T('Avval tizimga kiring', 'Please sign in first', 'Сначала войдите')); return; }
             var sm = $('settings-modal'); if (sm) sm.style.display = 'none';

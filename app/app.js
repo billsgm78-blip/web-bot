@@ -2586,9 +2586,9 @@
         }
     }
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    // Yordam chati — admchat.bilolsai.uz (hisob bir martalik kod bilan o'tadi)
+    // Yordam chati — support.bilolsai.uz (hisob bir martalik kod bilan o'tadi)
     function openSupport() {
-        var go = function (code) { var u = 'https://admchat.bilolsai.uz/' + (code ? '?c=' + encodeURIComponent(code) : ''); if (N && N.openExternal) N.openExternal(u); else location.href = u; };
+        var go = function (code) { var u = 'https://support.bilolsai.uz/' + (code ? '?c=' + encodeURIComponent(code) : ''); if (N && N.openExternal) N.openExternal(u); else location.href = u; };
         if (!state.phone || !state.pass) { go(''); return; }
         api('/api/kks/handoff').then(function (j) { go(j && j.code); }).catch(function () { go(''); });
     }

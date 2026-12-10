@@ -389,7 +389,7 @@ footer ul a{opacity:.82;transition:opacity .2s}footer ul a:hover{opacity:1;text-
     <div class="lang" role="group" aria-label="Til">
       <button data-l="uz" aria-pressed="true">UZ</button><button data-l="ru" aria-pressed="false">RU</button><button data-l="en" aria-pressed="false">EN</button>
     </div>
-    <a class="btn sec sm help" href="https://admchat.bilolsai.uz/" id="help-btn" aria-label="Yordam — admin bilan chat"><svg width="16" height="16"><use href="#i-help"/></svg><span class="ht" data-k="help">Yordam</span><i class="hd off" aria-hidden="true"></i></a>
+    <a class="btn sec sm help" href="https://support.bilolsai.uz/" id="help-btn" aria-label="Yordam — admin bilan chat"><svg width="16" height="16"><use href="#i-help"/></svg><span class="ht" data-k="help">Yordam</span><i class="hd off" aria-hidden="true"></i></a>
     <a class="btn pri sm" href="https://bilolsai.uz" data-k="login">Kirish</a>
     <button class="burger" id="burger" aria-label="Menyu" aria-controls="menu" aria-expanded="false"><span><i></i><i></i><i></i></span></button>
   </div>
@@ -898,10 +898,10 @@ onScroll();
     if(j.admin)paint(j.admin);
     var g=++gen; ver=null; loop();
   });
-  // «Yordam» → admchat.bilolsai.uz (hisobga kirgan bo'lsa — akkaunt bilan, bir martalik kod orqali)
+  // «Yordam» → support.bilolsai.uz (hisobga kirgan bo'lsa — akkaunt bilan, bir martalik kod orqali)
   d.addEventListener('click',function(e){var h=e.target.closest&&e.target.closest('#help-btn');if(!h)return;e.preventDefault();e.stopPropagation();
     var ph=null,pw=null;try{ph=localStorage.getItem('bilol_ai_phone');pw=localStorage.getItem('bilol_ai_password')}catch(x){}
-    var nav=function(c){var u='https://admchat.bilolsai.uz/'+(c?'?c='+encodeURIComponent(c):'');try{(window.top||window).location.href=u}catch(x){location.href=u}};
+    var nav=function(c){var u='https://support.bilolsai.uz/'+(c?'?c='+encodeURIComponent(c):'');try{(window.top||window).location.href=u}catch(x){location.href=u}};
     if(!ph||!pw){nav('');return}
     post('/api/kks/handoff',{phone:ph,password:pw}).then(function(j){nav(j&&j.code)});
   },true);
