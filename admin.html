@@ -959,6 +959,7 @@ html, body { background: var(--bg); }
 <div id="modal"><div class="m-card" id="m-card"></div></div>
 <div id="toast"></div>
 
+<script src="/media-pick.js?v=1"></script>
 <script>
 (function () {
     'use strict';
@@ -3930,19 +3931,60 @@ html, body { background: var(--bg); }
     }
     function noName(t) { return String(t || '').replace(/\{name\}/g, "do'stim"); }
 
+    async function vWelcome(view) {
+        var box = h('div', { class: 'card form' }, [h('div', { class: 'sum', text: 'Yuklanmoqda…' })]);
+        view.appendChild(box);
+        var j = await admin('welcome_get');
+        box.innerHTML = '';
+        var cur = h('div', { style: 'display:flex;gap:14px;align-items:center;flex-wrap:wrap' });
+        function paint(x) {
+            cur.innerHTML = '';
+            var th = h('div', { style: 'width:132px;height:90px;border-radius:12px;overflow:hidden;background:rgba(127,140,170,.14);display:grid;place-items:center;flex:none;font-size:12.5px;opacity:.9' });
+            if (x.custom && x.thumb) th.appendChild(h('img', { alt: '', src: x.thumb, style: 'width:100%;height:100%;object-fit:cover' }));
+            else th.textContent = x.custom ? (x.kind === 'animation' ? '🎞 GIF' : '🖼 Rasm') : '🎬 Standart';
+            cur.appendChild(th);
+            cur.appendChild(h('div', { style: 'flex:1;min-width:180px;font-size:13.5px;line-height:1.5' }, [
+                h('b', { style: 'display:block', text: x.custom ? 'Hozir: panel orqali qo\'yilgan ' + (x.kind === 'animation' ? 'GIF' : 'rasm') : 'Hozir: standart animatsiya (Bilols AI banneri)' }),
+                h('span', { class: 'sum', style: 'margin:0', text: x.custom ? ((x.by || '') + (x.at ? ' · ' + fmtDate(x.at) : '')) : '/start bosganda shu chiqadi' })
+            ]));
+            if (x.custom) cur.appendChild(h('button', { class: 'btn ghost', style: 'width:auto', text: '↩️ Standartga qaytarish', onclick: async function () {
+                if (!await dialog({ title: 'Standartga qaytarish', text: "/start bosganda yana standart animatsiya chiqadi.", ok: 'Qaytarish' })) return;
+                var r = await admin('welcome_reset'); toast(r.success ? '✅ Standart animatsiya qaytarildi' : (r.error || 'Xato')); if (r.success) paint({ custom: false });
+            } }));
+        }
+        paint(j || {});
+        var wp = MediaPick({ title: 'Yangi start rasmi yoki GIF', defaultFmt: 'h' });
+        var save = h('button', { class: 'btn', text: '💾 Start rasmi qilib saqlash', onclick: async function () {
+            var md = await wp.get(); if (!md) { toast('Avval rasm tanlang'); return; }
+            if (!await dialog({ title: 'Start rasmini almashtirish', text: "Botda /start bosgan har bir foydalanuvchi shu rasmni ko'radi. Namunasi sizga botda keladi.", ok: 'Saqlash' })) return;
+            save.disabled = true; var r = await admin('welcome_set', { media: md.media, mw: md.mw, mh: md.mh, thumb: md.thumb }); save.disabled = false;
+            toast(r.success ? '✅ Start rasmi saqlandi — namunasi botda' : (r.error || 'Xato'));
+            if (r.success) { wp.clear(); paint({ custom: true, kind: /gif|mp4/.test(md.media.slice(5, 20)) ? 'animation' : 'photo', thumb: md.thumb, by: 'CEO', at: Date.now() / 1000 }); }
+        } });
+        box.appendChild(h('div', { style: 'font-weight:700', text: "/start bosganda chiqadigan rasm yoki GIF" }));
+        box.appendChild(cur);
+        box.appendChild(wp.el);
+        box.appendChild(save);
+        box.appendChild(h('div', { class: 'sum', text: "Rasm uchun Gorizontal 16:9 tavsiya etiladi. Matn va tugmalar o'zgarmaydi — faqat ustidagi rasm almashadi." }));
+    }
+
     function vMsg(view, keepTarget) {
         view.innerHTML = '';
         if (!keepTarget) msgTarget = null;
         var seg = h('div', { class: 'seg', style: 'margin-bottom:12px' });
-        [['all', '📢 Hammaga'], ['one', '👤 Bitta odamga']].forEach(function (x) {
+        [['all', '📢 Hammaga'], ['one', '👤 Bitta odamga'], ['welcome', '🖼 Start rasmi']].forEach(function (x) {
             seg.appendChild(h('button', { class: msgMode === x[0] ? 'active' : '', text: x[1], onclick: function () { msgMode = x[0]; vMsg(view, true); } }));
         });
         view.appendChild(seg);
+        if (msgMode === 'welcome') { vWelcome(view); return; }
         var ta = h('textarea', { class: 'inp', placeholder: msgMode === 'all' ? "Masalan: Yangi funksiya — endi rasm ham yaratish mumkin! 🎨" : 'Masalan: Salom! Buyurtmangiz tayyor bo\'ldi ✅' });
         var cnt = h('div', { class: 'sum', text: '0 belgi' });
         var head = msgMode === 'all' ? '📢 CEO dan xabar' : '✉️ Admin xabari:';
         var prev = h('div', { class: 'preview' }, [h('b', { text: head }), h('span', { text: '…' })]);
-        ta.oninput = function () { cnt.textContent = ta.value.length + ' belgi'; prev.lastChild.textContent = ta.value || '…'; };
+        var pick = (msgMode === 'all' && window.MediaPick) ? MediaPick({ title: "E'longa rasm qo'shish", head: 'CEO', caption: function () { return ta.value.trim(); },
+            onChange: function (has) { prev.style.display = has ? 'none' : ''; prevLbl.style.display = has ? 'none' : ''; } }) : null;
+        var prevLbl = h('div', { class: 'sum', text: "Botda shunday ko'rinadi:" });
+        ta.oninput = function () { cnt.textContent = ta.value.length + ' belgi'; prev.lastChild.textContent = ta.value || '…'; if (pick && pick.has()) pick.refresh(); };
 
         var tplSubj = '';
         var bar = tplBar(function (tp) { tplSubj = tp.subj; ta.value = msgMode === 'all' ? noName(tp.body) : tp.body.replace(/\{name\}/g, (msgTarget && msgTarget.name) || "do'stim"); ta.oninput(); ta.focus(); },
@@ -3951,19 +3993,20 @@ html, body { background: var(--bg); }
             var alsoMail = h('input', { type: 'checkbox' });
             view.appendChild(h('div', { class: 'card form' }, [
                 h('div', { style: 'font-weight:700', text: "Barcha foydalanuvchilarga e'lon — «📢 CEO dan xabar» nomi bilan botga keladi" }),
-                bar, ta, cnt, h('div', { class: 'sum', text: "Botda shunday ko'rinadi:" }), prev,
+                bar, ta, cnt, pick ? pick.el : null, prevLbl, prev,
                 h('label', { style: 'display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer' }, [alsoMail, "📧 Emailini ulaganlarga xat ham yuborilsin"]),
                 h('button', { class: 'btn', text: '📢 Hammaga yuborish', onclick: async function () {
                     var t = ta.value.trim(); if (!t) { ta.focus(); return; }
-                    if (!await dialog({ title: "E'lonni yuborish", text: "Xabar BARCHA foydalanuvchilarga" + (alsoMail.checked ? ' botda va emailda' : '') + " yuboriladi. Davom etasizmi?", ok: 'Yuborish' })) return;
-                    var x = await admin('broadcast', { text: t });
+                    var md = pick ? await pick.get() : null;
+                    if (!await dialog({ title: "E'lonni yuborish", text: "Xabar BARCHA foydalanuvchilarga" + (md ? ' rasm bilan' : '') + (alsoMail.checked ? ' botda va emailda' : '') + " yuboriladi. Davom etasizmi?", ok: 'Yuborish' })) return;
+                    var x = await admin('broadcast', md ? { text: t, media: md.media, mw: md.mw, mh: md.mh } : { text: t });
                     if (!x.success) { toast(x.error || 'Xato'); return; }
                     var msg = '📢 Bot: ' + x.queued + ' ta';
                     if (alsoMail.checked) {
                         var e = await admin('email_send', { target: 'all', subject: noName(tplSubj) || "Bilols AI — e'lon", body: t });
                         msg += e.success ? ' · 📧 Email: ' + (e.queued != null ? e.queued : 0) + ' ta' : ' · 📧 Email xato: ' + (e.error || '');
                     }
-                    toast(msg + '. Natija botda keladi.'); ta.value = ''; tplSubj = ''; ta.oninput();
+                    toast(msg + '. Natija botda keladi.'); ta.value = ''; tplSubj = ''; if (pick) pick.clear(); ta.oninput();
                 } })
             ]));
             view.appendChild(h('div', { class: 'sum', style: 'margin-top:10px', text: "Saytning o'zida chiqadigan e'lon uchun — 🚦 Boshqaruv bo'limi." }));

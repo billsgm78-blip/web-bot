@@ -273,6 +273,7 @@ main{max-width:1060px;padding:24px 28px 60px}
 <div id="modal"><div id="mcard"></div></div>
 <div id="toast" role="status"></div>
 
+<script src="/media-pick.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -481,7 +482,8 @@ main{max-width:1060px;padding:24px 28px 60px}
     ['guide', "Qo'llanma", null, "Huquqlaringiz va qaysi vaziyatda nima qilish"]
   ];
   function can(k) { return !!(me && me.perms && me.perms[k]); }
-  function visible() { return TABS.filter(function (t) { return !t[2] || can(t[2]); }); }
+  function canTab(k) { return k === 'broadcast' ? (can('broadcast') || can('welcome')) : can(k); }
+  function visible() { return TABS.filter(function (t) { return !t[2] || canTab(t[2]); }); }
   function badge(t) { var n = t[0] === 'support' ? unread : t[0] === 'orders' ? pendingN : 0; return n ? h('span', { class: 'bd', text: String(n) }) : null; }
   function buildNav() {
     var n = $('nav'); n.innerHTML = '';
@@ -884,12 +886,48 @@ main{max-width:1060px;padding:24px 28px 60px}
     ['💬 Yordam chati', "💬 Savolingiz bormi?\n\nSaytdagi «Yordam» tugmasi orqali to'g'ridan-to'g'ri adminlarga yozing — hisobingiz bo'lmasa ham. Javob shu yerda keladi.\n\n🌐 bilolsai.uz"],
     ['🎄 Bayram tabrigi', "🎄 Yangi yilingiz bilan!\n\nBilols AI jamoasi sizni bayram bilan tabriklaydi. Yangi yilda ham savollaringizga javob berishda davom etamiz!"]
   ];
+  // ---------- /start rasmi ----------
+  async function welcomeBlock(v) {
+    var j = await api('welcome_get');
+    v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "Botdagi start rasmi" })]));
+    var cur = h('div', { style: 'display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px' });
+    function paintCur(x) {
+      cur.innerHTML = '';
+      var box = h('div', { style: 'width:120px;height:84px;border-radius:12px;overflow:hidden;background:var(--bg2,rgba(127,140,170,.12));display:grid;place-items:center;flex:none;color:var(--mut);font-size:12px' });
+      if (x.custom && x.thumb) { var im = h('img', { alt: '', src: x.thumb, style: 'width:100%;height:100%;object-fit:cover' }); box.appendChild(im); }
+      else box.textContent = x.custom ? (x.kind === 'animation' ? '🎞 GIF' : '🖼 Rasm') : '🎬 Standart';
+      cur.appendChild(box);
+      cur.appendChild(h('div', { style: 'flex:1;min-width:180px;font-size:13.5px;line-height:1.5' }, [
+        h('b', { style: 'display:block', text: x.custom ? 'Panel orqali qo\'yilgan ' + (x.kind === 'animation' ? 'GIF' : 'rasm') : 'Standart animatsiya (Bilols AI banneri)' }),
+        h('span', { style: 'color:var(--mut)', text: x.custom ? ((x.by || '') + (x.at ? ' · ' + when(x.at) : '')) : '/start bosganda shu chiqadi' })
+      ]));
+      if (x.custom) cur.appendChild(h('button', { class: 'btn ghost sm', type: 'button', text: 'Standartga qaytarish', onclick: async function () {
+        if (!await dialog({ title: 'Standartga qaytarish', text: "/start bosganda yana Bilols AI standart animatsiyasi chiqadi.", ok: 'Qaytarish' })) return;
+        var r = await api('welcome_reset'); if (res(r, 'Standart animatsiya qaytarildi')) paintCur({ custom: false });
+      } }));
+    }
+    paintCur(j || {});
+    var wp = MediaPick({ title: "Yangi start rasmi yoki GIF", defaultFmt: 'h' });
+    var save = h('button', { class: 'btn sm', type: 'button', onclick: async function () {
+      var md = await wp.get(); if (!md) { toast("Avval rasm tanlang"); return; }
+      if (!await dialog({ title: 'Start rasmini almashtirish', text: "Endi botda /start bosgan har bir foydalanuvchi shu rasmni ko'radi.", ok: 'Saqlash' })) return;
+      save.disabled = true;
+      var r = await api('welcome_set', { media: md.media, mw: md.mw, mh: md.mh, thumb: md.thumb });
+      save.disabled = false;
+      if (res(r, '✅ Start rasmi saqlandi — botda namunasi yuborildi')) { wp.clear(); paintCur({ custom: true, kind: /gif|mp4/.test(md.media.slice(5, 20)) ? 'animation' : 'photo', thumb: md.thumb, by: 'HELPER', at: Date.now() / 1000 }); }
+    } }, [ic('send', 15), 'Saqlash']);
+    v.appendChild(h('div', { class: 'card' }, [cur, wp.el, h('div', { style: 'display:flex;justify-content:flex-end;margin-top:12px' }, [save])]));
+  }
+
   async function vBroadcast(v) {
-    if (!can('broadcast')) return locked(v);
+    if (!can('broadcast') && !can('welcome')) return locked(v);
     v.innerHTML = '';
+    if (!can('broadcast')) { await welcomeBlock(v); stagger(v); return; }
     var ta = h('textarea', { class: 'inp', placeholder: "E'lon matni…", rows: 8 });
     var cnt = h('small', { class: 'num', style: 'color:var(--mut)', text: '0 belgi' });
-    function upd() { cnt.textContent = ta.value.length + ' belgi'; prev.textContent = ta.value.trim() || '…'; }
+    var pick = window.MediaPick ? MediaPick({ title: "E'longa rasm qo'shish", head: 'HELPER', caption: function () { return ta.value.trim(); }, onChange: function (has) { if (prevCard) { prevCard.style.display = has ? 'none' : ''; prevSec.style.display = has ? 'none' : ''; } } }) : null;
+    var prevCard = null, prevSec = null;
+    function upd() { cnt.textContent = ta.value.length + ' belgi'; prev.textContent = ta.value.trim() || '…'; if (pick && pick.has()) pick.refresh(); prevCard.style.display = pick && pick.has() ? 'none' : ''; }
     ta.addEventListener('input', upd);
     var tpl = h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
     BTPL.forEach(function (t) {
@@ -905,16 +943,19 @@ main{max-width:1060px;padding:24px 28px 60px}
     v.appendChild(h('div', { class: 'card' }, [
       h('div', { style: 'display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--warns);color:var(--warn);font-size:13.5px;margin-bottom:14px' }, [ic('alert', 17), "E'lon botdagi barcha foydalanuvchilarga va emaili ulanganlarga emailda boradi. Qaytarib bo'lmaydi — yuborishdan oldin tekshiring."]),
       ta,
+      pick ? h('div', { style: 'margin-top:14px' }, [pick.el]) : null,
       h('div', { style: 'display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px' }, [cnt, h('button', { class: 'btn sm', type: 'button', onclick: async function () {
         var t = ta.value.trim(); if (!t) return;
         if (/\[[^\]]+\]/.test(t) && !await dialog({ title: "Matnda [qavs] qolgan", text: "Shablondagi [ ] joylar to'ldirilmagan ko'rinadi. Baribir yuborilsinmi?", ok: 'Baribir yuborish', danger: true })) return;
-        if (!await dialog({ title: "E'lonni yuborish", text: "«HELPER dan xabar» nomi bilan botga va emailga yuboriladi:\n\n" + t.slice(0, 300), ok: 'Yuborish' })) return;
-        var x = await api('broadcast', { text: t });
-        if (res(x, "E'lon yuborilmoqda: botda " + (x.queued || 0) + ' ta, emailda ' + (x.emails || 0) + ' ta')) { ta.value = ''; upd(); }
+        var md = pick ? await pick.get() : null;
+        if (!await dialog({ title: "E'lonni yuborish", text: "«HELPER dan xabar» nomi bilan botga" + (md ? ' (rasm bilan)' : '') + " va emailga yuboriladi:\n\n" + t.slice(0, 300), ok: 'Yuborish' })) return;
+        var x = await api('broadcast', md ? { text: t, media: md.media, mw: md.mw, mh: md.mh } : { text: t });
+        if (res(x, "E'lon yuborilmoqda: botda " + (x.queued || 0) + ' ta, emailda ' + (x.emails || 0) + ' ta')) { ta.value = ''; if (pick) pick.clear(); upd(); }
       } }, [ic('send', 15), 'Yuborish'])])
     ]));
-    v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "Foydalanuvchilar shunday ko'radi" })]));
-    v.appendChild(h('div', { class: 'card' }, [h('b', { text: '📢 HELPER dan xabar', style: 'display:block;margin-bottom:8px' }), prev, h('i', { style: 'display:block;margin-top:10px;color:var(--mut);font-size:13px', text: '— HELPER, Bilols AI' })]));
+    prevSec = v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "Foydalanuvchilar shunday ko'radi" })]));
+    prevCard = v.appendChild(h('div', { class: 'card' }, [h('b', { text: '📢 HELPER dan xabar', style: 'display:block;margin-bottom:8px' }), prev, h('i', { style: 'display:block;margin-top:10px;color:var(--mut);font-size:13px', text: '— HELPER, Bilols AI' })]));
+    if (can('welcome')) await welcomeBlock(v);
     stagger(v);
   }
 
