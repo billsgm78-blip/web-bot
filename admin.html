@@ -4793,7 +4793,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         var tErrS = h('button', { class: 'btn', text: '🖥 Server xatosi yaratish' }), tErrW = h('button', { class: 'btn ghost', text: '🌐 Sayt (JS) xatosi yaratish' });
         tErrS.onclick = async function () {
             tErrS.disabled = true;
-            var x = await admin('test_error', {});
+            var x = await admin('err_test', {});
             tErrS.disabled = false;
             toast(x && x.success ? "✅ Server xatosi yaratildi — 5 soniyada admin botga keladi" : '❌ ' + ((x && x.error) || 'Xato'));
         };
