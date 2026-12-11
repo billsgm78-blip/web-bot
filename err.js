@@ -8,6 +8,7 @@
       if (n >= 8) return;
       var k = (o.msg || '') + '|' + (o.src || '') + '|' + (o.line || '');
       if (sent[k]) return; sent[k] = 1; n++;
+      o.src = String(o.src || '').split('#')[0].slice(0, 200);
       o.page = page; o.url = location.href.split('#')[0].slice(0, 200);
       var body = JSON.stringify(o).slice(0, 5800);
       if (navigator.sendBeacon) navigator.sendBeacon(API, new Blob([body], { type: 'text/plain' }));
