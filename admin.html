@@ -7,6 +7,7 @@ try { if ((location.hostname === 'admin.bilolsai.uz' || location.hostname === 'c
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/err.js"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#06070a">
 <title>Bilolsai Control</title>
@@ -4788,6 +4789,22 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     var LOAD = { run: 0 };
     function vLoad(view) {
         view.innerHTML = '';
+        // 🚨 Xato ogohlantirishini sinash: server yoki sayt xatosi admin botga kelishini tekshirish
+        var tErrS = h('button', { class: 'btn', text: '🖥 Server xatosi yaratish' }), tErrW = h('button', { class: 'btn ghost', text: '🌐 Sayt (JS) xatosi yaratish' });
+        tErrS.onclick = async function () {
+            tErrS.disabled = true;
+            var x = await admin('test_error', {});
+            tErrS.disabled = false;
+            toast(x && x.success ? "✅ Server xatosi yaratildi — 5 soniyada admin botga keladi" : '❌ ' + ((x && x.error) || 'Xato'));
+        };
+        tErrW.onclick = function () {
+            setTimeout(function () { throw new Error('🧪 Sinov xatosi — Control → Yuklama (sayt JS xatosi, ' + new Date().toLocaleTimeString() + ')'); }, 0);
+            toast("✅ Sayt xatosi yaratildi — 5 soniyada admin botga keladi");
+        };
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'sum', text: "🚨 Xato ogohlantirishi: server, bot yoki saytning istalgan sahifasida (landing, kirish, ilova, panellar) xato bo'lsa, admin botga joyi va logi bilan xabar keladi. Bir xil xato 30 daqiqada bir marta keladi. Sinab ko'rish:" }),
+            h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [tErrS, tErrW])
+        ]));
         var opt = { target: 'site', conc: 10, dur: 10 }, paints = [];
         function seg(list, key) {
             var box = h('div', { class: 'seg' });
