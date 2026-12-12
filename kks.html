@@ -305,8 +305,8 @@ body.paused{overflow:hidden}
     $('ch-name').textContent = j.channel || 'kanal';
     if (j.channelLink) $('ch-link').href = j.channelLink;
     endAt = j.end || 0; skew = (j.now || Date.now() / 1000) - Date.now() / 1000;
+    $('winner').classList.toggle('hide', !j.winner);     // g'olib bekor qilinsa — eski e'lon qolib ketmasin
     if (j.winner) {
-      $('winner').classList.remove('hide');
       $('winner').innerHTML = '<b>G‘olib aniqlandi!</b><br>' + esc(j.winner.name || '') + ' · ' + esc(j.winner.phone || '') + ' — ' + money(j.prize) + ' so‘m. Tabriklaymiz!';
     }
     if (!j.active && !j.winner) {
