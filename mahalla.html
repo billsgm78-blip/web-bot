@@ -1191,8 +1191,14 @@ function wxStep(dt) {
     p.needsUpdate = true; WX.parts.position.set(view.tx, 0, view.tz);
 }
 function loadWeather() {
-    fetch('https://api.open-meteo.com/v1/forecast?latitude=41.31&longitude=69.28&current=weather_code,temperature_2m&timezone=Asia%2FTashkent')
-        .then(function (r) { return r.json(); }).then(function (j) {
+    // Ob-havo 30 daqiqaga eslab qolinadi — har kirishda API chaqirilsa 429 (juda ko'p so'rov) qaytaradi
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('mh_wx') || 'null'); } catch (e) {}
+    var src = cached && Date.now() - cached.at < 30 * 60 * 1000 ? Promise.resolve(cached.j)
+        : fetch('https://api.open-meteo.com/v1/forecast?latitude=41.31&longitude=69.28&current=weather_code,temperature_2m&timezone=Asia%2FTashkent')
+            .then(function (r) { if (!r.ok) throw new Error('wx ' + r.status); return r.json(); })
+            .then(function (j) { try { localStorage.setItem('mh_wx', JSON.stringify({ at: Date.now(), j: j })); } catch (e) {} return j; });
+    src.then(function (j) {
             var c = j.current.weather_code, t = Math.round(j.current.temperature_2m), kind = '', ic = '☀️';
             if ([45, 48].indexOf(c) >= 0) { kind = 'fog'; ic = '🌫'; } else if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) { kind = 'rain'; ic = '🌧'; }
             else if ((c >= 71 && c <= 77) || c === 85 || c === 86) { kind = 'snow'; ic = '❄️'; } else if (c >= 1 && c <= 3) ic = '⛅';
@@ -2372,6 +2378,6 @@ var blinkers = [], fc = 0, perf = { t: 0, n: 0 };
 })();
 })();
 </script>
-<script src="/snow.js?v=6" defer></script>
+<script src="/snow.js?v=7" defer></script>
 </body>
 </html>

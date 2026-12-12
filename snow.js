@@ -52,19 +52,29 @@
     function hatBatch(els, sizeCheck) {
         var info = els.map(function (el) {
             var cs = getComputedStyle(el);
-            return { el: el, pos: cs.position, ov: cs.overflow, big: sizeCheck && !el.classList.contains('auth-card') && el.offsetWidth >= 72 && el.offsetHeight >= 72 };
+            return { el: el, pos: cs.position, ov: cs.overflow, big: sizeCheck && !el.classList.contains('auth-card') && el.offsetWidth >= 72 && el.offsetHeight >= 72,
+                     // matnli logo («Bilols AI» yozuvi): keng qalpoqcha so'zni yopib qo'yardi — bosh harfga kichik qalpoqcha
+                     txt: el.tagName !== 'SPAN' && !el.classList.contains('bs-imgw') && el.offsetHeight > 0 && el.offsetWidth > el.offsetHeight * 2.2 };
         });
         info.forEach(function (x) {
             var el = x.el;
-            if (sizeCheck) { if (el.classList.contains('auth-card')) el.classList.add('bs-big'); else if (x.big) el.classList.add('bs-lg'); }
+            if (!x.txt && sizeCheck) { if (el.classList.contains('auth-card')) el.classList.add('bs-big'); else if (x.big) el.classList.add('bs-lg'); }
             if (x.pos === 'static') el.style.position = 'relative';
             if (x.ov !== 'visible') el.style.overflow = 'visible';
             var h = document.createElement('span');
             h.className = 'bs-hat'; h.setAttribute('aria-hidden', 'true');
+            // matnli logo: o'lcham qalpoqchaning o'zida (sahifa logoning klassini qayta yozsa ham saqlanadi).
+            // Sahifa hali chizilmagan bo'lsa o'lcham 0 bo'ladi — yuklangandan keyin qayta tekshiriladi.
+            if (x.txt) txtHat(h);
+            else if (el.tagName !== 'SPAN' && !el.classList.contains('bs-imgw')) {
+                var again = function () { if (el.offsetHeight > 0 && el.offsetWidth > el.offsetHeight * 2.2) txtHat(h); };
+                if (document.readyState === 'complete') setTimeout(again, 300); else window.addEventListener('load', function () { setTimeout(again, 100); });
+            }
             h.innerHTML = HAT_SVG;
             el.appendChild(h);
         });
     }
+    function txtHat(h) { h.style.cssText = 'width:1.25em;min-width:14px;max-width:30px;left:-.4em;top:-.7em'; }
     function addHat(el) { hatBatch([el], false); }
     function hatAll(roots) {
         var els = [];
