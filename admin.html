@@ -4271,6 +4271,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         u_register: ['🆕', "Ro'yxatdan o'tdi"], u_login: ['🔓', 'Kirdi'], u_login_fail: ['⚠️', 'Kirish urinishi'], u_logout: ['🚪', 'Chiqdi'],
         u_password: ['🔑', 'Parol'], u_reset: ['🔐', 'Parolni tiklash'], u_email: ['📧', 'Email'], u_sub: ['♾️', 'Obuna'], u_buy: ['🛒', 'Xarid'],
         u_promo: ['🎟️', 'Promo-kod'], u_topup: ['💰', "To'ldirish"], email: ['📧', 'Email xabarlar'],
+        sub_limit: ['🧑‍💼', 'Yordamchi pul limiti'], subadmin_set: ['👤', 'Yordamchi admin sozlamasi'],
         bot_check: ['🔍', 'Bot bloklari tekshirildi'],
         login: ['🔓', 'Panelga kirildi'], login_failed: ['⚠️', "Noto'g'ri parol bilan urinish"], settings: ['⚙️', 'Sozlamalar'], balance: ['💰', "Balans o'zgartirildi"],
         sub: ['♾️', 'Obuna'], password: ['🔑', "Foydalanuvchi paroli o'rnatildi"], message: ['✉️', 'Xabar yuborildi'], broadcast: ['📢', "E'lon"],
@@ -4963,10 +4964,11 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     (function () { var st = document.createElement('style'); st.textContent = NIZOM_CSS + '.nz-card{max-width:860px}'; document.head.appendChild(st); })();
 
     var logKind = '', logQ = '';
+    function logSub(x) { return String(x.ip || '').indexOf('🧑‍💼') === 0; }
     async function vLog(view) {
         view.innerHTML = '';
         var seg = h('div', { class: 'seg', style: 'margin-bottom:10px' });
-        [['', '📜 Hammasi'], ['user', '👤 Foydalanuvchilar'], ['admin', '🛡 Admin']].forEach(function (x) {
+        [['', '📜 Hammasi'], ['user', '👤 Foydalanuvchilar'], ['admin', '🛡 Admin'], ['sub', '🧑‍💼 Yordamchi']].forEach(function (x) {
             seg.appendChild(h('button', { class: logKind === x[0] ? 'active' : '', text: x[1], onclick: function () { logKind = x[0]; vLog(view); } }));
         });
         var search = h('input', { class: 'inp', placeholder: 'Qidirish: ism, ID, telefon, email yoki IP', value: logQ, style: 'margin:0;flex:1' });
@@ -4974,7 +4976,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         view.appendChild(seg);
         view.appendChild(h('div', { style: 'display:flex;gap:10px;align-items:center;margin-bottom:10px' }, [search, xlsxBtn(function () {
             exportXlsx('jurnal', 'Jurnal', [
-                ['Sana', function (x) { return fmtFull(x.at); }], ['Kim', function (x) { return x.action.indexOf('u_') === 0 ? 'Foydalanuvchi' : 'Admin'; }],
+                ['Sana', function (x) { return fmtFull(x.at); }], ['Kim', function (x) { return x.action.indexOf('u_') === 0 ? 'Foydalanuvchi' : (logSub(x) ? 'Yordamchi (' + x.ip.slice(2).trim() + ')' : 'Bosh admin'); }],
                 ['Harakat', function (x) { return (LOG[x.action] || ['', x.action])[1]; }], ['Tafsilot', function (x) { return x.detail || ''; }], ['IP', function (x) { return x.ip || ''; }]
             ], logItems);
         })]));
@@ -4991,7 +4993,8 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 var title = user ? (x.detail || '') : m[1] + (x.detail ? ' · ' + x.detail : '');
                 list.appendChild(h('div', { class: 'row' }, [
                     h('div', { class: 'r-ico' + (/fail|failed/.test(x.action) ? ' out' : ''), text: m[0] }),
-                    h('div', { class: 'r-main' }, [h('b', { text: title }), h('small', { text: (user ? '👤 ' : '🛡 ') + fmtDate(x.at) + (x.ip ? ' · IP ' + x.ip : '') })])
+                    h('div', { class: 'r-main' }, [h('b', { text: title }), h('small', { text: user ? ('👤 ' + fmtDate(x.at) + (x.ip ? ' · IP ' + x.ip : ''))
+                        : logSub(x) ? (x.ip + ' · ' + fmtDate(x.at)) : ('👑 Bosh admin · ' + fmtDate(x.at) + (x.ip ? ' · IP ' + x.ip : '')) })])
                 ]));
             });
             if (j.items.length >= 400) list.appendChild(h('div', { class: 'sum', text: "Oxirgi 400 ta yozuv ko'rsatildi — aniqroq topish uchun qidiruvdan foydalaning." }));
@@ -5216,6 +5219,21 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 h('button', { class: 'btn', style: 'flex:1', text: '💾 Saqlash va sinov xabari', onclick: async function () { if (await save({ tgId: tgi.value.trim() }, tgi.value.trim() ? '✅ Saqlandi — yordamchiga sinov xabari yuborildi' : "✅ Telegram ID o'chirildi")) vSubadmin(view); } }),
                 j.tgId ? h('button', { class: 'btn ghost', text: "O'chirish", onclick: async function () { if (await save({ tgId: '' }, "✅ O'chirildi")) vSubadmin(view); } }) : null
             ])
+        ]));
+        view.appendChild(h('div', { class: 'h', text: '💰 Pul limiti' }));
+        var lim = j.limits || { once: 50000, day: 200000 };
+        var l1 = h('input', { class: 'inp mono', type: 'number', min: '0', step: '1000', inputmode: 'numeric' }); l1.value = lim.once;
+        var l2 = h('input', { class: 'inp mono', type: 'number', min: '0', step: '1000', inputmode: 'numeric' }); l2.value = lim.day;
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'sum', style: 'line-height:1.55', text: "Yordamchi balans qo'shsa yoki promo-kod yaratsa (summa × ishlatishlar soni) — limitdan oshmasa darhol bajariladi va sizga botdan «↩️ Bekor qilish» tugmasi bilan xabar keladi. Oshsa — bajarilmaydi, botda «✅ Tasdiqlash / ❌ Rad etish» so'raladi. 0 — har bir pul amali sizning tasdig'ingiz bilan." }),
+            h('label', { class: 'lb' }, ["Bir martada ko'pi bilan (so'm)", l1]),
+            h('label', { class: 'lb' }, ["Bir kunda ko'pi bilan (so'm)", l2]),
+            h('div', { class: 'sum', text: "Bugun ishlatilgan: " + money(j.spentToday || 0) + " so'm" }),
+            h('button', { class: 'btn', text: '💾 Limitni saqlash', onclick: async function () {
+                var a = parseInt(l1.value, 10), b = parseInt(l2.value, 10);
+                if (!(a >= 0) || !(b >= 0)) { toast("Limit — 0 yoki musbat son"); return; }
+                if (await save({ limits: { once: a, day: b } }, '✅ Limit saqlandi')) vSubadmin(view);
+            } })
         ]));
         view.appendChild(h('div', { class: 'h', text: '🎛 Funksiyalar (yoqish / o\'chirish)' }));
         var box = h('div', { class: 'card form' });
