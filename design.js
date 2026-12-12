@@ -49,8 +49,12 @@
     function applyDark() {
         var on = wantDark();
         if (on) root.setAttribute('data-pm-dark', ''); else root.removeAttribute('data-pm-dark');
+        var th = null; try { th = localStorage.getItem('bilol_ai_theme'); } catch (e) {}
+        var warm = !on && th === 'tong';                    // 🌅 Tong — iliq och mavzu (theme-toggle.js)
+        if (warm) root.setAttribute('data-pm-warm', ''); else root.removeAttribute('data-pm-warm');
+        root.setAttribute('data-theme', on ? 'tun' : warm ? 'tong' : 'kun');
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', on ? '#0b0d12' : '#f6f3ec');
+        if (meta) meta.setAttribute('content', on ? '#0b0d12' : warm ? '#f8ecdb' : '#f6f3ec');
     }
     window.BILOLS_SET_DARK = function (on) {
         try { localStorage.setItem('bilol_ai_dark', on ? '1' : '0'); } catch (e) {}

@@ -75,7 +75,8 @@ html.g-wait::after { content: "⏳  Google bilan kirilmoqda…"; position: fixed
         });
     };
     </script>
-<script src="/design.js?v=12"></script>
+<script src="/design.js?v=13"></script>
+<script src="/theme-toggle.js?v=1" defer></script>
 <link rel="stylesheet" href="/design.css?v=12">
     <link rel="preload" href="/fonts/twemoji.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/emoji.css">
@@ -3677,12 +3678,13 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
                 <div class="toggle-switch" id="toggle-light"></div>
             </div>
 
-            <div class="settings-card">
+            <div class="settings-card theme-card">
                 <div class="settings-info">
-                    <h4 id="lang-set-dark-title">🌙 To'q rejim</h4>
-                    <p id="lang-set-dark-sub">Ko'zni charchatmaydi, kechasi qulay</p>
+                    <h4 id="lang-set-dark-title">🌗 Mavzu</h4>
+                    <p id="lang-set-dark-sub">Kun · Tong · Tun</p>
                 </div>
-                <div class="toggle-switch" id="toggle-dark" role="switch" aria-checked="false" tabindex="0"></div>
+                <div data-theme-toggle data-labels data-h="44"></div>
+                <div class="toggle-switch" id="toggle-dark" role="switch" aria-checked="false" tabindex="0" style="display:none!important"></div>
             </div>
 
             <!-- SOZLAMALARGA TILNI ALMASHTIRISH BLOKI QO'SHILDI -->
@@ -7114,8 +7116,8 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
             function paint() {
                 var on = document.documentElement.hasAttribute('data-pm-dark');
                 t.classList.toggle('active', on); t.setAttribute('aria-checked', on ? 'true' : 'false');
-                $('lang-set-dark-title').textContent = '🌙 ' + tt("To'q rejim", 'Dark mode', 'Тёмная тема');
-                $('lang-set-dark-sub').textContent = tt("Ko'zni charchatmaydi, kechasi qulay", 'Easier on the eyes at night', 'Меньше устают глаза, удобно ночью');
+                $('lang-set-dark-title').textContent = '🌗 ' + tt('Mavzu', 'Theme', 'Тема');
+                $('lang-set-dark-sub').textContent = tt('Kun · Tong · Tun — suring yoki bosing', 'Day · Dawn · Night — tap or swipe', 'День · Рассвет · Ночь — нажмите или проведите');
             }
             function flip() { var on = !document.documentElement.hasAttribute('data-pm-dark'); if (window.BILOLS_SET_DARK) window.BILOLS_SET_DARK(on); paint(); }
             t.onclick = flip;
@@ -8917,6 +8919,12 @@ html[data-design="premium"][data-pm-dark] body .wx-card b, html[data-design="pre
 html[data-design="premium"][data-pm-dark] body .wx-card small, html[data-design="premium"][data-pm-dark] body .pack-price { color: var(--cg-mute2) !important; }
 html[data-design="premium"][data-pm-dark] { --cg-acc: #ff7a33; --cg-acc2: #ff9a5c; --cg-ink: #f2eff4; --cg-ink2: #cbc5cf; --cg-mute: #8f8896; --cg-line: #2c2a30; --cg-side: #161518;
     --cg-card: #1e1d21; --cg-hover: #26242a; --cg-soft: #2a282e; --cg-line2: #37343c; --cg-mute2: #a39ca9; --cg-ink3: #ddd8e0; --cg-solid: #f2eff4; --cg-on-solid: #18181b; }
+/* 🌅 Tong — iliq och mavzu (Kun va Tun orasida; theme-toggle.js) */
+html[data-design="premium"][data-pm-warm]:not([data-pm-dark]) { --cg-acc: #f2611d; --cg-acc2: #ff8a3d; --cg-ink: #2b1d12; --cg-ink2: #6a4f3a; --cg-ink3: #4a3426; --cg-mute: #b59a7e; --cg-mute2: #8b6e55;
+    --cg-line: #ecdcc4; --cg-line2: #e2ccae; --cg-side: #f8ecdb; --cg-card: #fffaf1; --cg-hover: #fbf1e2; --cg-soft: #f4e5d0; --cg-solid: #2b1d12; --cg-on-solid: #fffaf1; }
+html[data-design="premium"][data-pm-warm]:not([data-pm-dark]) body { background: #fbf3e6 !important; }
+html[data-design="premium"][data-pm-warm]:not([data-pm-dark]) body #chat-screen { background: linear-gradient(180deg, #fff4e3, #fbeee0 55%, #f8e6dc) !important; }
+html[data-design="premium"] .theme-card { flex-wrap: wrap; gap: 12px; }
 
 /* ---- yon panel (suhbatlar) ---- */
 html[data-design="premium"] body #chats-drawer .drawer-panel { background: var(--cg-side) !important; border-right: 1px solid var(--cg-line) !important; padding: 16px 12px !important; gap: 2px; }

@@ -63,7 +63,7 @@ p{text-wrap:pretty}
 @keyframes shine{0%,60%{transform:translateX(-140%) skewX(-18deg)}100%{transform:translateX(380%) skewX(-18deg)}}
 .btn svg{transition:transform .25s}.btn:hover svg{transform:translateX(3px)}.btn:active{transform:scale(.96)}
 .btn.pri:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(47,102,245,.95)}
-.btn.sec{border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.btn.sec{border:1px solid var(--line);background:var(--sec-bg,rgba(255,255,255,.02))}
 .btn.sec:hover{border-color:var(--mute);transform:translateY(-2px)}
 .btn.sm{padding:8px 16px;font-size:13.5px}
 .btn.help{gap:7px;padding:8px 14px}.btn.help svg{transition:none}.btn.help:hover svg{transform:none}
@@ -72,7 +72,7 @@ p{text-wrap:pretty}
 #gs{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:flex-end;background:rgba(3,6,14,.55)}
 #gs.on{display:flex}
 #gs [hidden]{display:none!important}
-#gs .box{width:min(400px,100%);height:min(620px,100%);margin:0 20px 20px 0;display:flex;flex-direction:column;background:#0f1424;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);animation:gsIn .28s cubic-bezier(.2,.9,.3,1)}
+#gs .box{width:min(400px,100%);height:min(620px,100%);margin:0 20px 20px 0;display:flex;flex-direction:column;background:var(--ink-2);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.8);animation:gsIn .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes gsIn{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 #gs .hd2{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 #gs .av{position:relative;width:40px;height:40px;border-radius:12px;background:var(--spark);display:grid;place-items:center;color:#fff;font:800 italic 18px var(--display)}
@@ -90,7 +90,7 @@ p{text-wrap:pretty}
 #gs .hint{color:var(--mute);font-size:13.5px;line-height:1.55;text-align:center;margin:auto 6px}
 #gs form,#gs .start{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
 #gs .start{flex-direction:column}
-#gs input,#gs textarea{width:100%;border:1px solid var(--line);background:#0a0e1a;color:var(--text);border-radius:12px;padding:11px 13px;font:inherit;font-size:14.5px;outline:none;resize:none}
+#gs input,#gs textarea{width:100%;border:1px solid var(--line);background:var(--ink);color:var(--text);border-radius:12px;padding:11px 13px;font:inherit;font-size:14.5px;outline:none;resize:none}
 #gs input:focus,#gs textarea:focus{border-color:var(--spark)}
 #gs .go{border:0;border-radius:12px;background:var(--spark);color:#fff;font:700 14.5px var(--display);padding:12px;cursor:pointer}
 #gs .go:disabled{opacity:.5}
@@ -101,11 +101,11 @@ p{text-wrap:pretty}
 @media (max-width:430px){.nav .logo{font-size:0;gap:0}.nav .logo .mark{font-size:18px}}
 
 /* ---------- nav ---------- */
-header{position:sticky;top:0;z-index:40;background:rgba(10,14,26,.97);border-bottom:1px solid transparent;transition:border-color .3s}
+header{position:sticky;top:0;z-index:40;background:var(--hdr,rgba(10,14,26,.97));border-bottom:1px solid transparent;transition:border-color .3s}
 header.stuck{border-color:var(--line)}
 .nav{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px}
-.mark{position:relative;width:34px;height:34px;border-radius:10px;background:var(--text);color:#111;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-style:italic;font-size:21px}
+.mark{position:relative;width:34px;height:34px;border-radius:10px;background:var(--text);color:var(--ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-style:italic;font-size:21px}
 .mark svg{position:absolute;right:-5px;top:-6px;width:15px;height:15px;animation:twinkle 3.4s ease-in-out infinite}
 @keyframes twinkle{50%{transform:scale(.6) rotate(45deg);opacity:.6}}
 .links{display:flex;gap:26px;margin-left:auto;font-size:14.5px;color:var(--mute)}
@@ -353,6 +353,23 @@ footer ul a{opacity:.82;transition:opacity .2s}footer ul a:hover{opacity:1;text-
   .draw path{stroke-dashoffset:0}
 }
 </style>
+<style>
+/* ☀️ Kun · 🌅 Tong · 🌙 Tun — theme-toggle.js (odatiy: Tun) */
+html[data-theme="kun"]{color-scheme:light;--ink:#f6f8fc;--ink-2:#ffffff;--ink-3:#ffffff;--line:#dde3ee;--text:#0e1526;--mute:#5a667d;--sky:#2f66f5;--hdr:rgba(246,248,252,.94);--sec-bg:#fff}
+html[data-theme="tong"]{color-scheme:light;--ink:#fbf1e4;--ink-2:#fff8ee;--ink-3:#fffaf3;--line:#eedcc3;--text:#2b1d12;--mute:#7c624b;--sky:#e8743a;--spark:#e8582a;--hdr:rgba(251,241,228,.94);--sec-bg:#fff8ee}
+html[data-theme="kun"] body,html[data-theme="tong"] body{transition:background-color .6s ease,color .6s ease}
+html[data-theme="tong"] body{background:#fbf1e4 linear-gradient(180deg,#ffe9d2 0,#fbf1e4 520px) no-repeat}
+html[data-theme="kun"] .phone,html[data-theme="tong"] .phone{box-shadow:0 40px 80px -30px rgba(20,30,60,.45),0 0 0 8px rgba(0,0,0,.03)}
+.thm{display:flex;align-items:center}
+html[data-theme="kun"] .plan.hot{background:linear-gradient(165deg,#e3ebff,#fff 62%)}
+html[data-theme="tong"] .plan.hot{background:linear-gradient(165deg,#ffe0c8,var(--ink-2) 62%);border-color:rgba(232,88,42,.5)}
+html[data-theme="tong"] .plan.hot::after{box-shadow:0 0 60px -6px rgba(232,88,42,.9)}
+.thm-m{display:none}
+@media (max-width:600px){.nav>.thm{display:none}.links .thm-m{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px;color:var(--mute);font-size:15px}}
+/* telefon (qurilma) ichi har doim to'q qoladi */
+html[data-theme="kun"] .phone,html[data-theme="tong"] .phone{--ink:#0a0e1a;--ink-2:#0f1420;--ink-3:#161c2b;--line:#232b3d;--text:#eef1f7;--mute:#8e98ad;color:var(--text)}
+</style>
+<script src="/theme-toggle.js?v=1"></script>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><div class="glow a"></div><div class="glow b"></div><canvas id="stars"></canvas><div class="spot" id="spot"></div></div>
@@ -386,7 +403,9 @@ footer ul a{opacity:.82;transition:opacity .2s}footer ul a:hover{opacity:1;text-
       <a href="#narxlar" data-k="n3">Narxlar</a>
       <a href="#savollar" data-k="n4">Savollar</a>
       <a href="https://portfolio.bilolsai.uz" data-k="pfc">Yaratuvchi portfoliosi</a>
+      <div class="thm-m"><span>🌗 Kun · Tong · Tun</span><div data-theme-toggle data-h="40"></div></div>
     </nav>
+    <div class="thm" data-theme-toggle data-small></div>
     <div class="lang" role="group" aria-label="Til">
       <button data-l="uz" aria-pressed="true">UZ</button><button data-l="ru" aria-pressed="false">RU</button><button data-l="en" aria-pressed="false">EN</button>
     </div>
