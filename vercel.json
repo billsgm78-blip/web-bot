@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/app/avatar.js",
+      "destination": "/avatar.js"
+    },
+    {
       "source": "/kks",
       "destination": "/kks.html"
     },

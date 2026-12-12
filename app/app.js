@@ -86,6 +86,18 @@
         if (r.status === 403 && j.error && /Qaytadan kiring/i.test(j.error) && state.inMain) sessionExpired();
         return j;
     }
+    /* 👤 Profil rasmi (umumiy /avatar.js) */
+    var AV = window.BilolsAvatar ? window.BilolsAvatar.init({ api: RAIL, auth: function () { return state.phone && state.pass ? { phone: state.phone, password: state.pass } : null; } }) : null;
+    function paintAva(el) {
+        if (!el) return;
+        if (AV) AV.paint(el, state.name);
+        else el.textContent = (state.name || 'B').trim().charAt(0).toUpperCase() || 'B';
+    }
+    function pickAva(after) {
+        if (!AV) return;
+        AV.pick().then(function () { toast(L('Profil rasmi saqlandi', 'Фото профиля сохранено', 'Profile photo saved'), 'ok'); after && after(); })
+            .catch(function (e) { if (e && e.message) toast(e.message, 'err'); });
+    }
     async function getJSON(url) {
         var r = await fetch(url, { cache: 'no-store' });
         return r.json();
@@ -673,6 +685,7 @@
     function logout(silent) {
         pushUnregister();
         ['ba_phone', 'ba_pass', 'ba_name', 'ba_chat', 'ba_chats', 'ba_chat_cur'].forEach(function (k) { ls(k, null); });
+        if (AV) AV.clear();
         chats = []; chat.id = null; chat.msgs = []; closeDrawer();
         state.phone = state.pass = state.name = ''; state.balance = null; state.rewards = null; state.inMain = false; liveId++;
         closeSupport(); closeSheet(false);
@@ -689,7 +702,8 @@
     function enterMain() {
         state.inMain = true;
         show('main');
-        $('tb-ini').textContent = (state.name || 'B').trim().charAt(0).toUpperCase() || 'B';
+        paintAva($('tb-me'));
+        if (AV) AV.refresh();
         paintBalance();
         applyI18n();
         switchTab('chat');
@@ -2349,7 +2363,7 @@
             sp.unread > 0 ? { text: String(sp.unread), cls: 'badge' } : null));
         acc.appendChild(drItem(IC.help, L('Admin Telegrami', 'Админ в Telegram', 'Admin on Telegram'), function () { closeDrawer(); openExternal(ADMIN_TG); },
             { text: '@bilolsaiuz' }));
-        $('dr-ava').textContent = (state.name || 'B').trim().charAt(0).toUpperCase() || 'B';
+        paintAva($('dr-ava'));
         $('dr-name').textContent = state.name || 'Bilols AI';
         $('dr-phone').textContent = state.phone ? '+' + state.phone : '';
     }
@@ -2384,6 +2398,8 @@
         var r = state.rewards || {};
         openSheet('<div class="me-head"><div class="me-ava"></div><div><b></b><small></small></div></div><div class="menu">' +
             '<button data-k="sup"><span class="m-ico">💬</span>' + esc(L('Yordam — admin bilan chat', 'Поддержка — чат с админом', 'Support — chat with admin')) + '<span class="m-badge" id="m-unread" hidden></span></button>' +
+            (AV ? '<button data-k="photo"><span class="m-ico">📷</span>' + esc(L('Profil rasmi', 'Фото профиля', 'Profile photo')) + '<span class="m-r" id="m-photo"></span></button>' +
+                  '<button data-k="photo-del" hidden><span class="m-ico">🗑</span>' + esc(L("Profil rasmini o'chirish", 'Удалить фото профиля', 'Remove profile photo')) + '</button>' : '') +
             '<button data-k="lang"><span class="m-ico">🌍</span>' + esc(L('Til', 'Язык', 'Language')) + '<span class="m-r">' + ({ uz: "O'zbekcha", ru: 'Русский', en: 'English' })[lang] + '</span></button>' +
             (pushSupported() ? '<button data-k="push"><span class="m-ico">📳</span>' + esc(L('Bildirishnomalar', 'Уведомления', 'Notifications')) + '<span class="m-r" id="m-push"></span></button>' : '') +
             '<button data-k="snd"><span class="m-ico">🔔</span>' + esc(L("Pul tushganda ovoz", 'Звук при зачислении', 'Sound on top-up')) + '<span class="m-r" id="m-snd">' + (ls('ba_sound') === 'off' ? L("O'chiq", 'Выкл', 'Off') : L('Yoqilgan', 'Вкл', 'On')) + '</span></button>' +
@@ -2396,7 +2412,18 @@
             '<button data-k="out" class="red"><span class="m-ico">⏻</span>' + esc(L('Chiqish', 'Выйти', 'Log out')) + '</button></div>' +
             '<p class="sh-sub" style="text-align:center;margin-top:8px">Bilols AI · v' + VERSION + '</p>',
             function (b) {
-                b.querySelector('.me-ava').textContent = (state.name || 'B').charAt(0).toUpperCase();
+                var ava = b.querySelector('.me-ava');
+                paintAva(ava);
+                if (AV) {
+                    ava.classList.add('me-ava-edit'); ava.setAttribute('role', 'button'); ava.title = L("Profil rasmini o'zgartirish", 'Сменить фото профиля', 'Change profile photo');
+                    ava.onclick = function () { pickAva(paintPhotoBtn); };
+                }
+                function paintPhotoBtn() {
+                    var x = b.querySelector('#m-photo'), d = b.querySelector('[data-k="photo-del"]');
+                    if (x) x.textContent = AV && AV.url() ? L('Almashtirish', 'Сменить', 'Change') : L("Qo'yish", 'Добавить', 'Add');
+                    if (d) d.hidden = !(AV && AV.url());
+                }
+                paintPhotoBtn();
                 b.querySelector('.me-head b').textContent = state.name || 'Bilols AI';
                 b.querySelector('.me-head small').textContent = '+' + state.phone + (r.publicId ? ' · 🆔 ' + r.publicId : '');
                 if (sp.unread) { var u = b.querySelector('#m-unread'); u.textContent = sp.unread; u.hidden = false; }
@@ -2411,6 +2438,8 @@
                     x.onclick = function () {
                         var k = x.getAttribute('data-k');
                         if (k === 'sup') { closeSheet(true); openSupport(); }
+                        else if (k === 'photo') { pickAva(paintPhotoBtn); }
+                        else if (k === 'photo-del') { AV.remove().then(paintPhotoBtn).catch(function (e) { toast(e.message, 'err'); }); }
                         else if (k === 'lang') { langSheet(); }
                         else if (k === 'pc') {
                             var on = ls('ba_pc_ok') === '1';

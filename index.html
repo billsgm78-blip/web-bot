@@ -2704,7 +2704,7 @@ body.theme-light .uid-chip { color: #0f172a; border-color: rgba(15,23,42,0.15); 
                         if (fired || !j || !/Qaytadan kiring/i.test(j.error || '')) return;
                         fired = true;
                         var ph = localStorage.getItem('bilol_ai_phone') || '';
-                        ['bilol_ai_password', 'bilol_ai_phone', 'bilol_ai_name'].forEach(function (k) { localStorage.removeItem(k); });
+                        ['bilol_ai_password', 'bilol_ai_phone', 'bilol_ai_name', 'bilols_avatar'].forEach(function (k) { localStorage.removeItem(k); });
                         try { sessionStorage.setItem('bl_sess_expired', ph || '1'); } catch (e) {}
                         // Qayta yuklash aylanib qolmasin: 30 soniyada bir martadan ko'p emas
                         var last = 0; try { last = +sessionStorage.getItem('bl_sess_reload') || 0; sessionStorage.setItem('bl_sess_reload', String(Date.now())); } catch (e) {}
@@ -4763,6 +4763,7 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
             const data = await res.json();
             if (data.balance === undefined || data.balance === null) return;   // server xatosi — balans 0 deb ko'rsatilmaydi
             const currentBal = Number(data.balance || 0);
+            if (window.BilolsAvatar && "avatar" in data) BilolsAvatar.set(data.avatar);   // profil rasmi (boshqa qurilmada almashgan bo'lsa ham)
 
             if (!isInitialLoad && lastKnownBalance !== null && currentBal > lastKnownBalance) {
                 const addedAmount = currentBal - lastKnownBalance;
@@ -9184,7 +9185,10 @@ html[data-design="premium"] body .sh-hub .clear-chat-danger-btn { margin-top: 18
 .apk-x .apk-faq details:last-child { border-bottom: 0; }
 .apk-x .apk-faq summary { font-weight: 600; font-size: 13.5px; cursor: pointer; }
 .apk-x .apk-faq p { margin: 6px 0 0; color: var(--cg-mute2); font-size: 13px; line-height: 1.5; }
-.sh-me .sh-ava { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ff8a3d, #ff6a1f); flex-shrink: 0; }
+.sh-me .sh-ava { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: inherit; font-size: 22px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ff8a3d, #ff6a1f); flex-shrink: 0; border: 0; padding: 0; cursor: pointer; }
+.sh-me .sh-ava::before { content: ""; position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; z-index: 2; background: #1f2937 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/12px no-repeat; box-shadow: 0 0 0 2px #fff; }
+.sh-me .sh-ava.bav-has { overflow: visible; } .sh-me .sh-ava .bav-img { border-radius: 50%; }
+.sh-ava-act { display: flex; gap: 12px; margin-top: 6px; } .sh-link { border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600; color: var(--cg-ink, #111); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .sh-link.red { color: #b91c1c; } .sh-link[hidden] { display: none; }
 .sh-me b { display: block; font-size: 17px; font-weight: 600; } .sh-me small { display: block; color: var(--cg-mute2); font-size: 13px; margin-top: 2px; }
 .sh-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--cg-line); }
 .sh-row b { display: block; font-size: 14.5px; font-weight: 600; } .sh-row small { display: block; font-size: 12.5px; color: var(--cg-mute2); margin-top: 2px; }
@@ -9420,11 +9424,35 @@ html[data-design="premium"] body .sh-hub .wsub-body { color: var(--cg-ink); }
         // 1) Profil
         var pP = pane('profile', T('Mening profilim', 'My profile', 'Мой профиль'));
         var me = document.createElement('div'); me.className = 'sh-me';
-        me.innerHTML = '<span class="sh-ava"></span><div><b></b><small></small></div>';
-        me.querySelector('.sh-ava').textContent = (name || 'B').charAt(0).toUpperCase();
+        me.innerHTML = '<button type="button" class="sh-ava" aria-label=""></button><div><b></b><small></small><div class="sh-ava-act"></div></div>';
+        var ava = me.querySelector('.sh-ava');
+        ava.setAttribute('aria-label', T("Profil rasmini o'zgartirish", 'Change profile photo', 'Сменить фото профиля'));
         me.querySelector('b').textContent = name || 'Bilols AI';
         me.querySelector('small').textContent = phone ? '+' + phone : '';
         pP.appendChild(me);
+        // 👤 Profil rasmi: doirani bosing — rasm tanlanadi; «O'chirish» — bosh harf qaytadi
+        (function () {
+            var A = window.BilolsAvatar, act = me.querySelector('.sh-ava-act');
+            if (!A) { ava.textContent = (name || 'B').charAt(0).toUpperCase(); return; }
+            A.init({ api: (typeof RAILWAY_URL !== 'undefined' && RAILWAY_URL) || 'https://bilolsai-api.onrender.com', auth: function () {
+                var ph = String((typeof currentPhone !== 'undefined' && currentPhone) || localStorage.getItem('bilol_ai_phone') || '').replace(/\D/g, ''), pw = localStorage.getItem('bilol_ai_password') || '';
+                return ph && pw ? { phone: ph, password: pw } : null;
+            } });
+            A.paint(ava, name);
+            var up = document.createElement('button'), del = document.createElement('button');
+            up.type = del.type = 'button'; up.className = 'sh-link'; del.className = 'sh-link red';
+            function sync() { up.textContent = A.url() ? T('Rasmni almashtirish', 'Change photo', 'Сменить фото') : T("📷 Rasm qo'yish", '📷 Add photo', '📷 Добавить фото'); del.hidden = !A.url(); }
+            del.textContent = T("O'chirish", 'Remove', 'Удалить');
+            function go() {
+                A.pick().then(function () { sync(); typeof showNotification === 'function' && showNotification(T('Profil rasmi saqlandi', 'Profile photo saved', 'Фото профиля сохранено'), 'success'); })
+                    .catch(function (e) { if (e && e.message && typeof showNotification === 'function') showNotification(e.message, 'error'); });
+            }
+            ava.onclick = go; up.onclick = go;
+            del.onclick = function () { A.remove().then(sync).catch(function (e) { typeof showNotification === 'function' && showNotification(e.message, 'error'); }); };
+            act.appendChild(up); act.appendChild(del); sync();
+            window.addEventListener('bilols-avatar', sync);
+            A.refresh().then(sync);
+        })();
         pP.appendChild(group(T('Hisob xavfsizligi', 'Account security', 'Безопасность'), [
             row(T('Parol', 'Password', 'Пароль'), '••••••••', T("Parolni o'zgartirish", 'Change password', 'Сменить пароль'), function () { typeof openPasswordModal === 'function' && openPasswordModal(); }),
             card('email-entry'), card('reset-entry'), card('qr-scan-entry'), card('sess-entry')
@@ -12903,5 +12931,6 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
 })();
 </script>
 <script src="/snow.js?v=7" defer></script>
+<script src="/avatar.js?v=1" defer></script>
 </body>
 </html>
