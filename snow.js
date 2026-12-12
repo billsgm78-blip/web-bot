@@ -139,6 +139,7 @@
         'html.bs-typing #bilols-drift{transition:transform .3s ease-in!important;transform:translate3d(0,100%,0)!important}' +
         'html.bs-typing #bilols-ctl{visibility:hidden}' +
         'html.bs-hide #bilols-drift,html.bs-hide #bilols-ctl{visibility:hidden}' +
+        'html.bs-modal #bilols-drift,html.bs-modal #bilols-ctl,html.bs-modal #bilols-snow{visibility:hidden}' +
         '#bilols-drift.thin{transition:none}#bilols-drift.thin svg{top:-9px;height:10px}' +
         '@media print{#bilols-snow,#bilols-drift,#bilols-ctl,.bs-hat{display:none!important}}';
 
@@ -276,9 +277,31 @@
         applyVars();
     }
 
+    // Ekranni deyarli to'liq yopadigan oyna (sozlamalar, hamyon va h.k.) ochiq bo'lsa — qor, uyum va ❄ tugmasi yashiriladi:
+    // aks holda ular oyna matni va tugmalarini to'sib qo'yadi.
+    function watchModals() {
+        var q = 0, de = document.documentElement;
+        function big(el) {
+            var cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || (cs.position !== 'fixed' && cs.position !== 'absolute')) return false;
+            var r = el.getBoundingClientRect();
+            return r.width >= innerWidth * 0.6 && r.height >= innerHeight * 0.6;
+        }
+        function check() {
+            q = 0;
+            var open = [].some.call(document.querySelectorAll('[id$="-modal"],[id$="-overlay"],.modal-overlay,[role="dialog"],dialog[open]'), big);
+            de.classList.toggle('bs-modal', open);
+        }
+        new MutationObserver(function () { if (!q) q = requestAnimationFrame(check); })
+            .observe(document.body, { attributes: true, subtree: true, attributeFilter: ['style', 'class', 'hidden', 'open'] });
+        addEventListener('resize', function () { if (!q) q = requestAnimationFrame(check); });
+        check();
+    }
+
     function start() {
         var st = document.createElement('style'); st.id = 'bilols-snow-css'; st.textContent = css;
         document.head.appendChild(st);
+        watchModals();
         hatAll([document.body]);
         // O'zgarishlar yig'ilib, kadrda bir marta ishlanadi (AI javobi oqib kelganda har bir so'z uchun emas)
         var qT = [], qA = [], qd = false;

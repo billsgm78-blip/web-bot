@@ -9185,6 +9185,14 @@ html[data-design="premium"] body .sh-hub .clear-chat-danger-btn { margin-top: 18
 .apk-x .apk-faq details:last-child { border-bottom: 0; }
 .apk-x .apk-faq summary { font-weight: 600; font-size: 13.5px; cursor: pointer; }
 .apk-x .apk-faq p { margin: 6px 0 0; color: var(--cg-mute2); font-size: 13px; line-height: 1.5; }
+/* to'q rejim: APK/EXE kartasi oq bo'lib qolmasin (matn ko'rinmay qolardi) */
+html[data-pm-dark] .apk-x .apk-hero { background: linear-gradient(180deg, #2b2119, var(--cg-card)); border-color: #3e3026; }
+html[data-pm-dark] .apk-x .apk-hero h3 { color: var(--cg-ink); }
+html[data-pm-dark] .apk-x .apk-warn { background: #2a2310; border-color: #5b4a17; color: #fcd34d; }
+html[data-pm-dark] .apk-x .apk-steps li::before { background: #34200f; border-color: #57361c; }
+html[data-pm-dark] .apk-x .apk-hash code, html[data-pm-dark] .apk-x .apk-hash.ok small::after { color: #34d399; }
+/* to'q rejim: tanlangan tugma (til, shrift, tovush) chuqurga botgandek emas — ajralib tursin */
+html[data-design="premium"][data-pm-dark] body .sh-hub .segmented-btn.active { background: #3a3f4c !important; color: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.35) !important; }
 .sh-me .sh-ava { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font: inherit; font-size: 22px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #ff8a3d, #ff6a1f); flex-shrink: 0; border: 0; padding: 0; cursor: pointer; }
 .sh-me .sh-ava::before { content: ""; position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 50%; z-index: 2; background: #1f2937 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E") center/12px no-repeat; box-shadow: 0 0 0 2px #fff; }
 .sh-me .sh-ava.bav-has { overflow: visible; } .sh-me .sh-ava .bav-img { border-radius: 50%; }
@@ -12930,7 +12938,7 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
     }, 800);
 })();
 </script>
-<script src="/snow.js?v=7" defer></script>
+<script src="/snow.js?v=8" defer></script>
 <script src="/avatar.js?v=1" defer></script>
 </body>
 </html>
