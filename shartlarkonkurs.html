@@ -109,7 +109,7 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
   <h1>Konkursda <span>qanday qatnashaman?</span></h1>
   <p class="lead">Hammasi oddiy. Quyida hisob ochishdan tortib sovrinni kartangizga olishgacha bo'lgan har bir qadamni oddiy tilda, rasmsiz ham tushunarli qilib yozdik. Boshidan oxirigacha o'qib chiqing — 5 daqiqa vaqt oladi.</p>
   <div class="chips">
-    <div class="chip">💰 Sovrin: <b id="d-prize">67 000</b> so'm</div>
+    <div class="chip">💰 Sovrin: <b id="d-prize">250 000</b> so'm</div>
     <div class="chip">📣 Kanal: <b id="d-channel">—</b></div>
     <div class="chip" id="d-end-chip">⏰ Tugashi: <b id="d-end">—</b></div>
   </div>
@@ -128,7 +128,7 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
   <div class="sum">
     <div><i class="ic">1️⃣</i><span><b>Hisob oching</b> — Telegram bot orqali, 1 daqiqada.</span></div>
     <div><i class="ic">2️⃣</i><span><b>Kanalga obuna bo'ling</b> va konkurs sahifasida «Tekshirish»ni bosing.</span></div>
-    <div><i class="ic">3️⃣</i><span><b>AI bilan <span class="d-need">30</span> ta ma'noli savol</b> yozing — har biri orasida 5 daqiqa.</span></div>
+    <div><i class="ic">3️⃣</i><span><b>AI bilan <span class="d-need">20</span> ta ma'noli savol</b> yozing — har biri orasida 5 daqiqa.</span></div>
   </div>
 
   <nav class="toc" aria-label="Mundarija">
@@ -195,13 +195,13 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
   </section>
 
   <section class="step" id="s5">
-    <h2><span class="n">5</span><span>AI bilan <span class="d-need">30</span> ta ma'noli xabar yozing</span></h2>
+    <h2><span class="n">5</span><span>AI bilan <span class="d-need">20</span> ta ma'noli xabar yozing</span></h2>
     <p>Saytda yoki ilovada AI bilan oddiy suhbatlashing — savol bering, maslahat so'rang, matn yozdiring. Har bir to'g'ri xabar konkursga sanaladi.</p>
     <ul>
       <li><b>Har xabar orasida kamida 5 daqiqa</b> bo'lsin. Tezroq yozsangiz xabar sanalmaydi (lekin jarima ham yo'q) — konkurs sahifasida taymer ko'rinadi.</li>
-      <li><b><span class="d-need">30</span> ta bo'lgach</b> sanoq to'xtaydi — undan ortig'i shart emas.</li>
+      <li><b><span class="d-need">20</span> ta bo'lgach</b> sanoq to'xtaydi — undan ortig'i shart emas.</li>
       <li>Konkurs xabarlari <b>kunlik AI limitingizni kamaytirmaydi</b>.</li>
-      <li>Har xabardan keyin bot sizga yozadi: <b>«✅ sanaldi 4/30»</b> yoki <b>«❌ sanalmadi»</b> va sababi.</li>
+      <li>Har xabardan keyin bot sizga yozadi: <b>«✅ sanaldi 4/<span class="d-need">20</span>»</b> yoki <b>«❌ sanalmadi»</b> va sababi.</li>
     </ul>
     <div class="ex">
       <div class="good"><b>✅ Sanaladi</b>
@@ -214,7 +214,7 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
         bir xil savolni qayta yozish — takror<br>
         <code>salom</code>, <code>rahmat</code> — bitta so'z (jarimasiz)</div>
     </div>
-    <div class="ok">✅ Obuna + <span class="d-need">30</span> ta xabar = siz <b>qatnashchisiz</b>! Sahifada «Siz konkurs qatnashchisisiz!» chiqadi.</div>
+    <div class="ok">✅ Obuna + <span class="d-need">20</span> ta xabar = siz <b>qatnashchisiz</b>! Sahifada «Siz konkurs qatnashchisisiz!» chiqadi.</div>
   </section>
 
   <section class="step" id="s6">
@@ -254,7 +254,7 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
   <section class="step" id="xabar">
     <h2><span class="n g">✉</span>Botdan qanday xabarlar keladi</h2>
     <table class="tbl">
-      <tr><td>✅ Sanaldi — 4/30</td><td>Xabaringiz konkursga qo'shildi. Keyingisi 5 daqiqadan keyin sanaladi.</td></tr>
+      <tr><td>✅ Sanaldi — 4/<span class="d-need">20</span></td><td>Xabaringiz konkursga qo'shildi. Keyingisi 5 daqiqadan keyin sanaladi.</td></tr>
       <tr><td>⏱ Sanalmadi</td><td>5 daqiqa o'tmagan — ko'rsatilgan vaqtdan keyin yozing.</td></tr>
       <tr><td>❌ Sanalmadi</td><td>Bema'ni xabar. Bema'ni xabarlar hisobi: x/10.</td></tr>
       <tr><td>🔥 Yozishmalar kuydi</td><td>Kanaldan chiqib ketgansiz — qayta obuna bo'ling.</td></tr>
@@ -294,7 +294,7 @@ h3.sec{font-size:22px;margin:34px 0 12px;letter-spacing:-.4px}
     if (!j || !j.success) return;
     document.getElementById('d-prize').textContent = money(j.prize);
     if (j.channel) { document.getElementById('d-channel').textContent = j.channel; document.getElementById('d-channel2').textContent = j.channel; }
-    document.querySelectorAll('.d-need').forEach(function (e) { e.textContent = j.need || 30; });
+    document.querySelectorAll('.d-need').forEach(function (e) { e.textContent = j.need || 20; });
     if (j.end) { var d = new Date(j.end * 1000); document.getElementById('d-end').textContent = pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
     else document.getElementById('d-end-chip').style.display = 'none';
   }).catch(function () {});

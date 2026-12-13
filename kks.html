@@ -8,7 +8,7 @@
 <meta name="description" content="Bilols AI konkursi: kanalga obuna bo'ling, AI bilan yozishing va sovg'ani yutib oling.">
 <meta name="theme-color" content="#0b0d12">
 <meta property="og:title" content="Bilols AI — Sovg'ali o'yin">
-<meta property="og:description" content="Kanalga obuna bo'ling, AI bilan 30 marta yozishing — g'olib tasodifiy tanlanadi.">
+<meta property="og:description" content="Kanalga obuna bo'ling, AI bilan 20 marta yozishing — g'olib tasodifiy tanlanadi.">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -148,7 +148,7 @@ body.paused{overflow:hidden}
   <div class="grid">
     <section class="col hero">
       <div class="kicker">SOVG'ALI O'YIN</div>
-      <div class="prize" id="prize">67 000 <small>so'm</small></div>
+      <div class="prize" id="prize">250 000 <small>so'm</small></div>
       <p class="lead">Ikki shartni bajaring — g'oliblar ro'yxatiga avtomatik qo'shilasiz. G'olib konkurs oxirida tasodifiy tanlanadi.</p>
       <div class="chips">
         <div class="chip" id="timer-chip">Tugashiga: <b id="timer">—</b></div>
@@ -194,8 +194,8 @@ body.paused{overflow:hidden}
         <div class="card">
           <div class="head">
             <div class="num" id="n2">2</div>
-            <div class="t"><b>AI bilan <span class="need">30</span> ta yozishish</b><small>Ma'noli savollar · har biri orasida kamida <span class="gapm">5</span> daqiqa · <span class="need">30</span> tadan keyin sanoq to'xtaydi</small></div>
-            <div class="count"><b id="msgs">0</b><span>/<span class="need">30</span></span></div>
+            <div class="t"><b>AI bilan <span class="need">20</span> ta yozishish</b><small>Ma'noli savollar · har biri orasida kamida <span class="gapm">5</span> daqiqa · <span class="need">20</span> tadan keyin sanoq to'xtaydi</small></div>
+            <div class="count"><b id="msgs">0</b><span>/<span class="need">20</span></span></div>
           </div>
           <div class="bar"><i id="bar"></i></div>
           <div class="gapline hide" id="gapline">⏱ Keyingi xabar <b id="gap-left">3:00</b> dan keyin sanaladi</div>
@@ -223,7 +223,7 @@ body.paused{overflow:hidden}
     <p class="howto"><a href="https://www.bilolsai.uz/shartlarkonkurs" target="_blank" rel="noopener">📖 Batafsil qo'llanma: hisob ochishdan sovrinni olishgacha →</a><br><a class="vl" href="https://www.bilolsai.uz/shartlarkonkurs#video" target="_blank" rel="noopener">🎬 Tushunmasangiz — 2 daqiqalik videoni ko'ring</a></p>
     <ol>
       <li><b>Kanalga obuna</b> — majburiy. Obunani Telegram bot tekshiradi va konkurs davomida <b>har soatda</b> qayta tekshiradi. <b>Kanaldan chiqib ketsangiz — yozishmalaringiz kuyadi</b> (0 ga tushadi), botdan va emailingizga xabar keladi; qayta obuna bo'lib, boshidan boshlaysiz.</li>
-      <li><b>AI bilan <span class="need">30</span> ta ma'noli xabar</b> — saytda yoki ilovada. <span class="need">30</span> ta bo'lgach sanoq to'xtaydi.</li>
+      <li><b>AI bilan <span class="need">20</span> ta ma'noli xabar</b> — saytda yoki ilovada. <span class="need">20</span> ta bo'lgach sanoq to'xtaydi.</li>
       <li><b>Har xabar orasida kamida <span class="gapm">5</span> daqiqa.</b> Tezroq yuborilgan xabar sanalmaydi (lekin aldash ham hisoblanmaydi) — shunchaki keyingisini kutib yozing.</li>
       <li><b>Kunlik AI limitingiz o'zgarmaydi</b> — konkurs xabarlari alohida sanaladi.</li>
       <li><b>Sanalmaydi:</b> «a», «b», «bc», «cc» kabi bema'ni harflar, bir xil harflar, ma'nosiz to'plamlar va takroriy xabarlar. «salom», «rahmat» kabi bitta so'z ham sanalmaydi, lekin aldash hisoblanmaydi.</li>
@@ -301,7 +301,7 @@ body.paused{overflow:hidden}
     st = j; paintPause(j);
     $('prize').innerHTML = money(j.prize) + ' <small>so‘m</small>';
     $('parts').textContent = j.participants == null ? '—' : j.participants;
-    document.querySelectorAll('.need').forEach(function (e) { e.textContent = j.need || 30; });
+    document.querySelectorAll('.need').forEach(function (e) { e.textContent = j.need || 20; });
     $('ch-name').textContent = j.channel || 'kanal';
     if (j.channelLink) $('ch-link').href = j.channelLink;
     endAt = j.end || 0; skew = (j.now || Date.now() / 1000) - Date.now() / 1000;
@@ -365,7 +365,7 @@ body.paused{overflow:hidden}
   function paintMe(me) {
     if (!me) return;
     if (me.name) { $('me-name').textContent = me.name; $('me-name').classList.remove('hide'); }
-    var need = me.need || 30, msgs = Math.min(me.msgs || 0, need);
+    var need = me.need || 20, msgs = Math.min(me.msgs || 0, need);
     $('msgs').textContent = msgs;
     $('bar').style.width = Math.round(msgs / need * 100) + '%';
     $('n2').classList.toggle('ok', msgs >= need);

@@ -3757,7 +3757,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         var sw = h('div', { class: 'switch' + (on ? ' ok' : ''), role: 'switch', onclick: function () { on = !on; sw.className = 'switch' + (on ? ' ok' : ''); } });
         var ch = h('input', { class: 'inp mono', placeholder: '@kanal_nomi' }); ch.value = c.channel || '';
         var link = h('input', { class: 'inp', placeholder: 'https://t.me/+... (yopiq kanal bo\'lsa)' }); link.value = c.link || '';
-        var prize = h('input', { class: 'inp', inputmode: 'numeric' }); prize.value = c.prize || 67000;
+        var prize = h('input', { class: 'inp', inputmode: 'numeric' }); prize.value = c.prize || 250000;
         var need = h('input', { class: 'inp', inputmode: 'numeric' }); need.value = c.need || 30;
         var st = h('input', { class: 'inp', type: 'datetime-local' }); st.value = toLocal(c.start);
         var en = h('input', { class: 'inp', type: 'datetime-local' }); en.value = toLocal(c.end);
