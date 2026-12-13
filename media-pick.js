@@ -70,7 +70,7 @@
         ['v', 'Vertikal 9:16', 9 / 16, '<i style="width:9px;height:16px"></i>'],
         ['sq', 'Kvadrat 1:1', 1, '<i style="width:12px;height:12px"></i>']
     ];
-    var MAX_ANIM = 7 * 1024 * 1024;
+    var MAX_ANIM = 30 * 1024 * 1024;
     var pickers = [];
     function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
     function esc(s) { return String(s || '').replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
@@ -97,7 +97,7 @@
         var input = el('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp,image/gif,video/mp4'; input.className = 'mp-hide';
         var drop = el('div', 'mp-drop',
             '<div class="mp-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.8"/><path d="m21 15-5-5L5 21"/></svg></div>' +
-            '<div><div class="mp-t">' + esc(opt.title || "Rasm qo'shish") + '</div><div class="mp-s">Bosing, sudrab tashlang yoki <span class="mp-kbd">Ctrl</span> + <span class="mp-kbd">V</span> · JPG, PNG, GIF, MP4 (7 MB gacha)</div></div>');
+            '<div><div class="mp-t">' + esc(opt.title || "Rasm qo'shish") + '</div><div class="mp-s">Bosing, sudrab tashlang yoki <span class="mp-kbd">Ctrl</span> + <span class="mp-kbd">V</span> · JPG, PNG, GIF, MP4 (30 MB gacha)</div></div>');
         drop.tabIndex = 0; drop.setAttribute('role', 'button');
         var fmt = el('div', 'mp-fmt');
         var row = el('div', 'mp-row mp-hide');
@@ -142,7 +142,7 @@
             showErr('');
             if (!/^(image\/(jpeg|png|webp|gif)|video\/mp4)$/.test(f.type)) { showErr("Faqat rasm (JPG, PNG, WEBP), GIF yoki MP4"); return; }
             var anim = /gif|mp4/.test(f.type);
-            if (anim && f.size > MAX_ANIM) { showErr('GIF/video juda katta: ' + kb(f.size) + " (ko'pi bilan 7 MB)"); return; }
+            if (anim && f.size > MAX_ANIM) { showErr('GIF/video juda katta: ' + kb(f.size) + " (ko'pi bilan 30 MB)"); return; }
             if (!anim && f.size > 25 * 1024 * 1024) { showErr('Rasm juda katta'); return; }
             try {
                 var url = await readURL(f);
