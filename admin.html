@@ -3692,6 +3692,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
             ]),
             h('div', { class: 'kks-btns', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
                 h('a', { class: 'btn ghost', href: '/kks', target: '_blank', style: 'text-decoration:none', text: '↗ Sahifani ochish' }),
+                h('button', { class: 'btn ghost', text: '🔍 Tekshiruv', title: "Bir odamning bir nechta akkaunti: umumiy Telegram, qurilma, IP", onclick: function () { kksUi.multi = true; runMulti().then(function () { multiBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); } }),
                 h('button', { class: 'btn', text: '🎲 Tasodifiy g\'olibni tanlash', onclick: async function () {
                     var skip = !!skipBad.checked;
                     if (!await dialog({ title: '🎲 G\'olibni tanlash', text: 'Shartni bajargan ' + (j.candidates || 0) + " kishi orasidan tasodifiy tanlanadi (do'st taklif qilganlarning imkoniyati ko'proq). Tanlashdan oldin kanal obunasi qayta tekshiriladi." + (w.mask ? '\n\nAvvalgi g\'olib (' + w.mask + ') bekor qilinib, u qayta tanlanmaydi.' : ''), ok: 'Tanlash' })) return;
@@ -3786,6 +3787,47 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 h('button', { class: 'btn ghost', text: '⏱ 3 kun (hozirdan)', onclick: function () { var now = Math.floor(Date.now() / 1000); st.value = toLocal(now); en.value = toLocal(now + 3 * 86400); } })
             ])
         ]));
+
+        // 🔍 ko'p akkaunt tekshiruvi (admin botda: /tekshir)
+        var multiBox = h('div', { style: 'margin-bottom:14px' });
+        view.insertBefore(multiBox, view.children[1] || null);   // sarlavha kartasining tagida
+        async function runMulti() {
+            multiBox.innerHTML = '';
+            multiBox.appendChild(h('div', { class: 'empty', text: '🔍 Tekshirilmoqda…' }));
+            var r = await admin('kks_multi');
+            multiBox.innerHTML = '';
+            if (!r.success) { multiBox.appendChild(h('div', { class: 'empty', text: r.error || 'Xato' })); return; }
+            var gs = r.groups || [], nb = gs.filter(function (g) { return g.verdict === 'ban'; }).length;
+            multiBox.appendChild(h('div', { class: 'h', text: '🔍 Ko\'p akkaunt tekshiruvi' }));
+            multiBox.appendChild(h('div', { class: 'sum', text: '👥 ' + r.total + ' qatnashchi · 🚫 chetlatish tavsiya: ' + nb + ' · ⚠️ kuzatish: ' + (gs.length - nb) +
+                ' · 🚩 shubhali: ' + r.flagged + ' · 🔥 kuygan: ' + r.burned + (r.crowd_ips ? ' · ℹ️ ' + r.crowd_ips + ' ta umumiy IP (mobil operator / Wi-Fi) hisobga olinmadi' : '') }));
+            if (!gs.length) { multiBox.appendChild(h('div', { class: 'empty', text: '✅ Ko\'p akkauntli guruh topilmadi' })); return; }
+            gs.forEach(function (g, i) {
+                var box = h('div', { class: 'card', style: 'margin-top:10px;border-left:4px solid ' + (g.verdict === 'ban' ? '#ef4444' : '#f59e0b') });
+                box.appendChild(h('b', { text: 'Guruh #' + (i + 1) + ' · ' + g.members.length + ' ta akkaunt — ' + (g.verdict === 'ban' ? '🚫 CHETLATISH tavsiya etiladi' : '⚠️ Kuzatish (bir oila / bitta Wi-Fi bo\'lishi mumkin)') }));
+                box.appendChild(h('small', { style: 'display:block;color:var(--muted);margin:4px 0 8px', text: 'Sabab: ' + (g.reasons || []).join('; ') }));
+                g.members.forEach(function (m) {
+                    box.appendChild(h('div', { style: 'padding:6px 0;border-top:1px solid var(--line)' }, [
+                        h('div', {}, [h('b', { text: (m.name || 'Nomsiz') + ' ' }), h('span', { class: 'mono', text: '+' + m.phone }),
+                            h('span', { style: 'color:var(--muted)', text: ' · ' + (m.banned ? '⛔ chetlatilgan' : m.winner ? '🏆 g\'olib' : m.msgs + ' xabar' + (m.sub ? ' · ✅ obuna' : '')) + (m.junk ? ' · 🗑 ' + m.junk : '') })]),
+                        m.ips && m.ips.length ? h('small', { class: 'mono', style: 'display:block;color:var(--muted)', text: '🌐 ' + m.ips.join(', ') }) : null,
+                        m.devs && m.devs.length ? h('small', { style: 'display:block;color:var(--muted)', text: '📱 ' + m.devs.join(', ') }) : null
+                    ]));
+                });
+                function decide(how, label) {
+                    return h('button', { class: 'btn ghost' + (how === 'ok' ? '' : ' danger'), text: label, onclick: async function () {
+                        if (how !== 'ok' && !await dialog({ title: label, text: how === 'all' ? 'Guruhdagi hamma akkaunt konkursdan chetlatiladi (g\'olib bundan mustasno).' : 'Eng ko\'p yozgan bitta akkaunt qoladi, qolgani chetlatiladi.', ok: 'Ha', danger: true })) return;
+                        var x = await admin('kks_multi_decide', { id: g.id, how: how });
+                        toast(x.success ? (how === 'ok' ? '✅ Halol deb belgilandi' : '🚫 Chetlatildi: ' + x.banned + ' ta') : (x.error || 'Xato'));
+                        kksUi.multi = true; vKks(view);
+                    } });
+                }
+                box.appendChild(h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px' }, [
+                    decide('all', '🚫 Hammasini chetlatish'), decide('keep', '🚫 Bittasini qoldirish'), decide('ok', '✅ Halol — chetlatma')]));
+                multiBox.appendChild(box);
+            });
+        }
+        if (kksUi.multi) runMulti();
 
         // qatnashchilar
         var list = j.entries || [];
