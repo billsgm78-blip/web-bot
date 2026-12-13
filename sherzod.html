@@ -285,7 +285,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
 <div id="modal"><div id="mcard"></div></div>
 <div id="toast" role="status"></div>
 
-<script src="/media-pick.js?v=3"></script>
+<script src="/media-pick.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -937,35 +937,10 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
   ];
   // ---------- /start rasmi ----------
   async function welcomeBlock(v) {
-    var j = await api('welcome_get');
     v.appendChild(h('div', { class: 'sec' }, [h('h3', { text: "Botdagi start rasmi" })]));
-    var cur = h('div', { style: 'display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px' });
-    function paintCur(x) {
-      cur.innerHTML = '';
-      var box = h('div', { style: 'width:120px;height:84px;border-radius:12px;overflow:hidden;background:var(--bg2,rgba(127,140,170,.12));display:grid;place-items:center;flex:none;color:var(--mut);font-size:12px' });
-      if (x.custom && x.thumb) { var im = h('img', { alt: '', src: x.thumb, style: 'width:100%;height:100%;object-fit:cover' }); box.appendChild(im); }
-      else box.textContent = x.custom ? (x.kind === 'animation' ? '🎞 GIF' : '🖼 Rasm') : '🎬 Standart';
-      cur.appendChild(box);
-      cur.appendChild(h('div', { style: 'flex:1;min-width:180px;font-size:13.5px;line-height:1.5' }, [
-        h('b', { style: 'display:block', text: x.custom ? 'Panel orqali qo\'yilgan ' + (x.kind === 'animation' ? 'GIF' : 'rasm') : 'Standart animatsiya (Bilols AI banneri)' }),
-        h('span', { style: 'color:var(--mut)', text: x.custom ? ((x.by || '') + (x.at ? ' · ' + when(x.at) : '')) : '/start bosganda shu chiqadi' })
-      ]));
-      if (x.custom) cur.appendChild(h('button', { class: 'btn ghost sm', type: 'button', text: 'Standartga qaytarish', onclick: async function () {
-        if (!await dialog({ title: 'Standartga qaytarish', text: "/start bosganda yana Bilols AI standart animatsiyasi chiqadi.", ok: 'Qaytarish' })) return;
-        var r = await api('welcome_reset'); if (res(r, 'Standart animatsiya qaytarildi')) paintCur({ custom: false });
-      } }));
-    }
-    paintCur(j || {});
-    var wp = MediaPick({ title: "Yangi start rasmi yoki GIF", defaultFmt: 'h' });
-    var save = h('button', { class: 'btn sm', type: 'button', onclick: async function () {
-      var md = await wp.get(); if (!md) { toast("Avval rasm tanlang"); return; }
-      if (!await dialog({ title: 'Start rasmini almashtirish', text: "Endi botda /start bosgan har bir foydalanuvchi shu rasmni ko'radi.", ok: 'Saqlash' })) return;
-      save.disabled = true;
-      var r = await api('welcome_set', { media: md.media, mw: md.mw, mh: md.mh, thumb: md.thumb });
-      save.disabled = false;
-      if (res(r, '✅ Start rasmi saqlandi — botda namunasi yuborildi')) { wp.clear(); paintCur({ custom: true, kind: /gif|mp4/.test(md.media.slice(5, 20)) ? 'animation' : 'photo', thumb: md.thumb, by: 'HELPER', at: Date.now() / 1000 }); }
-    } }, [ic('send', 15), 'Saqlash']);
-    v.appendChild(h('div', { class: 'card' }, [cur, wp.el, h('div', { style: 'display:flex;justify-content:flex-end;margin-top:12px' }, [save])]));
+    var lib = StartLib({ api: api, base: API, toast: toast,
+      confirm: function (t, x) { return dialog({ title: t, text: x, ok: 'Ha' }); } });
+    v.appendChild(h('div', { class: 'card' }, [lib.el]));
   }
 
   async function vBroadcast(v) {
@@ -974,7 +949,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     if (!can('broadcast')) { await welcomeBlock(v); stagger(v); return; }
     var ta = h('textarea', { class: 'inp', placeholder: "E'lon matni…", rows: 8 });
     var cnt = h('small', { class: 'num', style: 'color:var(--mut)', text: '0 belgi' });
-    var pick = window.MediaPick ? MediaPick({ title: "E'longa rasm qo'shish", head: 'HELPER', preset: { src: '/img/start.mp4', label: 'Start animatsiyasi', value: 'preset:start' }, caption: function () { return ta.value.trim(); }, onChange: function (has) { if (prevCard) { prevCard.style.display = has ? 'none' : ''; prevSec.style.display = has ? 'none' : ''; } } }) : null;
+    var pick = window.MediaPick ? MediaPick({ title: "E'longa rasm qo'shish", head: 'HELPER', preset: { src: API + '/api/welcome/file/active?t=' + Date.now(), label: 'Start animatsiyasi', value: 'preset:start' }, caption: function () { return ta.value.trim(); }, onChange: function (has) { if (prevCard) { prevCard.style.display = has ? 'none' : ''; prevSec.style.display = has ? 'none' : ''; } } }) : null;
     var prevCard = null, prevSec = null;
     function upd() { cnt.textContent = ta.value.length + ' belgi'; prev.textContent = ta.value.trim() || '…'; if (pick && pick.has()) pick.refresh(); prevCard.style.display = pick && pick.has() ? 'none' : ''; }
     ta.addEventListener('input', upd);

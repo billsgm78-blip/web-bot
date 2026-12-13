@@ -32,9 +32,37 @@
         '.mp-pre{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 6px;border-radius:12px;border:1px solid rgba(127,140,170,.35);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;width:max-content;transition:all .18s}' +
         '.mp-pre:hover{border-color:#6d7cff}.mp-pre.on{border-color:#6d7cff;background:rgba(109,124,255,.12)}' +
         '.mp-pre video{width:48px;height:28px;border-radius:7px;object-fit:cover;background:#1e3a5a}' +
+        '.mp-pre img{width:48px;height:28px;border-radius:7px;object-fit:cover;background:#1e3a5a}' +
+        '.sl{display:flex;flex-direction:column;gap:12px}' +
+        '.sl-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:700;font-size:15px}' +
+        '.sl-h small{font-weight:500;opacity:.65;font-size:12.5px}' +
+        '.sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}' +
+        '.sl-c{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(127,140,170,.28);background:rgba(127,140,170,.08);cursor:pointer;text-align:left;padding:0;color:inherit;font-family:inherit;transition:border-color .2s,transform .2s}' +
+        '.sl-c:hover{border-color:#6d7cff;transform:translateY(-2px)}' +
+        '.sl-c.on{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}' +
+        '.sl-c video,.sl-c img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0b0e14}' +
+        '.sl-c .sl-m{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;font-size:12px}' +
+        '.sl-c .sl-b{position:absolute;top:7px;left:7px;padding:3px 8px;border-radius:999px;background:#22c55e;color:#fff;font-size:11.5px;font-weight:700}' +
+        '.sl-c .sl-d{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid rgba(239,68,68,.45);background:transparent;color:#ef4444;cursor:pointer;font-size:13px}' +
+        '.sl-c.busy{opacity:.55;pointer-events:none}' +
+        '.sl-btns{display:flex;flex-wrap:wrap;gap:8px}' +
+        '.sl-btns button{height:40px;padding:0 16px;border-radius:11px;border:0;background:#6d7cff;color:#fff;font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer}' +
+        '.sl-btns button.g{background:transparent;border:1px solid rgba(127,140,170,.4);color:inherit}' +
+        '.sl-btns button:disabled{opacity:.5;cursor:wait}' +
         '.mp-hide{display:none!important}' +
         '@keyframes mpIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}';
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+
+    // Video sifatida ochishga urinadi; bo'lmasa (rasm bo'lsa) — <img>
+    function mediaEl(src, cls) {
+        var v = document.createElement('video');
+        v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+        if (cls) v.className = cls;
+        v.onerror = function () { var im = document.createElement('img'); im.alt = ''; im.src = src; if (cls) im.className = cls; if (v.parentNode) v.parentNode.replaceChild(im, v); };
+        v.src = src;
+        return v;
+    }
+    window.MediaPickEl = mediaEl;
 
     var FMTS = [
         ['orig', 'Asl holicha', 0, '<i style="width:12px;height:10px"></i>'],
@@ -80,7 +108,8 @@
         root.appendChild(input); root.appendChild(drop);
         var preBtn = null;
         if (opt.preset) {   // tayyor shablon: botdagi /start animatsiyasi
-            preBtn = el('button', 'mp-pre', '<video muted autoplay loop playsinline src="' + esc(opt.preset.src) + '"></video>' + esc(opt.preset.label || 'Start animatsiyasi'));
+            preBtn = el('button', 'mp-pre', esc(opt.preset.label || 'Start animatsiyasi'));
+            preBtn.insertBefore(mediaEl(opt.preset.src), preBtn.firstChild);
             preBtn.type = 'button';
             preBtn.onclick = function () {
                 showErr('');
@@ -149,7 +178,8 @@
             if (!has) return;
             bub.innerHTML = '';
             var media;
-            if (state.file.type === 'video/mp4') { media = el('video'); media.src = state.url; media.autoplay = true; media.loop = true; media.muted = true; media.playsInline = true; }
+            if (state.file.preset) media = mediaEl(state.url);
+            else if (state.file.type === 'video/mp4') { media = el('video'); media.src = state.url; media.autoplay = true; media.loop = true; media.muted = true; media.playsInline = true; }
             else { media = el('img'); media.alt = ''; media.src = state.anim ? state.url : canvasURL(700, 0.8).url; }
             bub.appendChild(media);
             var capTxt = typeof opt.caption === 'function' ? opt.caption() : '';
@@ -174,6 +204,12 @@
 
         var api = {
             el: root, take: take, root: root, clear: clear, refresh: render,
+            setPreset: function (src) {   // faol start rasmi almashganda — tugma va ko'rinish yangilanadi
+                if (!opt.preset || !src) return;
+                opt.preset.src = src;
+                if (preBtn) { var old = preBtn.querySelector('video,img'); if (old) preBtn.replaceChild(mediaEl(src), old); }
+                if (state.file && state.file.preset) { state.url = src; render(); }
+            },
             has: function () { return !!state.file; },
             get: async function () {
                 if (!state.file) return null;
@@ -191,5 +227,68 @@
         pickers.push(api);
         paintFmt();
         return api;
+    };
+
+    /* StartLib({ api(action, data) → Promise<json>, base: 'https://…', toast, confirm(title, text) → Promise<bool>, onChange(view) })
+       Botdagi /start rasmlari kutubxonasi: 6 tagacha yuklab qo'yiladi, bittasi bosib tanlanadi — botda darhol almashadi. */
+    window.StartLib = function (o) {
+        var root = el('div', 'sl'), head = el('div', 'sl-h'), grid = el('div', 'sl-grid'), view = null, busy = false;
+        var ask = o.confirm || function () { return Promise.resolve(true); }, say = o.toast || function () {};
+        function url(key) { return o.base + '/api/welcome/file/' + key + '?t=' + (view && view.at || 0) + '-' + key; }
+        function card(key, label, active, canDel) {
+            var c = el('button', 'sl-c' + (active ? ' on' : '')); c.type = 'button';
+            c.appendChild(mediaEl(url(key)));
+            if (active) c.appendChild(el('span', 'sl-b', '✅ Faol'));
+            var m = el('div', 'sl-m', '<span>' + esc(label) + '</span>');
+            if (canDel) {
+                var d = el('button', 'sl-d', '🗑'); d.type = 'button'; d.title = "O'chirish";
+                d.onclick = async function (e) {
+                    e.stopPropagation();
+                    if (!await ask("Rasmni o'chirish", active ? "Bu faol start rasmi. O'chirilsa botda standart animatsiya chiqadi." : "Kutubxonadan o'chiriladi.")) return;
+                    act('welcome_del', { id: key }, "🗑 O'chirildi", c);
+                };
+                m.appendChild(d);
+            }
+            c.appendChild(m);
+            c.onclick = async function () {
+                if (active || busy) return;
+                if (!await ask('Start rasmini almashtirish', "Botda /start bosgan har bir foydalanuvchi endi shuni ko'radi.")) return;
+                act('welcome_use', { id: key }, '✅ Start rasmi almashtirildi — botda darhol', c);
+            };
+            return c;
+        }
+        async function act(a, data, okMsg, c) {
+            busy = true; if (c) c.classList.add('busy');
+            var r = await o.api(a, data); busy = false;
+            if (r && r.success) { say(okMsg); paint(r); } else { if (c) c.classList.remove('busy'); say((r && r.error) || 'Xato'); }
+            return r;
+        }
+        function when(t) { try { var d = new Date(t * 1000); return d.toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+        function paint(v) {
+            view = v || { lib: [] }; grid.innerHTML = '';
+            var lib = view.lib || [];
+            head.innerHTML = '<span>🖼 Start rasmlari</span><small>' + lib.length + ' / ' + (view.max || 6) + ' · bosing — botda darhol almashadi</small>';
+            grid.appendChild(card('default', '🎬 Standart', !view.custom, false));
+            lib.forEach(function (x, i) { grid.appendChild(card(x.id, (x.kind === 'animation' ? '🎞 ' : '🖼 ') + (x.by || '') + ' · ' + when(x.at), x.active, true)); });
+            if (o.onChange) o.onChange(view);
+        }
+        var wp = window.MediaPick({ title: "Yangi start rasmi qo'shish", defaultFmt: 'h' });
+        var b1 = el('button', '', '➕ Qo\'shish va faol qilish'), b2 = el('button', 'g', "Faqat kutubxonaga qo'shish");
+        b1.type = b2.type = 'button';
+        async function upload(activate) {
+            var md = await wp.get(); if (!md) { say('Avval rasm yoki GIF tanlang'); return; }
+            if ((view.lib || []).length >= (view.max || 6)) { say("Kutubxona to'la — avval keraksizini o'chiring"); return; }
+            b1.disabled = b2.disabled = true;
+            var r = await act('welcome_set', { media: md.media, mw: md.mw, mh: md.mh, thumb: md.thumb, activate: activate },
+                activate ? '✅ Qo\'shildi va faol — namunasi botda' : "✅ Kutubxonaga qo'shildi");
+            b1.disabled = b2.disabled = false;
+            if (r && r.success) wp.clear();
+        }
+        b1.onclick = function () { upload(true); }; b2.onclick = function () { upload(false); };
+        var btns = el('div', 'sl-btns'); btns.appendChild(b1); btns.appendChild(b2);
+        root.appendChild(head); root.appendChild(grid); root.appendChild(wp.el); root.appendChild(btns);
+        root.appendChild(el('div', 'mp-s', "Rasm uchun Gorizontal 16:9 tavsiya etiladi. Matn va tugmalar o'zgarmaydi — faqat ustidagi rasm almashadi. Ko'pi bilan 6 ta saqlanadi."));
+        o.api('welcome_get').then(function (r) { paint(r && r.success !== false ? r : { lib: [] }); });
+        return { el: root, reload: function () { return o.api('welcome_get').then(paint); } };
     };
 })();
