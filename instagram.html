@@ -330,6 +330,15 @@ button{cursor:pointer;border:0;background:none}
     C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha soatdan keyin", fHrs]));
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Admin botga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
     var bs = h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
+      // token/secret yozilgan bo'lsa — avval ularni ulaymiz (oldin bu tugma faqat avtojavobni saqlardi va token yo'qolardi)
+      if (fTok.value.trim() || fSec.value.trim()) {
+        bs.disabled = true; bs.textContent = '⏳ Tekshirilmoqda…';
+        var c = await post('/api/ig/connect', { token: fTok.value.trim(), secret: fSec.value.trim() });
+        bs.disabled = false; bs.textContent = '💾 Saqlash';
+        if (!c.success) { toast('❌ ' + (c.error || 'Token saqlanmadi')); return; }
+        st = c; paintTop(); paintList(); fTok.value = ''; fSec.value = '';
+        toast('✅ Ulandi: @' + (c.account || '?'));
+      }
       var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_hours: +fHrs.value || 12 });
       if (j.success) { st.conf = j.conf; toast('✅ Saqlandi'); closeSettings(); } else toast('❌ ' + (j.error || 'Xatolik'));
     } });
