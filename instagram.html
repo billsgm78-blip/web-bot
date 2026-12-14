@@ -114,6 +114,7 @@ button{cursor:pointer;border:0;background:none}
 .btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .copy{display:flex;gap:8px;align-items:center;margin-top:6px}
 .copy code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px}
+  .copy code.wrap{white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.45}
 .steps{counter-reset:s;margin:4px 0 16px;display:grid;gap:9px}
 .steps li{list-style:none;counter-increment:s;display:flex;gap:10px;font-size:13.5px;color:#cfcfe0}
 .steps li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--ig);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
@@ -147,6 +148,7 @@ button{cursor:pointer;border:0;background:none}
     <div class="sp"></div>
     <span class="pill" id="st-pill"><i></i><span id="st-t">Ulanmagan</span></span>
     <button class="ibtn" id="b-sync" title="Instagram'dagi chatlarni tortish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="ibtn" id="b-bio" title="AI bilan bio yozish" style="font-size:17px">✨</button>
     <button class="ibtn" id="b-set" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <div class="main">
@@ -293,10 +295,38 @@ button{cursor:pointer;border:0;background:none}
 
   // ---------- sozlamalar: ulash + avtojavob ----------
   $('b-set').onclick = openSettings;
+  $('b-bio').onclick = openBio;
   $('sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSettings(); });
   function closeSettings() { $('sheet').classList.remove('open'); }
   function copyBox(v) {
     return h('div', { class: 'copy' }, [h('code', { text: v }), h('button', { class: 'btn ghost', style: 'padding:9px 12px', text: 'Nusxa', onclick: function () { navigator.clipboard && navigator.clipboard.writeText(v); toast('📋 Nusxalandi'); } })]);
+  }
+  // ---------- ✨ AI bio: Instagram API bio'ni o'zgartirishga ruxsat bermaydi — variant + nusxa + Instagram'ni ochish ----------
+  function openBio() {
+    if (!st) return; var C = $('card'); C.innerHTML = '';
+    C.appendChild(h('h3', { text: '✨ Profil bio — AI' }));
+    if (!st.connected) { C.appendChild(h('p', { class: 'sub', text: "Avval ⚙️ orqali Instagram'ni ulang." })); C.appendChild(h('div', { class: 'btns' }, [h('button', { class: 'btn ghost', text: 'Yopish', onclick: closeSettings })])); $('sheet').classList.add('open'); return; }
+    C.appendChild(h('p', { class: 'sub', text: "AI 5 ta jiddiy variant yozadi. Yoqqanini nusxalab, Instagram → Profilni tahrirlash → Bio'ga qo'yasiz (Instagram API bio'ni o'zi o'zgartirishga ruxsat bermaydi)." }));
+    var fH = h('input', { placeholder: "Nimaga urg'u bersin? (ixtiyoriy) — masalan: dasturchi, 17 yosh, Toshkent", autocomplete: 'off' });
+    C.appendChild(h('label', { class: 'fld' }, ["Istak", fH]));
+    var out = h('div', {});
+    var bg = h('button', { class: 'btn', text: '✨ Variantlar yaratish', onclick: async function () {
+      bg.disabled = true; bg.textContent = '⏳ AI yozmoqda…'; out.innerHTML = '';
+      var j; try { j = await post('/api/ig/bio', { hint: fH.value }); } catch (e) { j = { error: 'Tarmoq xatosi' }; }
+      bg.disabled = false; bg.textContent = '🔄 Boshqa variantlar';
+      if (!j || !j.success) { toast('❌ ' + ((j && j.error) || 'Xatolik')); return; }
+      if (j.current) out.appendChild(h('div', { class: 'fld' }, ['Hozirgi bio', h('div', { class: 'copy' }, [h('code', { class: 'wrap', text: j.current })])]));
+      (j.bios || []).forEach(function (b, i) {
+        var cb = copyBox(b), cd = cb.querySelector('code');
+        if (cd) cd.classList.add('wrap');
+        out.appendChild(h('div', { class: 'fld' }, [(i + 1) + '-variant · ' + [...b].length + '/150', cb]));
+      });
+      out.appendChild(h('a', { class: 'btn', href: 'https://www.instagram.com/accounts/edit/', target: '_blank', rel: 'noopener', text: "📸 Instagram'da bio'ni ochish", style: 'display:block;text-align:center;text-decoration:none;margin-top:6px' }));
+    } });
+    C.appendChild(h('div', { class: 'btns', style: 'margin:0 0 8px' }, [bg]));
+    C.appendChild(out);
+    C.appendChild(h('div', { class: 'btns' }, [h('button', { class: 'btn ghost', text: 'Yopish', onclick: closeSettings })]));
+    $('sheet').classList.add('open');
   }
   function sw(on) { var x = h('button', { class: 'sw' + (on ? ' on' : ''), type: 'button' }); x.onclick = function () { x.classList.toggle('on'); }; return x; }
   function openSettings() {
