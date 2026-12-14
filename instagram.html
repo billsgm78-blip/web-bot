@@ -379,8 +379,20 @@ button{cursor:pointer;border:0;background:none}
     if (!token) { gate('🔒 Kirish kerak', "Admin botda «📸 Instagram panelga kirish» tugmasini bosing yoki /instagram yozing."); return; }
     $('gate').style.display = 'none';
     await load(false);
-    poll = setInterval(function () { if (!document.hidden) { load(true).then(function () { if (cur && !busy) post('/api/ig/thread', { uid: cur }).then(function (j) {
-      if (j.success && (j.msgs || []).length !== ((curData && curData.msgs) || []).length) { curData = j; paintChat(true); } }).catch(function () {}); }); } }, 7000);
+    // jonli yangilanish: har 2 soniyada (bir so'rov tugamaguncha keyingisi yuborilmaydi), tab qaytganda — darhol
+    var inflight = false;
+    function tick() {
+      if (document.hidden || inflight) return;
+      inflight = true;
+      load(true).then(function () {
+        if (!cur || busy) return;
+        return post('/api/ig/thread', { uid: cur }).then(function (j) {
+          if (j.success && JSON.stringify(j.msgs || []) !== JSON.stringify((curData && curData.msgs) || [])) { curData = j; paintChat(true); }
+        });
+      }).catch(function () {}).then(function () { inflight = false; });
+    }
+    poll = setInterval(tick, 2000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   }
   start();
 })();
