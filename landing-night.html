@@ -124,6 +124,22 @@ header.stuck{border-color:var(--line)}
 .burger[aria-expanded="true"] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .logo .mark{transition:transform .5s cubic-bezier(.2,.9,.3,1.5)}.logo:hover .mark{transform:rotate(-8deg) scale(1.08)}
 
+/* ---------- hero orqa foni: aylanuvchi nur lentasi (video, cheksiz) ---------- */
+main{position:relative}
+.hero-bg{position:absolute;left:0;right:0;top:0;height:var(--hbh,100vh);z-index:0;overflow:hidden;pointer-events:none}
+.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.hero-bg.on video{opacity:.95}
+.hero-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,var(--ink) 0%,rgba(0,0,0,0) 46%),
+  linear-gradient(180deg,var(--ink) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 72%,var(--ink) 100%)}
+.wrap.hero{position:relative;z-index:1}
+html[data-theme="kun"] .hero-bg video,html[data-theme="tong"] .hero-bg video{filter:invert(1) hue-rotate(180deg) saturate(1.6);mix-blend-mode:multiply}
+html[data-theme="kun"] .hero-bg.on video,html[data-theme="tong"] .hero-bg.on video{opacity:.55}
+@media (max-width:860px){
+  .hero-bg::after{background:linear-gradient(180deg,var(--ink) 0%,rgba(0,0,0,.25) 30%,rgba(0,0,0,.25) 70%,var(--ink) 100%)}
+  .hero-bg.on video{opacity:.7}
+}
+@media (prefers-reduced-motion:reduce){.hero-bg{display:none}}
 /* ---------- hero ---------- */
 .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 88px}
 .hero h1{font-size:clamp(40px,6.2vw,72px);position:relative;display:inline-block}
@@ -416,6 +432,7 @@ html[data-theme="kun"] .phone,html[data-theme="tong"] .phone{--ink:#0a0e1a;--ink
 </header>
 
 <main>
+<div class="hero-bg" id="hero-bg" aria-hidden="true"><video muted loop playsinline autoplay preload="auto"></video></div>
 <div class="wrap hero">
   <div>
     <h1 class="hi"><span data-k="h1a">Savol bering.</span><br><span data-k="h1b">Javob</span> <span class="ul"><span data-k="h1c">oling.</span><svg class="draw" viewBox="0 0 200 20" preserveAspectRatio="none" fill="none" aria-hidden="true"><path style="--len:230" d="M3 12C40 3 70 17 105 9s60-6 92 3" stroke="#ff6a1a" stroke-width="5" stroke-linecap="round"/></svg></span>
@@ -928,5 +945,20 @@ onScroll();
 })();
 </script>
 <script src="/snow.js?v=8" defer></script>
+<script>
+/* Hero orqa foni: telefonga yengil vertikal video, kompyuterga keng; poster yo'q — faqat aylanayotganda ko'rinadi */
+(function(){
+  var bg=document.getElementById('hero-bg'),hero=document.querySelector('.wrap.hero');if(!bg||!hero)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){bg.remove();return}
+  var v=bg.querySelector('video');v.muted=true;v.defaultMuted=true;
+  v.src=(window.innerWidth<=860?'/video/hero-bg-m.mp4':'/video/hero-bg.mp4')+'?v=1';
+  v.addEventListener('playing',function(){bg.classList.add('on')});
+  var go=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};go();
+  function fit(){var h=hero.offsetTop+hero.offsetHeight+40;if(window.innerWidth<=860)h=Math.min(h,Math.round(window.innerHeight*1.05));bg.style.setProperty('--hbh',h+'px')}
+  fit();addEventListener('resize',fit);addEventListener('load',fit);
+  document.addEventListener('visibilitychange',function(){document.hidden?v.pause():go()});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){e[0].isIntersecting?go():v.pause()}).observe(bg);
+})();
+</script>
 </body>
 </html>
