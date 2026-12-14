@@ -3999,6 +3999,10 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     var TPL_BASE = [
         { t: '🎉 Yangi imkoniyat', subj: 'Bilols AI — yangi imkoniyat! 🎉', body: "Salom, {name}!\n\nBilols AI'da yangilik: endi [yangi funksiya] ham bor. Hoziroq sinab ko'ring — bilolsai.uz yoki @Bilolsai_bot.\n\nSavollar bo'lsa, yordam chatiga yozing.\nHurmat bilan, Bilols AI jamoasi" },
         { t: '🎟️ Chegirma / promo-kod', subj: 'Siz uchun chegirma — {name}! 🎟️', body: "Salom, {name}!\n\nFaqat shu hafta: promo-kod PROMO20 bilan hisobni to'ldirsangiz +20% bonus olasiz.\n\nKodni ilova yoki botdagi «Promo-kod» bo'limiga kiriting. Muddat cheklangan!\n\nBilols AI jamoasi" },
+        { t: '📸 Profil rasmi', subj: "{name}, profilingizga rasm qo'ying 📸", body: "Salom, {name}!\n\nYangilik: endi Bilols AI profilingizga o'z rasmingizni qo'ya olasiz 📸\n\n👉 Sozlamalar → Profil → «📷 Rasm qo'yish». Ilovada — menyudagi «Profil rasmi».\nRasm xavfsiz saqlanadi: ichidagi joylashuv (GPS) ma'lumoti o'chiriladi.\n\nBilols AI jamoasi",
+          all: { subj: "Bilols AI — profil rasmi qo'shildi 📸", body: "Yangilik: endi Bilols AI profilingizga o'z rasmingizni qo'ya olasiz 📸\n\n👉 Sozlamalar → Profil → «📷 Rasm qo'yish». Ilovada — menyudagi «Profil rasmi».\nRasm xavfsiz saqlanadi: ichidagi joylashuv (GPS) ma'lumoti o'chiriladi.\n\nBilols AI jamoasi" } },
+        { t: '🏆 Konkurs yangiligi', subj: "{name}, Bilols AI konkursi — pul sovrini! 🏆", body: "Salom, {name}!\n\nBilols AI konkursi davom etmoqda 🏆\n\n✅ Telegram kanalimizga obuna bo'ling\n✅ AI bilan ma'noli savollar yozing\n🎟 Do'stingizni taklif qiling — qo'shimcha imkoniyat\n\nG'olib tasodifiy tanlanadi va sovrin kartasiga tushadi.\n👉 kks.bilolsai.uz · shartlar: bilolsai.uz/shartlarkonkurs\n\nOmad!\nBilols AI jamoasi",
+          all: { subj: "Bilols AI konkursi — pul sovrini! 🏆", body: "Bilols AI konkursi davom etmoqda 🏆\n\n✅ Telegram kanalimizga obuna bo'ling\n✅ AI bilan ma'noli savollar yozing\n🎟 Do'stingizni taklif qiling — qo'shimcha imkoniyat\n\nG'olib tasodifiy tanlanadi va sovrin kartasiga tushadi.\n👉 kks.bilolsai.uz · shartlar: bilolsai.uz/shartlarkonkurs\n\nOmad!\nBilols AI jamoasi" } },
         { t: '🛠 Texnik ishlar', subj: 'Bilols AI — qisqa texnik tanaffus', body: "Salom, {name}!\n\nBugun [vaqt] dan [vaqt] gacha texnik ishlar olib boriladi — xizmat qisqa vaqt ishlamasligi mumkin. Balansingiz va ma'lumotlaringiz to'liq saqlanadi.\n\nNoqulaylik uchun uzr so'raymiz.\nBilols AI jamoasi" },
         { t: '⚠️ Aldash — ogohlantirish', subj: "{name}, konkursda qoidabuzarlik aniqlandi ⚠️", body: "Salom, {name}!\n\nTizimimiz hisobingizda konkurs qoidalarini chetlab o'tishga urinishni aniqladi: ma'nosiz yoki takroriy xabarlar.\n\nBu birinchi va oxirgi ogohlantirish. Yana takrorlansa, hisobingiz konkursdan chetlatiladi va barcha imkoniyatlaringiz bekor qilinadi.\n\nQoidalar: bilolsai.uz/shartlarkonkurs\nBilols AI jamoasi", all: { subj: "Konkurs: aldashga urinishlar aniqlandi ⚠️", body: "Diqqat, konkurs qatnashchilari!\n\nTizimimiz ayrim akkauntlarda qoidalarni chetlab o'tishga urinishlarni aniqladi: ma'nosiz va takroriy xabarlar.\n\nUlarga ogohlantirish yuborildi. Yana takrorlansa, bunday akkauntlar konkursdan chetlatiladi va barcha imkoniyatlari bekor qilinadi.\n\nHalol qatnashing — g'olib faqat halollar orasidan tanlanadi.\nQoidalar: bilolsai.uz/shartlarkonkurs\nBilols AI jamoasi" } },
         { t: '🚫 Konkursdan chetlatildi', subj: "{name}, siz konkursdan chetlatildingiz 🚫", body: "Salom, {name}!\n\nKonkurs qoidalarini bir necha marta buzganingiz sababli hisobingiz konkursdan chetlatildi. To'plangan xabarlar va imkoniyatlar bekor qilindi, g'olib tanlashda ishtirok etmaysiz.\n\nQaror xato deb hisoblasangiz, 3 kun ichida support.bilolsai.uz orqali yozing.\nBilols AI jamoasi", all: { subj: "Konkurs: qoidabuzarlar chetlatildi 🚫", body: "Konkurs qatnashchilari diqqatiga!\n\nQoidalarni bir necha marta buzgan qatnashchilar konkursdan chetlatildi. Ularning xabarlari va imkoniyatlari bekor qilindi, g'olib tanlashda ishtirok etmaydi.\n\nTekshiruv har kuni davom etadi. Halol qatnashayotganlar uchun bu yaxshi yangilik: g'alaba imkoniyatingiz oshdi 💪\n\nQaror xato deb hisoblasangiz: support.bilolsai.uz\nBilols AI jamoasi" } },
@@ -4010,6 +4014,77 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     ];
     function tplLoad() { try { return JSON.parse(localStorage.getItem('bc_tpl') || '[]'); } catch (e) { return []; } }
     function tplSave(a) { try { localStorage.setItem('bc_tpl', JSON.stringify(a)); } catch (e) {} }
+    // ✨ Funksiya e'lonlari — ro'yxat O'ZI yig'iladi: tayyor ro'yxat + landing'dagi imkoniyatlar + konkurs (jonli sozlama)
+    var FEATS = [
+        { t: "📸 Profil rasmi", d: "endi profilingizga o'z rasmingizni qo'ya olasiz", how: "Sozlamalar → Profil → «📷 Rasm qo'yish»" },
+        { t: "🌗 Kun · Tong · Tun", d: "sayt uchun uchta ko'rinish: yorug' Kun, iliq Tong va to'q Tun", how: "Sozlamalar → Ilova → Ko'rinish" },
+        { t: "🌙 GPT-6 Luna", d: "obunachilar uchun yangi model — GPT-6 Luna, juda katta xotira bilan", how: "Chatda model nomini bosing → «🌙 GPT-6 Luna»" },
+        { t: "💬 Yordam chati", d: "admin bilan to'g'ridan-to'g'ri yozishma — hisobsiz ham ishlaydi", how: "support.bilolsai.uz" },
+        { t: "🏆 Konkurs", kks: true },
+        { t: "🎁 Kunlik bonus", d: "har kuni bepul bonus", how: "Botda /bonus yoki saytdagi «Bonus» tugmasi" }
+    ];
+    var featCache = null;
+    async function featList() {
+        if (featCache) return featCache;
+        var out = FEATS.map(function (f) { return Object.assign({}, f); });
+        var low = function (x) { return String(x || '').replace(/[^\wʻ'ʼЀ-ӿ ]/g, '').trim().toLowerCase(); };
+        try {   // landing'dagi «Imkoniyatlar» bo'limidan — yangi funksiya qo'shilsa, bu yerga o'zi tushadi
+            var html = await (await fetch('/landing-night.html', { cache: 'no-store' })).text();
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            doc.querySelectorAll('#imkoniyatlar h3').forEach(function (h3) {
+                var name = h3.textContent.trim(), p = h3.nextElementSibling;
+                if (!name || out.some(function (f) { return low(f.t).indexOf(low(name)) >= 0; })) return;
+                out.push({ t: '✨ ' + name, d: (p && p.tagName === 'P' ? p.textContent.trim().replace(/\.$/, '') : name).replace(/^./, function (c) { return c.toLowerCase(); }), how: 'bilolsai.uz' });
+            });
+        } catch (e) {}
+        try {   // konkurs — sovrin va shart jonli sozlamadan
+            var k = await admin('kks_get'), c = (k && k.conf) || {};
+            out.forEach(function (f) {
+                if (!f.kks) return;
+                f.d = 'konkurs: ' + (c.prize ? money(c.prize) + " so'm pul sovrini" : 'pul sovrini') + "! Shartlar oddiy — kanalga obuna bo'ling va AI bilan " + (c.need || 20) + ' ta ma\'noli xabar yozing';
+                f.how = 'kks.bilolsai.uz · shartlar: bilolsai.uz/shartlarkonkurs';
+                f.on = !!k.active;
+            });
+        } catch (e) {}
+        featCache = out; return out;
+    }
+    function featTpl(f) {
+        var line = f.d.replace(/^./, function (c) { return c.toUpperCase(); }), go = f.kks ? 'Qatnashing — omad! 🍀' : "Sinab ko'ring!";
+        return {
+            t: f.t, subj: 'Bilols AI — yangilik: ' + f.t.replace(/^\S+\s/, '') + ' 🎉',
+            body: "Salom, {name}!\n\nBilols AI'da yangilik 🎉\n" + f.t + ' — ' + f.d + '.\n\n👉 Qayerda: ' + f.how + "\n\nSinab ko'ring va fikringizni yozing — yordam chatida javob beramiz.\nHurmat bilan, Bilols AI jamoasi",
+            all: { subj: 'Bilols AI — yangilik: ' + f.t.replace(/^\S+\s/, '') + ' 🎉', body: "Bilols AI'da yangilik 🎉\n\n" + f.t + '\n' + line + '.\n\n👉 Qayerda: ' + f.how + '\n\n' + go + '\nBilols AI jamoasi' }
+        };
+    }
+    function pollTpl(list) {
+        var nums = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
+        var rows = list.slice(0, 9).map(function (f, i) { return nums[i] + ' ' + f.t.replace(/^\S+\s/, ''); }).join('\n');
+        var body = "Bilols AI'da qaysi funksiyadan ko'proq foydalanasiz? 🤔\n\n" + rows + '\n\nRaqamni yordam chatiga yozing: support.bilolsai.uz — eng ko\'p tanlanganini yanada yaxshilaymiz 💙\nBilols AI jamoasi';
+        return { t: '🗳 Qaysi funksiyani tanlaysiz?', subj: "Bilols AI — qaysi funksiya sizga yoqadi? 🗳", body: 'Salom, {name}!\n\n' + body, all: { subj: "Bilols AI — qaysi funksiya sizga yoqadi? 🗳", body: body } };
+    }
+    // «✨ Yangi funksiya…» — ro'yxatdan bittasini (yoki so'rovnomani) tanlash oynasi
+    function featPicker(onPick) {
+        return new Promise(async function (resolve) {
+            var card = $('m-card'); card.innerHTML = '';
+            card.appendChild(h('h3', { text: '✨ Qaysi funksiyani e\'lon qilasiz?' }));
+            var info = h('p', { text: '⏳ Funksiyalar qidirilmoqda…' }); card.appendChild(info);
+            var close = function () { $('modal').classList.remove('open'); resolve(); };
+            var list = h('div', { style: 'display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin:6px 0 12px' });
+            card.appendChild(list);
+            card.appendChild(h('div', { class: 'm-btns' }, [h('button', { class: 'btn ghost', text: 'Bekor', onclick: close })]));
+            $('modal').classList.add('open');
+            var fs = await featList();
+            info.textContent = 'Topildi: ' + fs.length + " ta funksiya. Bittasini bosing — e'lon matni o'zi yoziladi.";
+            fs.forEach(function (f) {
+                list.appendChild(h('button', { class: 'act', type: 'button', style: 'text-align:left;padding:10px 12px;font-size:13px', onclick: function () { onPick(featTpl(f)); close(); } }, [
+                    h('b', { text: f.t + (f.kks ? (f.on ? ' · 🟢 faol' : ' · ⚪ o\'chiq') : '') }), h('div', { style: 'opacity:.7;font-size:12px;margin-top:2px', text: f.d })
+                ]));
+            });
+            list.appendChild(h('button', { class: 'act', type: 'button', style: 'text-align:left;padding:10px 12px;font-size:13px;border-style:dashed', onclick: function () { onPick(pollTpl(fs)); close(); } }, [
+                h('b', { text: '🗳 So\'rovnoma: «Qaysi funksiyani tanlaysiz?»' }), h('div', { style: 'opacity:.7;font-size:12px;margin-top:2px', text: 'Hamma funksiyalar raqamlab yoziladi — odamlar raqam bilan javob beradi' })
+            ]));
+        });
+    }
     // onPick(tpl) — tanlanganda; getCur() — {subj, body} — «saqlash» uchun joriy matn
     function tplBar(onPick, getCur) {
         var box = h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' });
@@ -4024,6 +4099,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 } }));
                 box.appendChild(b);
             });
+            box.insertBefore(h('button', { class: 'act', type: 'button', style: 'padding:7px 11px;font-size:12.5px;border-color:var(--acc,#3b82f6);font-weight:700', text: '✨ Yangi funksiya…', onclick: function () { featPicker(function (tp) { onPick(tp); toast('📋 Shablon: ' + tp.t); }); } }), box.firstChild);
             box.appendChild(h('button', { class: 'act', type: 'button', style: 'padding:7px 11px;font-size:12.5px;border-style:dashed', text: '💾 Joriy matnni saqlash', onclick: async function () {
                 var c = getCur(); if (!c.body.trim()) { toast("Avval matn yozing"); return; }
                 var r = await dialog({ title: 'Shablon sifatida saqlash', fields: [{ label: 'Shablon nomi', placeholder: 'Masalan: Haftalik yangilik' }], ok: 'Saqlash' });
