@@ -329,10 +329,10 @@ button{cursor:pointer;border:0;background:none}
 
     var sAuto = sw(cf.auto_on), sNot = sw(cf.notify);
     var fTxt = h('textarea', {}); fTxt.value = cf.auto_text || '';
-    var fHrs = h('input', { type: 'number', min: 1, max: 168, value: cf.auto_hours || 12 });
+    var fHrs = h('input', { type: 'number', min: 1, max: 10080, value: cf.auto_min || ((cf.auto_hours || 12) * 60) });
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🤖 Avtojavob' }), h('small', { text: 'Kimdir yozsa — pastdagi matn darhol ketadi' })]), sAuto]));
     C.appendChild(h('label', { class: 'fld' }, ['Avtojavob matni', fTxt]));
-    C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha soatdan keyin", fHrs]));
+    C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha daqiqadan keyin (5 = 5 daqiqa, 60 = 1 soat)", fHrs]));
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Admin botga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
     var bs = h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
       // token/secret yozilgan bo'lsa — avval ularni ulaymiz (oldin bu tugma faqat avtojavobni saqlardi va token yo'qolardi)
@@ -345,7 +345,7 @@ button{cursor:pointer;border:0;background:none}
         st = c; paintTop(); paintList(); fTok.value = ''; fSec.value = '';
         toast('✅ Ulandi: @' + (c.account || '?'));
       }
-      var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_hours: +fHrs.value || 12 });
+      var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_min: +fHrs.value || 5 });
       if (j.success) { st.conf = j.conf; toast('✅ Saqlandi'); closeSettings(); } else toast('❌ ' + (j.error || 'Xatolik'));
     } });
     var row = [h('button', { class: 'btn ghost', text: 'Yopish', onclick: closeSettings }), bs];
