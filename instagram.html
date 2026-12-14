@@ -301,17 +301,17 @@ button{cursor:pointer;border:0;background:none}
     C.appendChild(h('p', { class: 'sub', text: st.connected ? 'Ulangan: @' + (st.account || '?') : "Akkaunt professional (Creator yoki Business) bo'lishi kerak." }));
     if (!st.connected || !st.has_secret) {
       C.appendChild(h('ol', { class: 'steps' }, [
-        h('li', {}, ['developers.facebook.com → My Apps → Create app → «Other» → «Business» turi.']),
-        h('li', {}, ["Ilovaga «Instagram» mahsulotini qo'shing → «API setup with Instagram login»."]),
-        h('li', {}, ["«Generate access tokens» → Instagram akkauntingizni qo'shing → tokenni nusxalab, pastga qo'ying."]),
-        h('li', {}, ["«App settings → Basic» dagi Instagram App Secret'ni pastga qo'ying."]),
+        h('li', {}, ["developers.facebook.com → Create app → «Manage messaging & content on Instagram» → biznes-portfolio ulang."]),
+        h('li', {}, ["Use cases → Instagram → «API setup with Unified login» → «Create new configuration» → «Use this configuration»."]),
+        h('li', {}, ["«Generate access tokens» → akkauntingizni Instagram tester qiling → «Generate token» → tokenni pastga qo'ying."]),
+        h('li', {}, ["«App settings → Basic» → «App Secret» (Секрет приложения) → «Show» → pastga qo'ying."]),
         h('li', {}, ["«Configure webhooks»: Callback URL va Verify token — pastdagilarni nusxalang, keyin «messages» maydoniga obuna bo'ling."])
       ]));
     }
-    var fTok = h('input', { type: 'password', placeholder: st.connected ? '•••• (o\'zgartirish uchun yangisini qo\'ying)' : 'IGAA…', autocomplete: 'off' });
+    var fTok = h('input', { type: 'password', placeholder: st.connected ? '•••• (o\'zgartirish uchun yangisini qo\'ying)' : 'Token (EAA… yoki IGAA…)', autocomplete: 'off' });
     var fSec = h('input', { type: 'password', placeholder: st.has_secret ? '•••• (saqlangan)' : 'App Secret', autocomplete: 'off' });
     C.appendChild(h('label', { class: 'fld' }, ['Access token', fTok]));
-    C.appendChild(h('label', { class: 'fld' }, ['Instagram App Secret', fSec]));
+    C.appendChild(h('label', { class: 'fld' }, ['App Secret', fSec]));
     C.appendChild(h('div', { class: 'fld' }, ['Webhook Callback URL', copyBox(st.webhook_url)]));
     C.appendChild(h('div', { class: 'fld' }, ['Webhook Verify token', copyBox(st.verify_token)]));
     var bc = h('button', { class: 'btn', text: st.connected ? '💾 Kalitlarni yangilash' : '🔗 Ulash', onclick: async function () {
