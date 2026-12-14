@@ -316,6 +316,7 @@ button{cursor:pointer;border:0;background:none}
     C.appendChild(h('div', { class: 'fld' }, ['Webhook Verify token', copyBox(st.verify_token)]));
     var bc = h('button', { class: 'btn', text: st.connected ? '💾 Kalitlarni yangilash' : '🔗 Ulash', onclick: async function () {
       if (!fTok.value.trim() && !fSec.value.trim()) { toast('Token yoki App Secret kiriting'); return; }
+      var tc = tokCheck(fTok.value); if (tc.err) { toast('❌ ' + tc.err); return; } fTok.value = tc.v;
       bc.disabled = true; bc.textContent = '⏳ Tekshirilmoqda…';
       try { var j = await post('/api/ig/connect', { token: fTok.value.trim(), secret: fSec.value.trim() });
         if (j.success) { st = j; paintTop(); paintList(); toast('✅ Ulandi: @' + (j.account || '?')); openSettings(); } else { toast('❌ ' + (j.error || 'Xatolik')); bc.disabled = false; bc.textContent = '🔗 Ulash'; } } catch (e) {}
@@ -332,6 +333,7 @@ button{cursor:pointer;border:0;background:none}
     var bs = h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
       // token/secret yozilgan bo'lsa — avval ularni ulaymiz (oldin bu tugma faqat avtojavobni saqlardi va token yo'qolardi)
       if (fTok.value.trim() || fSec.value.trim()) {
+        var tc2 = tokCheck(fTok.value); if (tc2.err) { toast('❌ ' + tc2.err); return; } fTok.value = tc2.v;
         bs.disabled = true; bs.textContent = '⏳ Tekshirilmoqda…';
         var c = await post('/api/ig/connect', { token: fTok.value.trim(), secret: fSec.value.trim() });
         bs.disabled = false; bs.textContent = '💾 Saqlash';
@@ -351,6 +353,13 @@ button{cursor:pointer;border:0;background:none}
     $('sheet').classList.add('open');
   }
 
+  function tokCheck(v) {   // token emas narsa qo'yilsa — serverga yubormay, aniq sababini aytamiz
+    v = (v || '').replace(/[\s"'«»]/g, '');
+    if (!v) return { v: '' };
+    if (!/^(EAA|IGAA|IGQ)/.test(v) || v.length < 60)
+      return { err: "Bu token emas: " + v.length + " ta belgi, «" + v.slice(0, 4) + "…» bilan boshlanadi. Token EAA… bilan boshlanadi va 150+ belgi bo'ladi." };
+    return { v: v };
+  }
   // ---------- kirish: Control sessiyasi yoki admin botdagi bir martalik havola ----------
   async function start() {
     var tg = (location.hash.match(/[#&]tg=([A-Za-z0-9_-]{20,80})/) || [])[1];
