@@ -360,11 +360,11 @@ button{cursor:pointer;border:0;background:none}
     var sAuto = sw(cf.auto_on), sNot = sw(cf.notify);
     var fTxt = h('textarea', {}); fTxt.value = cf.auto_text || '';
     var fHrs = h('input', { type: 'number', min: 1, max: 10080, value: cf.auto_min || ((cf.auto_hours || 12) * 60) });
-    C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🤖 Avtojavob' }), h('small', { text: 'Kimdir yozsa — pastdagi matn darhol ketadi' })]), sAuto]));
+    C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🤖 Avtojavob' }), h('small', { text: "Kimdir yozsa — siz kutilgan vaqtda javob bermasangiz, pastdagi matn ketadi" })]), sAuto]));
     C.appendChild(h('label', { class: 'fld' }, ['Avtojavob matni', fTxt]));
     C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha daqiqadan keyin (5 = 5 daqiqa, 60 = 1 soat)", fHrs]));
     var fBusy = h('input', { type: 'number', min: 0, max: 1440, value: cf.busy_min == null ? 2 : cf.busy_min });
-    C.appendChild(h('label', { class: 'fld' }, ["O'zim yozishib turgan bo'lsam — shuncha daqiqa kutsin, javob bermasam avtojavob ketsin (0 = darhol)", fBusy]));
+    C.appendChild(h('label', { class: 'fld' }, ["Avtojavob necha daqiqa kutsin — shu vaqtda o'zim javob bersam, ketmaydi (0 = darhol)", fBusy]));
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Telegram\'ga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
     // ---- alohida Instagram Telegram boti ----
     C.appendChild(h('h4', { text: '🤖 Alohida Instagram boti', style: 'margin:18px 0 4px' }));
