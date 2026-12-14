@@ -365,7 +365,29 @@ button{cursor:pointer;border:0;background:none}
     C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha daqiqadan keyin (5 = 5 daqiqa, 60 = 1 soat)", fHrs]));
     var fBusy = h('input', { type: 'number', min: 0, max: 1440, value: cf.busy_min == null ? 10 : cf.busy_min });
     C.appendChild(h('label', { class: 'fld' }, ["O'zim yozishib turgan bo'lsam — avtojavob jim tursin, necha daqiqa (0 = o'chiq)", fBusy]));
-    C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Admin botga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
+    C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Telegram\'ga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
+    // ---- alohida Instagram Telegram boti ----
+    C.appendChild(h('h4', { text: '🤖 Alohida Instagram boti', style: 'margin:18px 0 4px' }));
+    C.appendChild(h('p', { class: 'sub', text: st.tgbot
+      ? ('Ulangan: @' + st.tgbot + " — Instagram xabarlari shu botga keladi. Botni oching va /start bosing.")
+      : "Instagram xabarlari admin botga aralashmasin desangiz: @BotFather → /newbot → bergan tokenni shu yerga qo'ying." }));
+    var fBot = h('input', { type: 'password', placeholder: st.tgbot ? '•••• (almashtirish uchun yangisini qo\'ying)' : '123456789:AA… (BotFather tokeni)', autocomplete: 'off' });
+    C.appendChild(h('label', { class: 'fld' }, ['Bot tokeni', fBot]));
+    var bBot = h('button', { class: 'btn', text: '🔗 Botni ulash', onclick: async function () {
+      var v = fBot.value.replace(/\s+/g, '');
+      if (!/^\d{6,12}:[A-Za-z0-9_-]{30,60}$/.test(v)) { toast("❌ Bu bot tokeniga o'xshamaydi: 123456789:AA… bo'lishi kerak"); return; }
+      bBot.disabled = true; bBot.textContent = '⏳ Ulanmoqda…';
+      var j = await post('/api/ig/tgbot', { tg_token: v });
+      bBot.disabled = false; bBot.textContent = '🔗 Botni ulash';
+      if (j && j.success) { st = j; fBot.value = ''; toast('✅ Ulandi: @' + j.tgbot + ' — botni oching va /start bosing'); openSettings(); }
+      else toast('❌ ' + ((j && j.error) || 'Xato'));
+    } });
+    var btnsBot = [bBot];
+    if (st.tgbot && !st.tgbot_env) btnsBot.push(h('button', { class: 'btn ghost', text: "O'chirish", onclick: async function () {
+      var j = await post('/api/ig/tgbot', { off: true });
+      if (j && j.success) { st = j; toast('Xabarlar yana admin botga keladi'); openSettings(); }
+    } }));
+    C.appendChild(h('div', { class: 'btns' }, btnsBot));
     var bs = h('button', { class: 'btn', text: '💾 Saqlash', onclick: async function () {
       // token/secret yozilgan bo'lsa — avval ularni ulaymiz (oldin bu tugma faqat avtojavobni saqlardi va token yo'qolardi)
       if (fTok.value.trim() || fSec.value.trim()) {
