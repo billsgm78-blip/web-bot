@@ -74,6 +74,8 @@ button{cursor:pointer;border:0;background:none}
 .msg.in{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
 .msg.out,.msg.auto{align-self:flex-end;background:linear-gradient(135deg,#7b3fe4,#d62976);border-bottom-right-radius:6px}
 .msg.auto{background:linear-gradient(135deg,#3b3b58,#4b3f6a)}
+.msg.del{opacity:.75;outline:1.5px dashed #ef4444;outline-offset:2px}
+.msg .dtag{display:block;font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:3px}
 .msg .ts{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
 .msg .tag{font-size:11px;opacity:.8;display:block;margin-bottom:2px}
 .day{align-self:center;font-size:11.5px;color:var(--mute);margin:10px 0 4px}
@@ -221,7 +223,7 @@ button{cursor:pointer;border:0;background:none}
     cs.forEach(function (c, i) {
       var b = h('button', { class: 'chat' + (cur === c.id ? ' act' : '') + (c.unread ? ' unr' : ''), style: 'animation-delay:' + Math.min(i, 12) * 25 + 'ms', onclick: function () { openChat(c.id); } }, [
         h('div', { class: 'av' }, [h('span', { text: ini(c) })]),
-        h('div', { class: 't' }, [h('b', { text: who(c) }), h('p', { text: (c.last_dir === 'in' ? '' : (c.last_dir === 'auto' ? '🤖 ' : 'Siz: ')) + (c.last_text || '📎') })]),
+        h('div', { class: 't' }, [h('b', { text: who(c) }), h('p', { text: (c.last_dir === 'in' ? '' : (c.last_dir === 'auto' ? '🤖 ' : 'Siz: ')) + (c.last_text || c.last_att || '📎') })]),
         h('div', { class: 'm' }, [h('span', { text: ago(c.last_ts) }), c.unread ? h('span', { class: 'badge', text: String(c.unread) }) : null])
       ]);
       L.appendChild(b);
@@ -246,8 +248,10 @@ button{cursor:pointer;border:0;background:none}
     var M = h('div', { class: 'msgs' }), last = '';
     (curData.msgs || []).forEach(function (m) {
       var d = day(m.ts); if (d !== last) { M.appendChild(h('div', { class: 'day', text: d })); last = d; }
-      M.appendChild(h('div', { class: 'msg ' + m.dir }, [m.dir === 'auto' ? h('span', { class: 'tag', text: '🤖 Avtojavob' }) : null,
-        (m.text || (m.att ? '📎 ' + m.att : '')), h('span', { class: 'ts', text: hm(m.ts) })]));
+      M.appendChild(h('div', { class: 'msg ' + m.dir + (m.deleted ? ' del' : '') }, [
+        m.deleted ? h('span', { class: 'dtag', text: "🗑 O'chirilgan · " + hm(m.deleted) }) : null,
+        m.dir === 'auto' ? h('span', { class: 'tag', text: '🤖 Avtojavob' }) : null,
+        (m.text ? m.text + (m.att ? '\n' + m.att : '') : (m.att || '📎')), h('span', { class: 'ts', text: hm(m.ts) })]));
     });
     P.appendChild(M);
     if (!curData.can_reply) P.appendChild(h('div', { class: 'lock', text: "⏳ Bu odam 24 soatdan beri yozmagan — Instagram javob yuborishga ruxsat bermaydi. U yozsa, darhol javob bera olasiz." }));
