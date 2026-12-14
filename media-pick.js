@@ -169,25 +169,30 @@
             return { url: c.toDataURL('image/jpeg', q || 0.88), w: c.width, h: c.height };
         }
 
+        // Matn yozilganda faqat izoh yangilanadi — rasm/video har harfda qayta yuklanmasin (sahifa qotardi)
+        var lastKey = '', capEl = null;
         function render() {
             var has = !!state.file;
             row.classList.toggle('mp-hide', !has);
             if (preBtn) preBtn.classList.toggle('on', !!(state.file && state.file.preset));
             if (opt.onChange) { try { opt.onChange(has); } catch (e) { } }
             drop.querySelector('.mp-t').textContent = has ? 'Boshqa rasm tanlash' : (opt.title || "Rasm qo'shish");
-            if (!has) return;
-            bub.innerHTML = '';
-            var media;
-            if (state.file.preset) media = mediaEl(state.url);
-            else if (state.file.type === 'video/mp4') { media = el('video'); media.src = state.url; media.autoplay = true; media.loop = true; media.muted = true; media.playsInline = true; }
-            else { media = el('img'); media.alt = ''; media.src = state.anim ? state.url : canvasURL(700, 0.8).url; }
-            bub.appendChild(media);
+            if (!has) { lastKey = ''; capEl = null; return; }
+            var key = (state.file.preset ? 'p|' : 'f|') + state.url + '|' + (state.img && !state.anim ? JSON.stringify(cropBox()) : '');
+            if (key !== lastKey || !bub.firstChild) {
+                bub.innerHTML = ''; capEl = null;
+                var media;
+                if (state.file.preset) media = mediaEl(state.url);
+                else if (state.file.type === 'video/mp4') { media = el('video'); media.src = state.url; media.autoplay = true; media.loop = true; media.muted = true; media.playsInline = true; }
+                else { media = el('img'); media.alt = ''; media.src = state.anim ? state.url : canvasURL(700, 0.8).url; }
+                bub.appendChild(media);
+                lastKey = key;
+            }
             var capTxt = typeof opt.caption === 'function' ? opt.caption() : '';
             if (opt.head || capTxt) {
-                var cap = el('div', 'mp-cap');
-                cap.innerHTML = (opt.head ? '<b>📢 ' + esc(opt.head) + ' dan xabar</b>' : '') + esc(capTxt || '…') + (opt.head ? '<em>— ' + esc(opt.head) + ', Bilols AI</em>' : '');
-                bub.appendChild(cap);
-            }
+                if (!capEl) { capEl = el('div', 'mp-cap'); bub.appendChild(capEl); }
+                capEl.innerHTML = (opt.head ? '<b>📢 ' + esc(opt.head) + ' dan xabar</b>' : '') + esc(capTxt || '…') + (opt.head ? '<em>— ' + esc(opt.head) + ', Bilols AI</em>' : '');
+            } else if (capEl) { capEl.remove(); capEl = null; }
             var dims = state.img ? cropBox() : null;
             meta.innerHTML = '';
             var kind = state.file.preset ? '🎬 ' + (opt.preset.label || 'Start animatsiyasi') : state.anim ? (state.file.type === 'video/mp4' ? '🎬 Video (ovozsiz, takrorlanadi)' : '🎞 GIF animatsiya') : '🖼 Rasm';
