@@ -126,18 +126,20 @@ header.stuck{border-color:var(--line)}
 
 /* ---------- hero orqa foni: aylanuvchi nur lentasi (video, cheksiz) ---------- */
 main{position:relative}
-.hero-bg{position:absolute;left:0;right:0;top:0;height:var(--hbh,100vh);z-index:0;overflow:hidden;pointer-events:none}
-.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.hero-bg.on video{opacity:.95}
-.hero-bg::after{content:"";position:absolute;inset:0;background:
+.hero-bg{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;--sp:0}
+main>*,footer{position:relative;z-index:1}
+.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;transform:translate3d(0,calc(var(--sp)*-6%),0) scale(calc(1 + var(--sp)*.12));will-change:transform}
+.hero-bg.on video{opacity:calc(.95 - var(--sp)*.5);transition:opacity 1.2s ease,filter .3s}
+.hero-bg::after{content:"";position:absolute;inset:0;opacity:calc(1 - var(--sp));background:
   linear-gradient(90deg,var(--ink) 0%,rgba(0,0,0,0) 46%),
   linear-gradient(180deg,var(--ink) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 72%,var(--ink) 100%)}
+.hero-bg::before{content:"";position:absolute;inset:0;z-index:1;background:var(--ink);opacity:calc(var(--sp)*.35)}
 .wrap.hero{position:relative;z-index:1}
 html[data-theme="kun"] .hero-bg video,html[data-theme="tong"] .hero-bg video{filter:invert(1) hue-rotate(180deg) saturate(1.6);mix-blend-mode:multiply}
-html[data-theme="kun"] .hero-bg.on video,html[data-theme="tong"] .hero-bg.on video{opacity:.55}
+html[data-theme="kun"] .hero-bg.on video,html[data-theme="tong"] .hero-bg.on video{opacity:calc(.55 - var(--sp)*.25)}
 @media (max-width:860px){
   .hero-bg::after{background:linear-gradient(180deg,var(--ink) 0%,rgba(0,0,0,.25) 30%,rgba(0,0,0,.25) 70%,var(--ink) 100%)}
-  .hero-bg.on video{opacity:.7}
+  .hero-bg.on video{opacity:calc(.7 - var(--sp)*.3)}
 }
 @media (prefers-reduced-motion:reduce){.hero-bg{display:none}}
 /* ---------- hero ---------- */
@@ -954,10 +956,10 @@ onScroll();
   v.src=(window.innerWidth<=860?'/video/hero-bg-m.mp4':'/video/hero-bg.mp4')+'?v=1';
   v.addEventListener('playing',function(){bg.classList.add('on')});
   var go=function(){var p=v.play();if(p&&p.catch)p.catch(function(){})};go();
-  function fit(){var h=hero.offsetTop+hero.offsetHeight+40;if(window.innerWidth<=860)h=Math.min(h,Math.round(window.innerHeight*1.05));bg.style.setProperty('--hbh',h+'px')}
-  fit();addEventListener('resize',fit);addEventListener('load',fit);
+  // pastga surilganda: fon qoladi, sekin kattalashib, xiralashib, matn o'qilishi uchun to'qlashadi
+  var tick=false;function sp(){tick=false;var h=hero.offsetTop+hero.offsetHeight;var p=Math.max(0,Math.min(1,scrollY/(h||1)));bg.style.setProperty('--sp',p.toFixed(3))}
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(sp)}},{passive:true});addEventListener('resize',sp);sp();
   document.addEventListener('visibilitychange',function(){document.hidden?v.pause():go()});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){e[0].isIntersecting?go():v.pause()}).observe(bg);
 })();
 </script>
 </body>
