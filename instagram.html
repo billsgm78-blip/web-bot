@@ -363,8 +363,8 @@ button{cursor:pointer;border:0;background:none}
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🤖 Avtojavob' }), h('small', { text: 'Kimdir yozsa — pastdagi matn darhol ketadi' })]), sAuto]));
     C.appendChild(h('label', { class: 'fld' }, ['Avtojavob matni', fTxt]));
     C.appendChild(h('label', { class: 'fld' }, ["Bir odamga qayta yuborish — necha daqiqadan keyin (5 = 5 daqiqa, 60 = 1 soat)", fHrs]));
-    var fBusy = h('input', { type: 'number', min: 0, max: 1440, value: cf.busy_min == null ? 10 : cf.busy_min });
-    C.appendChild(h('label', { class: 'fld' }, ["O'zim yozishib turgan bo'lsam — avtojavob jim tursin, necha daqiqa (0 = o'chiq)", fBusy]));
+    var fBusy = h('input', { type: 'number', min: 0, max: 1440, value: cf.busy_min == null ? 2 : cf.busy_min });
+    C.appendChild(h('label', { class: 'fld' }, ["O'zim yozishib turgan bo'lsam — shuncha daqiqa kutsin, javob bermasam avtojavob ketsin (0 = darhol)", fBusy]));
     C.appendChild(h('div', { class: 'row' }, [h('div', {}, [h('b', { text: '🔔 Telegram\'ga xabar' }), h('small', { text: "Har yangi xabar Telegram'ga keladi, reply qilib javob berasiz" })]), sNot]));
     // ---- alohida Instagram Telegram boti ----
     C.appendChild(h('h4', { text: '🤖 Alohida Instagram boti', style: 'margin:18px 0 4px' }));
@@ -399,7 +399,7 @@ button{cursor:pointer;border:0;background:none}
         st = c; paintTop(); paintList(); fTok.value = ''; fSec.value = '';
         toast('✅ Ulandi: @' + (c.account || '?'));
       }
-      var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_min: +fHrs.value || 5, busy_min: fBusy.value === '' ? 10 : +fBusy.value });
+      var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_min: +fHrs.value || 5, busy_min: fBusy.value === '' ? 2 : +fBusy.value });
       if (j.success) { st.conf = j.conf; toast('✅ Saqlandi'); closeSettings(); } else toast('❌ ' + (j.error || 'Xatolik'));
     } });
     var row = [h('button', { class: 'btn ghost', text: 'Yopish', onclick: closeSettings }), bs];
