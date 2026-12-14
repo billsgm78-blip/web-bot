@@ -9060,8 +9060,18 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
                 b.style.display = ''; b.querySelector('.cg-kks-b').textContent = pz;
             }).catch(function () {});
         var hero = document.createElement('div'); hero.className = 'cg-hero cg-only'; hero.id = 'cg-hero';
-        hero.innerHTML = '<button type="button" class="cg-pill" id="cg-pill"></button>' + MARK() + '<h2 id="cg-title"></h2>';
+        hero.innerHTML = '<button type="button" class="cg-pill" id="cg-pill"></button>' + MARK() +
+            '<video class="cg-orbv" src="/img/orb.mp4?v=1" poster="/img/orb.jpg?v=1" muted loop playsinline autoplay preload="auto" aria-hidden="true"></video>' +
+            '<h2 id="cg-title"></h2>';
         cs.insertBefore(hero, bar);
+        (function () {   // aylanuvchi halqa (shar o'rniga): ovozsiz, cheksiz; harakat kamaytirilgan bo'lsa — to'xtab turadi
+            var v = hero.querySelector('.cg-orbv'); if (!v) return;
+            v.muted = true; v.defaultMuted = true;
+            var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (still) { v.removeAttribute('autoplay'); v.pause(); return; }
+            var p = v.play(); if (p && p.catch) p.catch(function () {});
+            document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else { var q = v.play(); if (q && q.catch) q.catch(function () {}); } });
+        })();
         function act(k) {
             var close = function () { var d = $('chats-drawer'); if (d && window.innerWidth < 992) d.classList.remove('open'); };
             if (k === 'gen') { close(); $('attach-gen') && $('attach-gen').click(); }
@@ -12931,7 +12941,7 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
     } catch (e) { console.error('email-script', e); }
 })();
 </script>
-<link rel="stylesheet" href="/neon-skin.css?v=2">
+<link rel="stylesheet" href="/neon-skin.css?v=3">
 <script>
 /* Konkurs: kks.bilolsai.uz dan «Saytda kirish» bosilgan bo'lsa — kirgandan keyin o'zi konkursga qaytaradi (30 daqiqa amal qiladi) */
 (function () {

@@ -65,6 +65,25 @@ html[data-design="premium"][data-nd] body .cg-hero .cg-mark {
     animation: ndOrb 6s ease-in-out infinite;
 }
 html[data-design="premium"][data-nd] body .cg-hero .cg-mark > * { display: none; }
+/* aylanuvchi nur halqasi (video) — shar o'rniga. Video bo'lmasa (eski kesh) shar qoladi */
+.cg-orbv { display: none; }
+html[data-design="premium"][data-nd] body .cg-hero:has(.cg-orbv) .cg-mark { display: none !important; }
+html[data-design="premium"][data-nd] body .cg-hero .cg-orbv {
+    display: block; width: 200px; height: 200px; margin: -30px 0 -24px; object-fit: cover; border-radius: 50%;
+    pointer-events: none; animation: ndOrb 6s ease-in-out infinite;
+    -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 71%); mask-image: radial-gradient(circle, #000 52%, transparent 71%);
+}
+/* qorong'i rejim: videoning qora foni sahifa bilan qo'shilib ketadi */
+html[data-design="premium"][data-nd][data-pm-dark] body .cg-hero .cg-orbv { mix-blend-mode: screen; }
+/* yorug' rejim (Kun / Tong): halqa to'q «oyna» ichida turadi */
+html[data-design="premium"][data-nd]:not([data-pm-dark]) body .cg-hero .cg-orbv {
+    width: 150px; height: 150px; margin: -4px 0 2px; -webkit-mask-image: none; mask-image: none;
+    box-shadow: 0 14px 40px rgba(59, 130, 246, .28), 0 0 0 1px rgba(15, 23, 42, .08);
+}
+@media (max-width: 600px) {
+    html[data-design="premium"][data-nd] body .cg-hero .cg-orbv { width: 172px; height: 172px; margin: -24px 0 -20px; }
+    html[data-design="premium"][data-nd]:not([data-pm-dark]) body .cg-hero .cg-orbv { width: 124px; height: 124px; margin: -2px 0 2px; }
+}
 @keyframes ndOrb { 50% { transform: translateY(-8px); } }
 html[data-design="premium"][data-nd] body .cg-hero h2::before {
     content: "XUSH KELIBSIZ"; display: block; margin-bottom: 8px;
@@ -253,7 +272,7 @@ html[data-nd][data-pm-dark] body.theme-light .hist-main small, html[data-nd][dat
 html[data-nd][data-pm-dark] body.theme-light .hist-item { border-color: var(--cg-line) !important; }
 
 /* ---------- yengil rejim (Android, kuchsiz telefon): harakat yo'q, nur joyida ---------- */
-html.lite[data-nd] body #chat-screen .input-bar::before, html.lite[data-nd] body .cg-hero .cg-mark { animation: none !important; }
+html.lite[data-nd] body #chat-screen .input-bar::before, html.lite[data-nd] body .cg-hero .cg-mark, html.lite[data-nd] body .cg-hero .cg-orbv { animation: none !important; }
 html.lite[data-nd] body #chat-screen .input-bar::before { filter: blur(14px); opacity: .55; }
 @media (prefers-reduced-motion: reduce) {
     html[data-nd] body #chat-screen .input-bar::before, html[data-nd] body .cg-hero .cg-mark { animation: none !important; }
