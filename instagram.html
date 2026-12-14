@@ -311,7 +311,7 @@ button{cursor:pointer;border:0;background:none}
     var fTok = h('input', { type: 'password', placeholder: st.connected ? '•••• (o\'zgartirish uchun yangisini qo\'ying)' : 'Token (EAA… yoki IGAA…)', autocomplete: 'off' });
     var fSec = h('input', { type: 'password', placeholder: st.has_secret ? '•••• (saqlangan)' : 'App Secret', autocomplete: 'off' });
     C.appendChild(h('label', { class: 'fld' }, ['Access token', fTok]));
-    C.appendChild(h('label', { class: 'fld' }, ['App Secret', fSec]));
+    C.appendChild(h('label', { class: 'fld' }, ['App Secret (ixtiyoriy — bo\'lmasa har xabar Meta\'dan qayta tekshiriladi)', fSec]));
     C.appendChild(h('div', { class: 'fld' }, ['Webhook Callback URL', copyBox(st.webhook_url)]));
     C.appendChild(h('div', { class: 'fld' }, ['Webhook Verify token', copyBox(st.verify_token)]));
     var bc = h('button', { class: 'btn', text: st.connected ? '💾 Kalitlarni yangilash' : '🔗 Ulash', onclick: async function () {
