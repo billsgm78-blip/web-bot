@@ -65,10 +65,10 @@ html[data-design="premium"][data-nd] body .cg-hero .cg-mark {
     animation: ndOrb 6s ease-in-out infinite;
 }
 html[data-design="premium"][data-nd] body .cg-hero .cg-mark > * { display: none; }
-/* aylanuvchi nur halqasi (video) — shar o'rniga. Video bo'lmasa (eski kesh) shar qoladi */
+/* aylanuvchi nur halqasi (video) — shar o'rniga; yuklanguncha posteri (1-kadr) turadi */
 .cg-orbv { display: none; }
-html[data-design="premium"][data-nd] body .cg-hero.orb-on .cg-mark { display: none !important; }
-html[data-design="premium"][data-nd] body .cg-hero:not(.orb-on) .cg-orbv { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; }
+/* eski ko'k shar ko'rsatilmaydi (qayta yuklanganda halqa orqasida miltillardi) — video posteri (1-kadr) uning o'rnida */
+html[data-design="premium"][data-nd] body .cg-hero .cg-mark { display: none !important; }
 html[data-design="premium"][data-nd] body .cg-hero .cg-orbv {
     display: block; width: 200px; height: 200px; margin: -30px 0 -24px; object-fit: cover; border-radius: 50%;
     pointer-events: none; animation: ndOrb 6s ease-in-out infinite;
