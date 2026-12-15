@@ -4083,26 +4083,29 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         view.appendChild(h('div', { style: 'margin:12px 0' }, [h('button', { class: 'btn', text: "➕ Agent qo'shish", onclick: function () { teamForm(view, null); } })]));
         var j = await admin('team_list');
         var list = j.agents || [];
-        var gq = h('div', { class: 'row team-row' });
-        var gin = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: j.groq ? ('Saqlangan: ' + j.groq + ' — almashtirish uchun yangisini yozing') : 'gsk_...' });
-        gq.appendChild(h('div', { class: 'r-ico in', text: '⚡' }));
-        gq.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Groq kaliti (hamma AI uchun)' }),
-            h('small', { text: "Qo'yilsa: Yordamchi, agentlar va saytdagi support AI avval Groq'da ishlaydi; limiti tugasa Gemini'ga o'tadi. console.groq.com → API Keys." }),
-            h('span', { class: 'tag ' + (j.groq ? 'done' : 'off'), text: j.groq ? ('Ulangan ' + j.groq) : 'Ulanmagan' }), gin]));
-        var ga = h('div', { class: 'team-acts' }); gq.appendChild(ga);
-        ga.appendChild(h('button', { class: 'act', text: '💾 Saqlash va tekshirish', onclick: async function (e) {
-            if (!gin.value.trim()) { toast("Kalitni kiriting"); return; }
-            var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
-            var x = await admin('team_groq', { key: gin.value.trim() });
-            b.disabled = false; b.textContent = '💾 Saqlash va tekshirish';
-            if (!x.success) { toast(x.error || 'Xato'); return; }
-            toast(x.check || 'Saqlandi'); vTeam(view);
-        } }));
-        if (j.groq) ga.appendChild(h('button', { class: 'sq', title: "Groq kalitini o'chirish", text: '✖', onclick: async function () {
-            if (!await dialog({ title: "Groq kalitini o'chirish", text: "AI'lar yana faqat Gemini'da ishlaydi.", ok: "O'chirish", danger: true })) return;
-            await admin('team_groq', { key: '' }); vTeam(view);
-        } }));
-        view.appendChild(gq);
+        var gs = j.groq_slots || ['', '', ''];
+        view.appendChild(h('div', { class: 'sum', text: "⚡ Groq kalitlari — hamma AI uchun (tez va bepul). 1-kalit limiti tugasa 2-si, u ham tugasa 3-si ishlaydi, keyin Gemini. Har birini BOSHQA Groq akkauntdan oling: console.groq.com → API Keys." }));
+        [0, 1, 2].forEach(function (i) {
+            var gq = h('div', { class: 'row team-row' });
+            var gin = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: gs[i] ? ('Saqlangan: ' + gs[i] + ' — almashtirish uchun yangisini yozing') : 'gsk_...' });
+            gq.appendChild(h('div', { class: 'r-ico in', text: '⚡' }));
+            gq.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Groq kaliti ' + (i + 1) + (i ? ' (zaxira)' : '') }),
+                h('span', { class: 'tag ' + (gs[i] ? 'done' : 'off'), text: gs[i] ? ('Ulangan ' + gs[i]) : "Bo'sh" }), gin]));
+            var ga = h('div', { class: 'team-acts' }); gq.appendChild(ga);
+            ga.appendChild(h('button', { class: 'act', text: '💾 Saqlash va tekshirish', onclick: async function (e) {
+                if (!gin.value.trim()) { toast("Kalitni kiriting"); return; }
+                var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
+                var x = await admin('team_groq', { key: gin.value.trim(), slot: i });
+                b.disabled = false; b.textContent = '💾 Saqlash va tekshirish';
+                if (!x.success) { toast(x.error || 'Xato'); return; }
+                toast(x.check || 'Saqlandi'); vTeam(view);
+            } }));
+            if (gs[i]) ga.appendChild(h('button', { class: 'sq', title: "O'chirish", text: '✖', onclick: async function () {
+                if (!await dialog({ title: 'Groq kaliti ' + (i + 1), text: "Bu kalit o'chiriladi.", ok: "O'chirish", danger: true })) return;
+                await admin('team_groq', { key: '', slot: i }); vTeam(view);
+            } }));
+            view.appendChild(gq);
+        });
         if (!list.length) view.appendChild(h('div', { class: 'empty', text: "Hali agent yo'q. «Agent qo'shish»ni bosing." }));
         list.forEach(function (a) {
             var st = !a.on ? ["O'chirilgan", 'off'] : a.error ? ['Xato: ' + a.error, 'red'] : a.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
