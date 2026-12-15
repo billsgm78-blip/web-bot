@@ -1291,7 +1291,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     // ================= PANEL =================
     // Menyu guruhlarga bo'lingan (yon menyuda sarlavha bilan); har bir bo'lim mantig'i o'zgarmagan
     var TABS = [
-        ['dash', '🧭', 'Dashboard', 'Umumiy'], ['stats', '📊', 'Statistika'], ['agent', '🤖', 'Yordamchi'], ['control', '🚦', 'Boshqaruv'], ['log', '📜', 'Jurnal'],
+        ['dash', '🧭', 'Dashboard', 'Umumiy'], ['stats', '📊', 'Statistika'], ['agent', '🤖', 'Yordamchi'], ['team', '🧑‍🚀', 'AI agentlar'], ['control', '🚦', 'Boshqaruv'], ['log', '📜', 'Jurnal'],
         ['orders', '🛒', 'Buyurtmalar', 'Savdo'], ['tx', '🧾', 'Tarix'], ['card', '💳', "Karta (avto to'lov)"], ['promo', '🎟️', 'Promo-kodlar'], ['shop', '🏷', 'Narxlar'],
         ['users', '👥', 'Foydalanuvchilar', 'Mijozlar'], ['support', '💬', 'Murojaatlar'], ['msg', '📢', 'Xabar yuborish'], ['email', '📧', 'Email xabarlar'], ['notify', '🔔', 'Bildirishnomalar'],
         ['ai', '🤖', 'AI sozlamalari', 'Mahsulotlar'], ['call', '📞', "AI qo'ng'iroq"], ['aud', '📲', 'Ilova va bot'], ['mahalla', '🏘', 'Mahalla'], ['coconut', '🥥', "Coconut o'yini"], ['kks', '🎲', 'Konkurs'], ['gift', '🎁', "Sovg'a (Malika)"], ['test', '🧪', 'Test (taqdimot)'],
@@ -1339,7 +1339,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         });
     }
     function viewFn(t) {
-        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, abot: vAbot, aud: vAud, load: vLoad }[t];
+        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, team: vTeam, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, abot: vAbot, aud: vAud, load: vLoad }[t];
     }
     function go(t) {
         live.interacted = false; live.last = live.tried = Date.now(); sideOpen(false);
@@ -3932,6 +3932,73 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
             ]));
         });
     }
+    // ---------- 🧑‍🚀 AI agentlar jamoasi: har biri alohida Telegram bot + o'z Gemini kaliti ----------
+    async function vTeam(view) {
+        view.innerHTML = '';
+        view.appendChild(h('div', { class: 'sum', text: "Har bir agent — alohida Telegram bot. Faqat sizga (admin) javob beradi; begonalar va boshqa botlar e'tiborsiz. " +
+            "Guruhda: agent nomi bilan («Hisobchi, ...»), @username bilan yoki uning xabariga reply qilib murojaat qiling — atalmagan xabarga birinchi agent javob beradi. " +
+            "Guruhdagi hamma xabarni ko'rishi uchun @BotFather → /setprivacy → Disable." }));
+        view.appendChild(h('div', { style: 'margin:12px 0' }, [h('button', { class: 'btn', text: "➕ Agent qo'shish", onclick: function () { teamForm(view, null); } })]));
+        var j = await admin('team_list');
+        var list = j.agents || [];
+        if (!list.length) view.appendChild(h('div', { class: 'empty', text: "Hali agent yo'q. «Agent qo'shish»ni bosing." }));
+        list.forEach(function (a) {
+            var st = !a.on ? ["O'chirilgan", 'off'] : a.error ? ['Xato: ' + a.error, 'red'] : a.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
+            var main = h('div', { class: 'r-main' }, [
+                h('b', { text: a.name + (a.username ? '  ·  @' + a.username : '') }),
+                h('small', { text: (a.tools === 'read' ? "📖 Bazani o'qiy oladi" : "💬 Faqat suhbat") + ' · token ' + a.token + ' · kalit ' + a.key }),
+                h('small', { style: 'white-space:pre-wrap;opacity:.8', text: (a.role || '').slice(0, 220) + ((a.role || '').length > 220 ? '…' : '') }),
+                h('span', { class: 'tag ' + st[1], text: st[0] })
+            ]);
+            var row = h('div', { class: 'row' }, [h('div', { class: 'r-ico in', text: '🤖' }), main]);
+            row.appendChild(h('button', { class: 'act', text: '🩺 Tekshirish', onclick: async function (e) {
+                var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
+                var x = await admin('team_test', { id: a.id });
+                b.disabled = false; b.textContent = '🩺 Tekshirish';
+                await dialog({ title: a.name, text: x.success ? ('Telegram: ' + x.telegram + '\nGemini: ' + x.gemini) : (x.error || 'Xato'), ok: 'OK' });
+            } }));
+            row.appendChild(h('button', { class: 'act', text: a.on ? '⏸ O\'chirish' : '▶️ Yoqish', onclick: async function () {
+                var x = await admin('team_save', { id: a.id, name: a.name, role: a.role, tools: a.tools, on: !a.on });
+                if (!x.success) toast(x.error || 'Xato'); setTimeout(function () { vTeam(view); }, 700);
+            } }));
+            row.appendChild(h('button', { class: 'act', text: '✏️', title: 'Tahrirlash', onclick: function () { teamForm(view, a); } }));
+            row.appendChild(h('button', { class: 'sq', title: "O'chirib tashlash", text: '✖', onclick: async function () {
+                if (!await dialog({ title: "Agentni o'chirish", text: a.name + " to'xtaydi va ro'yxatdan o'chadi. Botning o'zi Telegram'da qoladi.", ok: "O'chirish", danger: true })) return;
+                await admin('team_delete', { id: a.id }); vTeam(view);
+            } }));
+            view.appendChild(row);
+        });
+    }
+    function teamForm(view, a) {
+        view.innerHTML = '';
+        var name = h('input', { class: 'inp', placeholder: 'Masalan: Hisobchi', maxlength: '40' }); name.value = a ? a.name : '';
+        var token = h('input', { class: 'inp mono', type: 'password', placeholder: a ? "O'zgartirmasangiz bo'sh qoldiring (" + a.token + ')' : '123456789:AAH...', autocomplete: 'off' });
+        var key = h('input', { class: 'inp mono', type: 'password', placeholder: a ? "O'zgartirmasangiz bo'sh qoldiring (" + a.key + ')' : 'AIza... yoki AQ...', autocomplete: 'new-password' });
+        var role = h('textarea', { class: 'inp', placeholder: "Agent nima qiladi? Masalan: «Sen hisobchisan. Har so'rasam bugungi to'lovlar va buyurtmalarni qisqa hisobot qilib ber...»" }); role.value = a ? a.role : '';
+        var tools = h('select', { class: 'inp' }, [h('option', { value: 'chat', text: "💬 Faqat suhbat" }), h('option', { value: 'read', text: "📖 Bazani o'qiydi (o'zgartira olmaydi)" })]);
+        tools.value = a ? a.tools : 'chat';
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('div', { class: 'form-row' }, [
+                h('label', { class: 'lb' }, ['Nomi', name, h('small', { text: 'Guruhda shu nom bilan murojaat qilasiz' })]),
+                h('label', { class: 'lb' }, ['Ruxsat', tools])
+            ]),
+            h('label', { class: 'lb' }, ['Bot token', token, h('small', { text: '@BotFather → /newbot. Har agentga alohida bot. Tokenni hech kimga, chatga ham yubormang.' })]),
+            h('label', { class: 'lb' }, ['Gemini API kaliti', key, h('small', { text: 'aistudio.google.com/apikey — saqlangach faqat oxirgi 4 belgisi ko\'rinadi' })]),
+            h('label', { class: 'lb' }, ['Vazifasi', role]),
+            h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [
+                h('button', { class: 'btn', text: a ? '💾 Saqlash' : '🚀 Saqlash va ishga tushirish', onclick: async function (e) {
+                    var b = e.currentTarget; b.disabled = true;
+                    var x = await admin('team_save', { id: a ? a.id : '', name: name.value, token: token.value.trim(), key: key.value.trim(), role: role.value, tools: tools.value });
+                    b.disabled = false;
+                    if (!x.success) { toast(x.error || 'Xato'); return; }
+                    toast('✅ ' + x.agent.name + ' saqlandi'); token.value = key.value = '';
+                    setTimeout(function () { vTeam(view); }, 1500);
+                } }),
+                h('button', { class: 'act', text: 'Bekor qilish', onclick: function () { vTeam(view); } })
+            ])
+        ]));
+    }
+
     async function vPromo(view) {
         view.innerHTML = '';
         var code = h('input', { class: 'inp mono', placeholder: 'KOD' }); code.value = randomCode();
