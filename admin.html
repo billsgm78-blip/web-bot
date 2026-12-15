@@ -136,7 +136,12 @@ input, textarea, select { font-family: inherit; color: var(--text); }
 .r-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .team-row { flex-wrap: wrap; }
 .team-row .r-main small { overflow-wrap: anywhere; }
-.team-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.team-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+    .team-tabs .act.on { background: var(--accent, #6d5cff); color: #fff; }
+    .team-row.boss { border: 1px solid rgba(255, 200, 80, .45); }
+    .r-ico.pulse { animation: tPulse 1.2s ease-in-out infinite; }
+    @keyframes tPulse { 50% { transform: scale(1.12); opacity: .7; } }
+    .team-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 760px) { .team-row .team-acts { width: 100%; justify-content: stretch; } .team-row .team-acts .act { flex: 1; } }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 4px 0 14px; }
 @media (max-width: 600px) { .tpl-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .tpl { padding: 10px 11px; } .tpl small { font-size: 11px; } }
@@ -4011,10 +4016,69 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         { ico: '🛡', name: 'Kuzatuvchi', tools: 'read', hint: 'Sayt holati, xatolar, admin jurnali',
           role: "Sen tizim kuzatuvchisisan. Sayt holati, dashboard, admin jurnali va karta kuzatuvini tekshirasan. «Holat» desam: hammasi ishlayaptimi, nima o'chiq, oxirgi muhim hodisalar — qisqa ro'yxat. Muammo ko'rsang birinchi qatorda ⚠️ bilan yoz." }
     ];
+    var teamTab = 'list';
+    function teamTabs(view) {
+        var bar = h('div', { class: 'team-tabs' });
+        [['list', '🤖 Agentlar'], ['act', '🛰 Faoliyat']].forEach(function (t) {
+            bar.appendChild(h('button', { class: 'act' + (teamTab === t[0] ? ' on' : ''), text: t[1], onclick: function () { teamTab = t[0]; vTeam(view); } }));
+        });
+        return bar;
+    }
+    function agoTxt(at, now) {
+        if (!at) return '';
+        var d = Math.max(0, Math.round(now - at));
+        return d < 5 ? 'hozir' : d < 60 ? d + ' s oldin' : d < 3600 ? Math.round(d / 60) + ' daq oldin' : Math.round(d / 3600) + ' soat oldin';
+    }
+    async function vTeamAct(view) {
+        view.appendChild(h('div', { class: 'sum', text: "Qaysi AI va bot hozir nima bilan band. 👑 Yordamchi — eng katta (bosh agent): atalmagan savolga u javob beradi va kerak bo'lsa boshqa agentlardan so'raydi. Har 3 soniyada yangilanadi." }));
+        var g = h('div', { class: 'row team-row' });
+        var inp = h('input', { class: 'inp', placeholder: 'At your service, sir', maxlength: 300 });
+        g.appendChild(h('div', { class: 'r-ico in', text: '👋' }));
+        g.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Salomga javob' }),
+            h('small', { text: "«salom», «nma gap», «qandaysan» desangiz — HAMMA agent shuni aytadi (Gemini chaqirilmaydi)." }), inp]));
+        var ga = h('div', { class: 'team-acts' }); g.appendChild(ga);
+        ga.appendChild(h('button', { class: 'act', text: '💾 Saqlash', onclick: async function () {
+            var x = await admin('team_greeting', { text: inp.value });
+            if (x.success) { inp.value = x.greeting; toast('Saqlandi: ' + x.greeting); } else toast(x.error || 'Xato');
+        } }));
+        view.appendChild(g);
+        var box = h('div'); view.appendChild(box);
+        view.appendChild(h('div', { style: 'margin:18px 0 8px;font-weight:700', text: '📜 Oxirgi ishlar' }));
+        var feed = h('div'); view.appendChild(feed);
+        var first = true;
+        async function paint() {
+            var j = await admin('team_activity');
+            if (!j || !j.success) { box.innerHTML = ''; box.appendChild(h('div', { class: 'empty', text: (j && j.error) || "Server javob bermadi" })); return; }
+            if (first) { inp.value = j.greeting || ''; first = false; }
+            box.innerHTML = '';
+            j.workers.forEach(function (w) {
+                var st = !w.online ? ['Ulanmagan', 'off'] : w.busy ? ['Band', 'pending'] : ['Tayyor', 'done'];
+                box.appendChild(h('div', { class: 'row team-row' + (w.boss ? ' boss' : '') }, [
+                    h('div', { class: 'r-ico in' + (w.busy ? ' pulse' : ''), text: w.icon }),
+                    h('div', { class: 'r-main' }, [
+                        h('b', { text: w.name + (w.boss ? '  ·  eng katta' : '') }),
+                        h('small', { style: 'opacity:.75', text: w.role }),
+                        h('small', { style: 'white-space:pre-wrap', text: '➜ ' + w.text + (w.at ? '  ·  ' + agoTxt(w.at, j.now) : '') }),
+                        h('span', { class: 'tag ' + st[1], text: st[0] })
+                    ])
+                ]));
+            });
+            feed.innerHTML = '';
+            if (!j.feed.length) feed.appendChild(h('div', { class: 'empty', text: "Hali hech narsa yo'q — server qayta ishga tushgandan beri ish bo'lmagan." }));
+            j.feed.forEach(function (f) {
+                feed.appendChild(h('div', { class: 'row' }, [h('div', { class: 'r-main' }, [
+                    h('small', { text: f.who + '  ·  ' + agoTxt(f.at, j.now) }), h('span', { style: 'white-space:pre-wrap', text: f.text })])]));
+            });
+        }
+        await paint();
+        var t = setInterval(function () { if (!document.body.contains(box)) { clearInterval(t); return; } if (!document.hidden) paint(); }, 3000);
+    }
     async function vTeam(view) {
         view.innerHTML = '';
+        view.appendChild(teamTabs(view));
+        if (teamTab === 'act') return vTeamAct(view);
         view.appendChild(h('div', { class: 'sum', text: "Har bir agent — alohida Telegram bot. Faqat sizga (admin) javob beradi; begonalar va boshqa botlar e'tiborsiz. " +
-            "Guruhda: agent nomi bilan («Hisobchi, ...»), @username bilan yoki uning xabariga reply qilib murojaat qiling — atalmagan xabarga birinchi agent javob beradi. " +
+            "Guruhda: agent nomi bilan («Hisobchi, ...»), @username bilan yoki uning xabariga reply qilib murojaat qiling. Atalmagan savolga 👑 Yordamchi (bosh agent) javob beradi. " +
             "Guruhdagi hamma xabarni ko'rishi uchun @BotFather → /setprivacy → Disable." }));
         view.appendChild(h('div', { style: 'margin:12px 0' }, [h('button', { class: 'btn', text: "➕ Agent qo'shish", onclick: function () { teamForm(view, null); } })]));
         var j = await admin('team_list');
