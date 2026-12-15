@@ -4027,7 +4027,8 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 h('small', { text: TEAM_LV[a.tools] || TEAM_LV.chat }),
                 h('small', { text: 'token ' + a.token + ' · kalit ' + a.key }),
                 h('small', { style: 'white-space:pre-wrap;opacity:.8', text: (a.role || '').slice(0, 220) + ((a.role || '').length > 220 ? '…' : '') }),
-                h('span', { class: 'tag ' + st[1], text: st[0] })
+                h('span', { class: 'tag ' + st[1], text: st[0] }),
+                a.privacy ? h('span', { class: 'tag pending', text: "⚠️ Guruhda faqat @murojaatni ko'radi — @BotFather → /setprivacy → Disable" }) : null
             ]);
             var row = h('div', { class: 'row team-row' }, [h('div', { class: 'r-ico in', text: '🤖' }), main]);
             var acts = h('div', { class: 'team-acts' }); row.appendChild(acts);
