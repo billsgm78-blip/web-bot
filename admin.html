@@ -4083,6 +4083,26 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         view.appendChild(h('div', { style: 'margin:12px 0' }, [h('button', { class: 'btn', text: "➕ Agent qo'shish", onclick: function () { teamForm(view, null); } })]));
         var j = await admin('team_list');
         var list = j.agents || [];
+        var gq = h('div', { class: 'row team-row' });
+        var gin = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: j.groq ? ('Saqlangan: ' + j.groq + ' — almashtirish uchun yangisini yozing') : 'gsk_...' });
+        gq.appendChild(h('div', { class: 'r-ico in', text: '⚡' }));
+        gq.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Groq kaliti (hamma AI uchun)' }),
+            h('small', { text: "Qo'yilsa: Yordamchi, agentlar va saytdagi support AI avval Groq'da ishlaydi; limiti tugasa Gemini'ga o'tadi. console.groq.com → API Keys." }),
+            h('span', { class: 'tag ' + (j.groq ? 'done' : 'off'), text: j.groq ? ('Ulangan ' + j.groq) : 'Ulanmagan' }), gin]));
+        var ga = h('div', { class: 'team-acts' }); gq.appendChild(ga);
+        ga.appendChild(h('button', { class: 'act', text: '💾 Saqlash va tekshirish', onclick: async function (e) {
+            if (!gin.value.trim()) { toast("Kalitni kiriting"); return; }
+            var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
+            var x = await admin('team_groq', { key: gin.value.trim() });
+            b.disabled = false; b.textContent = '💾 Saqlash va tekshirish';
+            if (!x.success) { toast(x.error || 'Xato'); return; }
+            toast(x.check || 'Saqlandi'); vTeam(view);
+        } }));
+        if (j.groq) ga.appendChild(h('button', { class: 'sq', title: "Groq kalitini o'chirish", text: '✖', onclick: async function () {
+            if (!await dialog({ title: "Groq kalitini o'chirish", text: "AI'lar yana faqat Gemini'da ishlaydi.", ok: "O'chirish", danger: true })) return;
+            await admin('team_groq', { key: '' }); vTeam(view);
+        } }));
+        view.appendChild(gq);
         if (!list.length) view.appendChild(h('div', { class: 'empty', text: "Hali agent yo'q. «Agent qo'shish»ni bosing." }));
         list.forEach(function (a) {
             var st = !a.on ? ["O'chirilgan", 'off'] : a.error ? ['Xato: ' + a.error, 'red'] : a.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
@@ -4100,7 +4120,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
                 var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
                 var x = await admin('team_test', { id: a.id });
                 b.disabled = false; b.textContent = '🩺 Tekshirish';
-                await dialog({ title: a.name, text: x.success ? ('Telegram: ' + x.telegram + '\nGemini: ' + x.gemini) : (x.error || 'Xato'), ok: 'OK' });
+                await dialog({ title: a.name, text: x.success ? ('Telegram: ' + x.telegram + '\nAI kalit: ' + x.gemini) : (x.error || 'Xato'), ok: 'OK' });
             } }));
             acts.appendChild(h('button', { class: 'act', text: a.on ? '⏸ To\'xtatish' : '▶️ Yoqish', onclick: async function () {
                 var x = await admin('team_save', { id: a.id, name: a.name, role: a.role, tools: a.tools, on: !a.on });
@@ -4137,7 +4157,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
             h('label', { class: 'lb' }, ['Nomi', name, h('small', { text: 'Guruhda shu nom bilan murojaat qilasiz' })]),
             h('label', { class: 'lb' }, ['Ruxsat', tools, h('small', { text: "«To'liq»da agent pul, xabar, e'lon kabi amallarni so'raydi — siz «ha» demaguningizcha hech narsa o'zgarmaydi" })]),
             h('label', { class: 'lb' }, ['Bot token', token, h('small', { text: '@BotFather → /newbot. Har agentga alohida bot. Tokenni hech kimga, chatga ham yubormang.' })]),
-            h('label', { class: 'lb' }, ['Gemini API kaliti', key, h('small', { text: 'aistudio.google.com/apikey — saqlangach faqat oxirgi 4 belgisi ko\'rinadi' })]),
+            h('label', { class: 'lb' }, ['AI kaliti (Gemini yoki ⚡ Groq)', key, h('small', { text: 'Gemini: aistudio.google.com/apikey · Groq (tezroq, bepul): console.groq.com → API Keys, «gsk_» bilan boshlanadi. Saqlangach faqat oxirgi 4 belgisi ko\'rinadi' })]),
             h('label', { class: 'lb' }, ['Vazifasi', role]),
             h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, [
                 h('button', { class: 'btn', text: a ? '💾 Saqlash' : '🚀 Saqlash va ishga tushirish', onclick: async function (e) {
