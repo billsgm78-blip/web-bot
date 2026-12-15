@@ -1304,7 +1304,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         ['orders', '🛒', 'Buyurtmalar', 'Savdo'], ['tx', '🧾', 'Tarix'], ['card', '💳', "Karta (avto to'lov)"], ['promo', '🎟️', 'Promo-kodlar'], ['shop', '🏷', 'Narxlar'],
         ['users', '👥', 'Foydalanuvchilar', 'Mijozlar'], ['support', '💬', 'Murojaatlar'], ['msg', '📢', 'Xabar yuborish'], ['email', '📧', 'Email xabarlar'], ['notify', '🔔', 'Bildirishnomalar'],
         ['ai', '🤖', 'AI sozlamalari', 'Mahsulotlar'], ['call', '📞', "AI qo'ng'iroq"], ['aud', '📲', 'Ilova va bot'], ['mahalla', '🏘', 'Mahalla'], ['coconut', '🥥', "Coconut o'yini"], ['kks', '🎲', 'Konkurs'], ['gift', '🎁', "Sovg'a (Malika)"], ['test', '🧪', 'Test (taqdimot)'],
-        ['settings', '⚙️', 'Sozlamalar', 'Tizim'], ['security', '🛡', 'Xavfsizlik'], ['subadmin', '👤', 'Yordamchi admin'], ['abot', '🛡', 'Admin bot'], ['load', '⚡', 'Yuklama'], ['nizom', '📕', 'Ichki nizom']
+        ['settings', '⚙️', 'Sozlamalar', 'Tizim'], ['security', '🛡', 'Xavfsizlik'], ['keys', '🔑', 'Kalit qidirish'], ['subadmin', '👤', 'Yordamchi admin'], ['abot', '🛡', 'Admin bot'], ['load', '⚡', 'Yuklama'], ['nizom', '📕', 'Ichki nizom']
     ];
     var tab = 'dash';
     // Telefon: pastki panel (4 ta asosiy bo'lim + Menyu) — Menyu yon oynani ochadi
@@ -1348,7 +1348,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         });
     }
     function viewFn(t) {
-        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, team: vTeam, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, abot: vAbot, aud: vAud, load: vLoad }[t];
+        return { dash: vDash, coconut: vCoconut, test: vTest, stats: vStats, agent: vAgent, team: vTeam, keys: vKeys, control: function (v) { vControl(v, 'rest'); }, orders: vOrders, tx: function (v) { vTx(v, 'all', ''); }, users: function (v) { vUsers(v, ''); }, promo: vPromo, msg: vMsg, email: vEmail, support: vSupport, shop: vShop, mahalla: vMahalla, kks: vKks, gift: vGift, card: vCard, call: vCall, ai: vAI, notify: vNotify, settings: vSettings, log: vLog, nizom: vNizom, security: vSecurity, subadmin: vSubadmin, abot: vAbot, aud: vAud, load: vLoad }[t];
     }
     function go(t) {
         live.interacted = false; live.last = live.tried = Date.now(); sideOpen(false);
@@ -3942,6 +3942,56 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         });
     }
     // ---------- 🧑‍🚀 AI agentlar jamoasi: har biri alohida Telegram bot + o'z Gemini kaliti ----------
+    // ---------- 🔑 Kalit qidirish: qaysi xizmatniki, ishlaydimi, loyihada qayerda turibdi ----------
+    async function sha256hex(t) {
+        var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    function vKeys(view) {
+        view.innerHTML = '';
+        var inp = h('input', { class: 'inp mono', type: 'password', placeholder: 'AIza..., AQ..., sk-..., gsk_..., 123456:AAH... (bot token)', autocomplete: 'off', spellcheck: 'false' });
+        var eye = h('button', { class: 'act', type: 'button', text: '👁', title: "Ko'rsatish", onclick: function () { inp.type = inp.type === 'password' ? 'text' : 'password'; } });
+        var out = h('div', { style: 'margin-top:14px' });
+        async function go() {
+            var key = inp.value.trim();
+            if (key.length < 8) { toast('Kalitni qo\'ying'); return; }
+            btn.disabled = true; out.innerHTML = '<div class="loading">⏳</div>';
+            var vercel = sha256hex(key).then(function (hh) {
+                return fetch('/api/keyfind', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token || '' }, body: JSON.stringify({ hash: hh }) })
+                    .then(function (r) { return r.json(); }).catch(function () { return { success: false, error: "Vercel'ga ulanib bo'lmadi" }; });
+            });
+            var j = await admin('keys_find', { key: key }), v = await vercel;
+            btn.disabled = false; out.innerHTML = '';
+            if (!j.success) { out.appendChild(h('div', { class: 'empty', text: j.error || 'Xato' })); return; }
+            var st = j.valid === true ? ['✅', 'done'] : j.valid === false ? ['❌', 'red'] : ['❔', 'off'];
+            out.appendChild(h('div', { class: 'card' }, [
+                h('div', { class: 'r-main' }, [
+                    h('b', { text: st[0] + ' ' + j.provider }),
+                    h('span', { class: 'tag ' + st[1], text: j.detail })
+                ])
+            ]));
+            var pl = (j.places || []).slice();
+            if (v && v.success) (v.names || []).forEach(function (n) { pl.push({ where: 'Vercel (sayt)', name: n }); });
+            out.appendChild(h('div', { class: 'h', text: pl.length ? 'Loyihada qayerda turibdi (' + pl.length + ')' : 'Loyihada qayerda turibdi' }));
+            if (!pl.length) out.appendChild(h('div', { class: 'empty', text: "Hech qayerda ishlatilmagan — Render, Vercel, baza va AI agentlarda yo'q." }));
+            pl.forEach(function (x) {
+                out.appendChild(h('div', { class: 'row' }, [h('div', { class: 'r-ico in', text: /Vercel/.test(x.where) ? '▲' : /Render/.test(x.where) ? '🖥' : /agent/.test(x.where) ? '🤖' : '🗄' }),
+                    h('div', { class: 'r-main' }, [h('b', { text: x.name }), h('small', { text: x.where })])]));
+            });
+            if (v && !v.success) out.appendChild(h('div', { class: 'sum', style: 'margin-top:8px', text: '⚠️ Vercel tekshirilmadi: ' + (v.error || 'xato') }));
+            inp.value = ''; inp.type = 'password';
+        }
+        var btn = h('button', { class: 'btn', text: '🔎 Qidirish', onclick: go });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+        view.appendChild(h('div', { class: 'card form' }, [
+            h('label', { class: 'lb' }, ['API kalit yoki bot token', h('div', { style: 'display:flex;gap:8px' }, [inp, eye]),
+                h('small', { text: "Qaysi xizmatniki, ishlaydimi va Render / Vercel / baza / AI agentlarning qayerida turganini ko'rsatadi. Kalit hech qayerga saqlanmaydi, Vercel'ga faqat uning hash'i yuboriladi." })]),
+            btn
+        ]));
+        view.appendChild(out);
+        setTimeout(function () { inp.focus(); }, 50);
+    }
+
     var TEAM_LV = { full: "🛠 To'liq: admin paneldagi hamma amal («ha» tasdig'i bilan)", read: "📖 Faqat o'qiydi (o'zgartira olmaydi)", chat: '💬 Faqat suhbat' };
     var TEAM_TPL = [
         { ico: '🧭', name: 'Bosh yordamchi', tools: 'full', hint: 'Hamma bo\'lim: statistika, mijozlar, buyurtmalar, e\'lon',
