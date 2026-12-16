@@ -4106,6 +4106,38 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
             } }));
             view.appendChild(gq);
         });
+        // 👁 Chat kuzatuvchi — Telegram Business (Premium)
+        var cw = await admin('team_cw');
+        view.appendChild(h('div', { class: 'sum', text: "👁 Chat kuzatuvchi — Telegram Premium kerak. Shaxsiy chatlaringizda suhbatdosh xabar yoki rasmni o'chirsa — asli sizga keladi, tahrirlasa — eski va yangi matn. " +
+            "Ulash: @BotFather'da yangi bot oching → tokenini shu yerga qo'ying → Telegram → Sozlamalar → Telegram Business → Chat-botlar → botni tanlang. Bir martalik (view-once) rasmlarni Telegram botga bermaydi." }));
+        var cr = h('div', { class: 'row team-row' });
+        var cin = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: cw.token ? ('Saqlangan: ' + cw.token + ' — almashtirish uchun yangisini yozing') : '123456:ABC... (bot token)' });
+        var cst = !cw.token ? ["Ulanmagan", 'off'] : cw.error ? ['Xato: ' + cw.error, 'red'] : !cw.on ? ["O'chirilgan", 'off'] : cw.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
+        cr.appendChild(h('div', { class: 'r-ico in', text: '👁' }));
+        cr.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Chat kuzatuvchi' + (cw.username ? '  ·  @' + cw.username : '') }),
+            h('span', { class: 'tag ' + cst[1], text: cst[0] }),
+            cw.token ? h('small', { text: 'Ulangan akkaunt: ' + (cw.connected || 0) + ' · saqlangan xabar: ' + (cw.stored || 0) + ' · ushlangan o\'chirish: ' + (cw.deleted || 0) + ' · tahrir: ' + (cw.edited || 0) }) : null,
+            cw.token && !cw.connected ? h('span', { class: 'tag pending', text: "⚠️ Telegram Business'da hali ulanmagan: Sozlamalar → Telegram Business → Chat-botlar" }) : null,
+            cin]));
+        var ca = h('div', { class: 'team-acts' }); cr.appendChild(ca);
+        ca.appendChild(h('button', { class: 'act', text: '💾 Saqlash', onclick: async function (e) {
+            if (!cin.value.trim()) { toast('Bot tokenini kiriting'); return; }
+            var b = e.currentTarget; b.disabled = true; b.textContent = '⏳';
+            var x = await admin('team_cw_save', { token: cin.value.trim(), on: true });
+            b.disabled = false; b.textContent = '💾 Saqlash';
+            if (!x.success) { toast(x.error || 'Xato'); return; }
+            toast('Saqlandi — bot ishga tushyapti'); setTimeout(function () { vTeam(view); }, 2500);
+        } }));
+        if (cw.token) {
+            ca.appendChild(h('button', { class: 'act', text: cw.on ? "⏸ To'xtatish" : '▶️ Yoqish', onclick: async function () {
+                var x = await admin('team_cw_save', { on: !cw.on }); if (!x.success) toast(x.error || 'Xato'); setTimeout(function () { vTeam(view); }, 1200);
+            } }));
+            ca.appendChild(h('button', { class: 'sq', title: "O'chirish", text: '✖', onclick: async function () {
+                if (!await dialog({ title: 'Chat kuzatuvchi', text: "Token o'chiriladi va kuzatish to'xtaydi.", ok: "O'chirish", danger: true })) return;
+                await admin('team_cw_save', { token: '' }); vTeam(view);
+            } }));
+        }
+        view.appendChild(cr);
         if (!list.length) view.appendChild(h('div', { class: 'empty', text: "Hali agent yo'q. «Agent qo'shish»ni bosing." }));
         list.forEach(function (a) {
             var st = !a.on ? ["O'chirilgan", 'off'] : a.error ? ['Xato: ' + a.error, 'red'] : a.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
