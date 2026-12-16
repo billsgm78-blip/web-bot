@@ -4109,7 +4109,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         // 👁 Chat kuzatuvchi — Telegram Business (Premium)
         var cw = await admin('team_cw');
         view.appendChild(h('div', { class: 'sum', text: "👁 Chat kuzatuvchi — Telegram Premium kerak. Shaxsiy chatlaringizda suhbatdosh xabar yoki rasmni o'chirsa — asli sizga keladi, tahrirlasa — eski va yangi matn. " +
-            "Ulash: @BotFather'da yangi bot oching → tokenini shu yerga qo'ying → Telegram → Sozlamalar → Telegram Business → Chat-botlar → botni tanlang. Bir martalik (view-once) rasmlarni Telegram botga bermaydi." }));
+            "Ulash: @BotFather'da yangi bot oching → tokenini shu yerga qo'ying → Telegram → Sozlamalar → Telegram Business → Chat-botlar → botni tanlang. Bir martalik (view-once) rasmlarni Telegram botga bermaydi. Botda: /tarix — yozishmalar (o'chirilgan chat ham), /media, /qidir, /help." }));
         var cr = h('div', { class: 'row team-row' });
         var cin = h('input', { class: 'inp', type: 'password', autocomplete: 'off', placeholder: cw.token ? ('Saqlangan: ' + cw.token + ' — almashtirish uchun yangisini yozing') : '123456:ABC... (bot token)' });
         var cst = !cw.token ? ["Ulanmagan", 'off'] : cw.error ? ['Xato: ' + cw.error, 'red'] : !cw.on ? ["O'chirilgan", 'off'] : cw.running ? ['Ishlayapti', 'done'] : ['Ishga tushyapti…', 'pending'];
