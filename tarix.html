@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b12">
+<title>Chat tarixi — Bilols AI</title>
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 👁 Chat kuzatuvchi: chap — chatlar, o'ng — yozishma (o'chirilganlar 🗑, tahrirlar ✏️). Telefonda — ro'yxat ⇄ chat. */
+:root{
+  --bg:#0b0b12;--bg2:#12121c;--card:#171724;--line:#262638;--text:#f1f1f6;--mute:#8d8da6;
+  --acc:linear-gradient(135deg,#22d3ee 0%,#6366f1 55%,#a855f7 100%);--me:#4f46e5;--del:#ef4444;--ok:#22c55e;--warn:#f59e0b;
+  --display:'Outfit',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
+.top{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(11,11,18,.9);backdrop-filter:blur(12px)}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--acc);display:grid;place-items:center;flex:none;font-size:18px;box-shadow:0 6px 20px -6px #6366f1}
+.top h1{font:700 18px/1.1 var(--display);letter-spacing:-.01em}
+.top small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.timer{margin-left:auto;font-size:12px;color:var(--mute);background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:99px;white-space:nowrap}
+.main{display:grid;grid-template-columns:340px 1fr;min-height:0}
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg2)}
+.search{padding:12px}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
+.search input:focus{border-color:#6366f1}
+.list{overflow-y:auto;flex:1;padding:0 6px 12px}
+.ci{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;border-radius:14px}
+.ci:hover{background:var(--card)}
+.ci.on{background:#1f1f33}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 18px var(--display);color:#fff}
+.ci .t{min-width:0;flex:1}
+.ci b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .p{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .m{font-size:11px;color:var(--mute);text-align:right;flex:none}
+.badge{display:inline-block;margin-top:3px;background:rgba(239,68,68,.15);color:#fca5a5;border-radius:99px;padding:0 7px;font-size:11px;font-weight:700}
+.chat{display:flex;flex-direction:column;min-height:0}
+.ch{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.ch .back{display:none;font-size:22px;padding:0 6px}
+.ch .nm{min-width:0;flex:1}
+.ch .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .nm small{color:var(--mute);font-size:12px}
+.ch input{width:220px;max-width:42vw;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;outline:none;font-size:14px}
+.msgs{flex:1;overflow-y:auto;padding:16px 18px 24px;display:flex;flex-direction:column;gap:4px}
+.day{align-self:center;margin:12px 0 6px;font-size:12px;color:var(--mute);background:var(--card);padding:3px 12px;border-radius:99px}
+.b{max-width:min(78%,560px);padding:8px 12px 6px;border-radius:18px;background:var(--card);align-self:flex-start;position:relative;word-wrap:break-word;white-space:pre-wrap}
+.b.me{align-self:flex-end;background:var(--me)}
+.b.del{background:rgba(239,68,68,.12);border:1px dashed rgba(239,68,68,.6)}
+.b.me.del{background:rgba(79,70,229,.25)}
+.b .meta{display:block;text-align:right;font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;white-space:nowrap}
+.b .tag{font-size:11px;font-weight:700;margin-right:6px}
+.b .tag.d{color:#fca5a5}
+.b .tag.e{color:#fde68a;cursor:pointer;text-decoration:underline dotted}
+.b .old{display:none;margin-top:6px;padding:6px 8px;border-left:3px solid #fde68a;background:rgba(0,0,0,.25);border-radius:6px;font-size:13px;color:#e5e5ee}
+.b .old.open{display:block}
+.b img,.b video{display:block;max-width:100%;max-height:360px;border-radius:12px;margin:2px 0 4px;background:#000}
+.b audio{display:block;max-width:260px;margin:4px 0}
+.b .file{display:inline-block;padding:6px 10px;background:rgba(0,0,0,.25);border-radius:10px;color:#c7d2fe;text-decoration:none}
+.b mark{background:#fde047;color:#111;border-radius:3px}
+.more{align-self:center;margin:6px 0 10px;padding:7px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--mute);padding:30px;max-width:420px}
+.empty .big{font-size:42px;margin-bottom:8px}
+.gate{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg);z-index:5}
+.gate .card{max-width:420px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.gate h2{font:700 22px var(--display);margin:10px 0 6px}
+.gate p{color:var(--mute)}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:#6366f1;animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:760px){
+  .main{grid-template-columns:1fr}
+  .side{border-right:0}
+  .main.open .side{display:none}
+  .main:not(.open) .chat{display:none}
+  .ch .back{display:block}
+  .ch{flex-wrap:wrap}
+  .ch input{order:5;width:100%;max-width:none}
+  .ch .nm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .timer{display:none}
+  .b{max-width:86%}
+}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div class="card"><div class="spin"></div><h2>Ochilmoqda…</h2><p>Bir martalik havola tekshirilyapti.</p></div></div>
+<div class="app">
+  <div class="top">
+    <div class="logo">👁</div>
+    <div><h1>Chat tarixi</h1><small>O'chirilgan va tahrirlangan xabarlar ham saqlanadi</small></div>
+    <div class="timer" id="timer"></div>
+  </div>
+  <div class="main" id="main">
+    <aside class="side">
+      <div class="search"><input id="flt" placeholder="🔎 Chat qidirish…" autocomplete="off"></div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="chat" id="chat">
+      <div class="empty"><div class="big">💬</div>Chap tomondan chatni tanlang.</div>
+    </section>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://bilolsai-api.onrender.com/api/cw/';
+  var SK = 'cw_sess';
+  var S = sessionStorage.getItem(SK) || '';
+  var chats = [], cur = null, msgs = [], more = false, q = '', exp = +(sessionStorage.getItem(SK + '_exp') || 0);
+  var COLORS = ['#f43f5e', '#f59e0b', '#10b981', '#06b6d4', '#6366f1', '#a855f7', '#ec4899', '#14b8a6'];
+  var KIND = { photo: '📷 Rasm', video: '🎬 Video', voice: '🎤 Ovozli xabar', video_note: '⭕ Dumaloq video', audio: '🎵 Audio', document: '📎 Fayl', animation: '🎞 GIF', sticker: '🙂 Stiker' };
+  function $(id) { return document.getElementById(id); }
+  function h(tag, a, kids) {
+    var e = document.createElement(tag);
+    Object.keys(a || {}).forEach(function (k) { if (k === 'text') e.textContent = a[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function gate(title, text) {
+    $('gate').style.display = 'grid';
+    $('gate').innerHTML = '';
+    $('gate').appendChild(h('div', { class: 'card' }, [h('div', { style: 'font-size:42px', text: '🔐' }), h('h2', { text: title }), h('p', { text: text })]));
+  }
+  function nm(s) { return String(s || '?').split(' (@')[0]; }
+  function un(s) { var m = String(s || '').match(/\(@([^)]+)\)/); return m ? '@' + m[1] : ''; }
+  function col(id) { return COLORS[Math.abs(+id || 0) % COLORS.length]; }
+  function t2(ts) { var d = new Date((ts + 5 * 3600) * 1000); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); }
+  var OY = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+  function tz(ts) { return new Date((ts + 5 * 3600) * 1000); }          // Toshkent vaqti (UTC+5)
+  function dd(ts) { var d = tz(ts); return d.getUTCDate() + '-' + OY[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function ago(ts) {
+    var s = Date.now() / 1000 - ts;
+    if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' daq';
+    if (s < 86400) return t2(ts);
+    var d = tz(ts); return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0');
+  }
+  async function api(op, params) {
+    var u = API + op + '?' + new URLSearchParams(Object.assign({ s: S }, params || {}));
+    var r = await fetch(u, { cache: 'no-store' });
+    var j = await r.json().catch(function () { return {}; });
+    if (r.status === 401) { sessionStorage.removeItem(SK); gate('Sessiya tugadi', 'Botga /tarix yozib yangi havola oling.'); throw new Error('401'); }
+    return j;
+  }
+  function media(m) { return API + 'media?' + new URLSearchParams({ s: S, chat: cur.id, msg: m.id }); }
+  function mark(text) {
+    if (!q) return [document.createTextNode(text)];
+    var out = [], low = text.toLowerCase(), ql = q.toLowerCase(), i = 0, j;
+    while ((j = low.indexOf(ql, i)) >= 0) { out.push(document.createTextNode(text.slice(i, j))); out.push(h('mark', { text: text.slice(j, j + q.length) })); i = j + q.length; }
+    out.push(document.createTextNode(text.slice(i)));
+    return out;
+  }
+  function paintList() {
+    var f = $('flt').value.trim().toLowerCase(), box = $('list');
+    box.innerHTML = '';
+    var shown = chats.filter(function (c) { return !f || (c.name || '').toLowerCase().indexOf(f) >= 0 || String(c.id).indexOf(f) >= 0; });
+    if (!shown.length) box.appendChild(h('div', { class: 'empty', text: chats.length ? 'Topilmadi' : "Hali saqlangan yozishma yo'q. Bot ulangandan keyingi xabarlar shu yerda ko'rinadi." }));
+    shown.forEach(function (c) {
+      box.appendChild(h('button', { class: 'ci' + (cur && cur.id === c.id ? ' on' : ''), onclick: function () { openChat(c); } }, [
+        h('div', { class: 'av', style: 'background:' + col(c.id), text: nm(c.name).slice(0, 1).toUpperCase() }),
+        h('div', { class: 't' }, [h('b', { text: nm(c.name) }), h('div', { class: 'p', text: c.preview || '' })]),
+        h('div', { class: 'm' }, [document.createTextNode(ago(c.last)), h('br'), h('span', { text: c.count + ' ta' }), c.deleted ? h('br') : null, c.deleted ? h('span', { class: 'badge', text: '🗑 ' + c.deleted }) : null])
+      ]));
+    });
+  }
+  function bubble(m) {
+    var b = h('div', { class: 'b' + (m.mine ? ' me' : '') + (m.deleted ? ' del' : '') });
+    if (m.kind) {
+      if (!m.media) b.appendChild(h('div', { text: KIND[m.kind] || '📎', style: 'opacity:.8' }));
+      else if (m.kind === 'photo' || m.kind === 'sticker') b.appendChild(h('img', { src: media(m), loading: 'lazy', alt: KIND[m.kind], onclick: function () { window.open(media(m), '_blank'); } }));
+      else if (m.kind === 'video' || m.kind === 'animation' || m.kind === 'video_note') b.appendChild(h('video', { src: media(m), controls: '', preload: 'metadata', playsinline: '' }));
+      else if (m.kind === 'voice' || m.kind === 'audio') b.appendChild(h('audio', { src: media(m), controls: '', preload: 'none' }));
+      else b.appendChild(h('a', { class: 'file', href: media(m), target: '_blank', rel: 'noopener', text: '📎 ' + (m.fname || 'Fayl') }));
+    }
+    if (m.text) b.appendChild(h('span', {}, mark(m.text)));
+    var meta = h('span', { class: 'meta' });
+    if (m.deleted) meta.appendChild(h('span', { class: 'tag d', text: "🗑 o'chirilgan" }));
+    if (m.edits && m.edits.length) {
+      var old = h('div', { class: 'old' }, m.edits.map(function (e) { return h('div', {}, [h('small', { text: t2(e.at) + ' gacha: ', style: 'color:#fde68a' })].concat(mark(e.text || '—'))); }));
+      meta.appendChild(h('span', { class: 'tag e', text: '✏️ tahrirlangan', onclick: function () { old.classList.toggle('open'); } }));
+      b.appendChild(old);
+    }
+    meta.appendChild(document.createTextNode(t2(m.date)));
+    b.appendChild(meta);
+    return b;
+  }
+  function paintChat(keepScroll) {
+    var box = $('msgs'), prevH = box.scrollHeight, prevTop = box.scrollTop;
+    box.innerHTML = '';
+    if (more) box.appendChild(h('button', { class: 'more', text: '⬆️ Oldingi xabarlar', onclick: loadMore }));
+    if (!msgs.length) box.appendChild(h('div', { class: 'empty', text: q ? '«' + q + '» topilmadi' : "Xabar yo'q" }));
+    var last = '';
+    msgs.forEach(function (m) {
+      var d = dd(m.date);
+      if (d !== last) { box.appendChild(h('div', { class: 'day', text: d })); last = d; }
+      box.appendChild(bubble(m));
+    });
+    box.scrollTop = keepScroll ? box.scrollHeight - prevH + prevTop : box.scrollHeight;
+  }
+  async function openChat(c) {
+    cur = c; q = ''; msgs = [];
+    $('main').classList.add('open');
+    paintList();
+    var sec = $('chat'); sec.innerHTML = '';
+    var inp = h('input', { placeholder: '🔎 Shu chatdan qidirish', autocomplete: 'off' });
+    var tmr;
+    inp.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { q = inp.value.trim(); load(); }, 350); });
+    sec.appendChild(h('div', { class: 'ch' }, [
+      h('button', { class: 'back', text: '‹', onclick: function () { $('main').classList.remove('open'); } }),
+      h('div', { class: 'av', style: 'width:38px;height:38px;font-size:15px;background:' + col(c.id), text: nm(c.name).slice(0, 1).toUpperCase() }),
+      h('div', { class: 'nm' }, [h('b', { text: nm(c.name) }), h('small', { text: [un(c.name), c.count + ' ta xabar', c.deleted ? '🗑 ' + c.deleted + " o'chirilgan" : '', c.media ? '🖼 ' + c.media + ' media' : ''].filter(Boolean).join(' · ') })]),
+      inp
+    ]));
+    sec.appendChild(h('div', { class: 'msgs', id: 'msgs' }, [h('div', { class: 'empty' }, [h('div', { class: 'spin' })])]));
+    await load();
+  }
+  async function load() {
+    var j = await api('msgs', { chat: cur.id, q: q });
+    msgs = j.messages || []; more = !!j.more;
+    paintChat(false);
+  }
+  async function loadMore() {
+    if (!msgs.length) return;
+    var j = await api('msgs', { chat: cur.id, q: q, before: msgs[0].id });
+    msgs = (j.messages || []).concat(msgs); more = !!j.more;
+    paintChat(true);
+  }
+  function tick() {
+    if (!exp) return;
+    var s = Math.max(0, Math.round(exp - Date.now() / 1000));
+    $('timer').textContent = '🔐 ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    if (!s) { sessionStorage.removeItem(SK); gate('Sessiya tugadi', 'Botga /tarix yozib yangi havola oling.'); }
+  }
+  async function start() {
+    var t = location.hash.slice(1);
+    if (t) {
+      history.replaceState(null, '', location.pathname);          // token manzildan darhol o'chadi
+      var r = await fetch(API + 'open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!j.success) { if (!S) return gate('Havola yaroqsiz', j.error || 'Havola eskirgan yoki allaqachon ochilgan. Botga /tarix yozing.'); }
+      else { S = j.s; exp = Date.now() / 1000 + j.minutes * 60; sessionStorage.setItem(SK, S); sessionStorage.setItem(SK + '_exp', String(exp)); }
+    }
+    if (!S) return gate('Havola kerak', 'Bu sahifa faqat bir martalik havola orqali ochiladi. Chat kuzatuvchi botga /tarix yozing.');
+    var c = await api('chats');
+    chats = c.chats || [];
+    $('gate').style.display = 'none';
+    paintList();
+    setInterval(tick, 1000); tick();
+  }
+  $('flt').addEventListener('input', paintList);
+  start().catch(function (e) { if (e.message !== '401') gate('Xato', "Server bilan bog'lanib bo'lmadi. Keyinroq urinib ko'ring."); });
+})();
+</script>
+</body>
+</html>
