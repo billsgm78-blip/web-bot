@@ -4117,6 +4117,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         cr.appendChild(h('div', { class: 'r-main' }, [h('b', { text: 'Chat kuzatuvchi' + (cw.username ? '  ·  @' + cw.username : '') }),
             h('span', { class: 'tag ' + cst[1], text: cst[0] }),
             cw.token ? h('small', { text: 'Ulangan akkaunt: ' + (cw.connected || 0) + ' · saqlangan xabar: ' + (cw.stored || 0) + ' · ushlangan o\'chirish: ' + (cw.deleted || 0) + ' · tahrir: ' + (cw.edited || 0) }) : null,
+            cw.token && cw.business === false ? h('span', { class: 'tag red', text: "❌ Secretary Mode o'chiq — @BotFather → /mybots → bot → Bot Settings → Secretary Mode → Turn on" }) : null,
             cw.token && !cw.connected ? h('span', { class: 'tag pending', text: "⚠️ Telegram Business'da hali ulanmagan: Sozlamalar → Telegram Business → Chat-botlar" }) : null,
             cin]));
         var ca = h('div', { class: 'team-acts' }); cr.appendChild(ca);
