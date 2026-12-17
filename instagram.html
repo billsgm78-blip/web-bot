@@ -75,6 +75,7 @@ button{cursor:pointer;border:0;background:none}
 .msg.out,.msg.auto{align-self:flex-end;background:linear-gradient(135deg,#7b3fe4,#d62976);border-bottom-right-radius:6px}
 .msg.auto{background:linear-gradient(135deg,#3b3b58,#4b3f6a)}
 .msg.del{opacity:.75;outline:1.5px dashed #ef4444;outline-offset:2px}
+.pindots{font-size:26px;letter-spacing:10px;text-align:center;margin:6px 0 10px}.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto 12px}.pinpad button{padding:14px 0;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:inherit;font:600 20px/1 inherit;cursor:pointer}.pinpad button:active{background:rgba(255,255,255,.2)}
 .vplay{display:block;margin-top:8px;padding:7px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:600 13px/1 inherit;cursor:pointer}.vplay.on{background:#fff;color:#7b3fe4}
 .msg .dtag{display:block;font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:3px}
 .msg .ts{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
@@ -429,6 +430,44 @@ button{cursor:pointer;border:0;background:none}
       var j = await post('/api/ig/conf', { auto_on: sAuto.classList.contains('on'), notify: sNot.classList.contains('on'), auto_text: fTxt.value, auto_min: +fHrs.value || 5, busy_min: fBusy.value === '' ? 2 : +fBusy.value });
       if (j.success) { st.conf = j.conf; toast('✅ Saqlandi'); closeSettings(); } else toast('❌ ' + (j.error || 'Xatolik'));
     } });
+    // ---- xotira: qancha joy oladi + parol bilan tozalash ----
+    C.appendChild(h('h4', { text: '💾 Xotira', style: 'margin:18px 0 4px' }));
+    var memInfo = h('p', { class: 'sub', text: '⏳ Hisoblanmoqda…' });
+    C.appendChild(memInfo);
+    function paintMem(j) {
+      memInfo.textContent = 'Jami: ' + j.total_mb + ' MB · ' + j.msgs + ' ta xabar (' + j.text_mb + ' MB) · ' + j.voices +
+        ' ta ovozli xabar (' + j.media_mb + ' / ' + j.cap_mb + ' MB)';
+    }
+    post('/api/ig/storage').then(function (j) { if (j && j.success) paintMem(j); else memInfo.textContent = "Hajmni olib bo'lmadi"; }).catch(function () {});
+    var memBox = h('div', {});
+    function askPin(what) {
+      var pin = '', dots = h('div', { class: 'pindots' }), note = h('p', { class: 'sub', text: what === 'all'
+        ? "⚠️ Butun Instagram yozishma tarixi va ovozlar o'chadi. Qaytarib bo'lmaydi." : "⚠️ Saqlangan ovozli xabarlar o'chadi. Matnlar qoladi." });
+      var pad = h('div', { class: 'pinpad' });
+      function paint() { dots.textContent = '●'.repeat(pin.length) + '○'.repeat(Math.max(0, 4 - pin.length)); }
+      async function done() {
+        var j = await post('/api/ig/clear', { what: what, pin: pin });
+        if (j && j.success) { toast('🧹 ' + j.message); paintMem(j); memBox.innerHTML = ''; memBox.appendChild(memBtns()); if (what === 'all' && cur) { curData = null; } }
+        else { toast('❌ ' + ((j && j.error) || 'Xato')); pin = ''; paint(); }
+      }
+      '123456789⌫0✖'.split('').forEach(function (k) {
+        pad.appendChild(h('button', { type: 'button', text: k, onclick: function () {
+          if (k === '✖') { memBox.innerHTML = ''; memBox.appendChild(memBtns()); return; }
+          if (k === '⌫') pin = pin.slice(0, -1); else if (pin.length < 8) pin += k;
+          paint(); if (pin.length === 4) done();
+        } }));
+      });
+      paint();
+      memBox.innerHTML = '';
+      memBox.appendChild(h('div', {}, [note, h('p', { class: 'sub', text: '🔐 Parolni kiriting:' }), dots, pad]));
+    }
+    function memBtns() {
+      return h('div', { class: 'btns' }, [
+        h('button', { class: 'btn ghost', text: '🎤 Ovozlarni tozalash', onclick: function () { askPin('voice'); } }),
+        h('button', { class: 'btn red', text: '🧹 Hammasini tozalash', onclick: function () { askPin('all'); } })]);
+    }
+    memBox.appendChild(memBtns());
+    C.appendChild(memBox);
     var row = [h('button', { class: 'btn ghost', text: 'Yopish', onclick: closeSettings }), bs];
     if (st.connected) row.unshift(h('button', { class: 'btn red', text: 'Uzish', onclick: async function () {
       if (!confirm("Instagram uzilsinmi? Xabarlar tarixi qoladi.")) return;
