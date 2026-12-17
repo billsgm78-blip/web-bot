@@ -9071,8 +9071,21 @@ html[data-design="premium"] body #chat-screen .suggest-card .sg-ico { background
             hero.classList.add('orb-on');   // eski ko'k shar endi yo'q: yuklanguncha videoning 1-kadri (poster) turadi
             if (still) { v.removeAttribute('autoplay'); v.pause(); return; }   // harakatsiz — halqa joyida, aylanmaydi
             // o'ynamasa (iPhone quvvat tejash) — poster qoladi; o'ynasa — 1-kadrdan sezdirmay aylana boshlaydi
-            var p = v.play(); if (p && p.catch) p.catch(function () {});
-            document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else { var q = v.play(); if (q && q.catch) q.catch(function () {}); } });
+            // Telegram ilovasi ichida (WebView) avtoplay ba'zan bloklanadi yoki video to'xtab qoladi — halqa «qotib» turardi:
+            // 1) bloklansa — birinchi teginishda qayta ishga tushadi; 2) 4 soniya ichida kadr siljimasa — posterning o'zi CSS bilan aylanadi
+            var go = function () { var q = v.play(); if (q && q.catch) q.catch(function () {}); };
+            var kick = function () { if (v.paused && !document.hidden) go(); };
+            ['pointerdown', 'touchstart', 'keydown'].forEach(function (e) { document.addEventListener(e, kick, { passive: true }); });
+            go();
+            var last = -1, idle = 0;
+            setInterval(function () {
+                if (document.hidden || !hero.isConnected || hero.offsetParent === null) return;
+                if (v.currentTime !== last) { last = v.currentTime; idle = 0; hero.classList.remove('orb-spin'); return; }
+                idle += 1;
+                if (idle === 2) go();                         // to'xtab qolgan — yana urinib ko'ramiz
+                if (idle >= 2) hero.classList.add('orb-spin'); // baribir o'ynamasa — poster joyida silliq aylanadi
+            }, 2000);
+            document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else go(); });
         })();
         function act(k) {
             var close = function () { var d = $('chats-drawer'); if (d && window.innerWidth < 992) d.classList.remove('open'); };
@@ -12943,7 +12956,7 @@ html.lite #auth-modal#auth-modal::before, html.lite #auth-modal#auth-modal::afte
     } catch (e) { console.error('email-script', e); }
 })();
 </script>
-<link rel="stylesheet" href="/neon-skin.css?v=6">
+<link rel="stylesheet" href="/neon-skin.css?v=7">
 <script>
 /* Konkurs: kks.bilolsai.uz dan «Saytda kirish» bosilgan bo'lsa — kirgandan keyin o'zi konkursga qaytaradi (30 daqiqa amal qiladi) */
 (function () {

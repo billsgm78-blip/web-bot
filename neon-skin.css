@@ -86,6 +86,9 @@ html[data-design="premium"][data-nd]:not([data-pm-dark]) body .cg-hero .cg-orbv 
     html[data-design="premium"][data-nd]:not([data-pm-dark]) body .cg-hero .cg-orbv { width: 124px; height: 124px; margin: -2px 0 2px; }
 }
 @keyframes ndOrb { 50% { transform: translateY(-8px); } }
+/* video o'ynamasa (Telegram WebView avtoplayni bloklasa) — posterning o'zi joyida silliq aylanadi, halqa qotib turmaydi */
+html[data-design="premium"][data-nd] body .cg-hero.orb-spin .cg-orbv { animation: ndSpin 14s linear infinite !important; will-change: transform; }
+@keyframes ndSpin { to { transform: rotate(360deg); } }
 html[data-design="premium"][data-nd] body .cg-hero h2::before {
     content: "XUSH KELIBSIZ"; display: block; margin-bottom: 8px;
     font-size: 13px; font-weight: 500; letter-spacing: .3em; color: var(--cg-mute2);
