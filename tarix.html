@@ -76,6 +76,11 @@ button{cursor:pointer;border:0;background:none}
 .gate p{color:var(--mute)}
 .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:#6366f1;animation:sp 1s linear infinite;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
+.lb{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;padding:56px 10px 70px}
+.lb.on{display:flex}
+.lb img,.lb video{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.lb .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.12);font-size:20px}
+.lb .dl{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 @media (max-width:760px){
   .main{grid-template-columns:1fr}
   .side{border-right:0}
@@ -108,6 +113,7 @@ button{cursor:pointer;border:0;background:none}
     </section>
   </div>
 </div>
+<div class="lb" id="lb"><button class="x" id="lbx" aria-label="Yopish">✕</button><div id="lbin" style="display:contents"></div><a class="dl" id="lbdl" download>⬇️ Yuklab olish</a></div>
 <script>
 (function () {
   'use strict';
@@ -157,6 +163,17 @@ button{cursor:pointer;border:0;background:none}
     out.push(document.createTextNode(text.slice(i)));
     return out;
   }
+  function viewer(src) {                                          // rasm sahifa ichida ochiladi — sahifadan chiqib ketmaydi
+    var box = $('lbin'); box.innerHTML = '';
+    box.appendChild(h('img', { src: src, alt: '' }));
+    $('lbdl').href = src;
+    $('lb').classList.add('on');
+    history.pushState({ lb: 1 }, '');
+  }
+  function closeViewer() { $('lb').classList.remove('on'); $('lbin').innerHTML = ''; }
+  $('lbx').addEventListener('click', function () { if (history.state && history.state.lb) history.back(); else closeViewer(); });
+  $('lb').addEventListener('click', function (e) { if (e.target.id === 'lb') $('lbx').click(); });
+  window.addEventListener('popstate', closeViewer);
   function paintList() {
     var f = $('flt').value.trim().toLowerCase(), box = $('list');
     box.innerHTML = '';
@@ -174,7 +191,7 @@ button{cursor:pointer;border:0;background:none}
     var b = h('div', { class: 'b' + (m.mine ? ' me' : '') + (m.deleted ? ' del' : '') });
     if (m.kind) {
       if (!m.media) b.appendChild(h('div', { text: KIND[m.kind] || '📎', style: 'opacity:.8' }));
-      else if (m.kind === 'photo' || m.kind === 'sticker') b.appendChild(h('img', { src: media(m), loading: 'lazy', alt: KIND[m.kind], onclick: function () { window.open(media(m), '_blank'); } }));
+      else if (m.kind === 'photo' || m.kind === 'sticker') b.appendChild(h('img', { src: media(m), loading: 'lazy', alt: KIND[m.kind], onclick: function () { viewer(media(m)); } }));
       else if (m.kind === 'video' || m.kind === 'animation' || m.kind === 'video_note') b.appendChild(h('video', { src: media(m), controls: '', preload: 'metadata', playsinline: '' }));
       else if (m.kind === 'voice' || m.kind === 'audio') b.appendChild(h('audio', { src: media(m), controls: '', preload: 'none' }));
       else b.appendChild(h('a', { class: 'file', href: media(m), target: '_blank', rel: 'noopener', text: '📎 ' + (m.fname || 'Fayl') }));
