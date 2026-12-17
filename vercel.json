@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/api/cw/:op",
+      "destination": "https://bilolsai-api.onrender.com/api/cw/:op"
+    },
+    {
+      "source": "/tarix",
+      "destination": "/tarix.html"
+    },
+    {
       "source": "/app/avatar.js",
       "destination": "/avatar.js"
     },

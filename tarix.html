@@ -117,7 +117,7 @@ button{cursor:pointer;border:0;background:none}
 <script>
 (function () {
   'use strict';
-  var API = 'https://bilolsai-api.onrender.com/api/cw/';
+  var API = '/api/cw/';                       // Vercel orqali (bilolsai.uz) — onrender manzili ko'rinmaydi
   var SK = 'cw_sess';
   var S = sessionStorage.getItem(SK) || '';
   var chats = [], cur = null, msgs = [], more = false, q = '', exp = +(sessionStorage.getItem(SK + '_exp') || 0);
