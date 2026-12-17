@@ -75,6 +75,7 @@ button{cursor:pointer;border:0;background:none}
 .msg.out,.msg.auto{align-self:flex-end;background:linear-gradient(135deg,#7b3fe4,#d62976);border-bottom-right-radius:6px}
 .msg.auto{background:linear-gradient(135deg,#3b3b58,#4b3f6a)}
 .msg.del{opacity:.75;outline:1.5px dashed #ef4444;outline-offset:2px}
+.vplay{display:block;margin-top:8px;padding:7px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:600 13px/1 inherit;cursor:pointer}.vplay.on{background:#fff;color:#7b3fe4}
 .msg .dtag{display:block;font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:3px}
 .msg .ts{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
 .msg .tag{font-size:11px;opacity:.8;display:block;margin-bottom:2px}
@@ -190,6 +191,30 @@ button{cursor:pointer;border:0;background:none}
     if (r.status === 401) { gate('🔒 Sessiya tugagan', "Admin botda «📸 Instagram panelga kirish» tugmasini qayta bosing."); throw new Error('auth'); }
     return j;
   }
+  // Ovozli xabar: bitta umumiy pleer (chat qayta chizilsa ham ovoz uzilmaydi), yuklangani eslab qolinadi
+  var voice = { a: new Audio(), id: null, urls: {} };
+  function voiceBtns() {
+    document.querySelectorAll('.vplay').forEach(function (b) {
+      var on = String(voice.id) === b.getAttribute('data-vid') && !voice.a.paused;
+      b.classList.toggle('on', on); b.textContent = on ? '⏸ To\'xtatish' : '▶ Tinglash';
+    });
+  }
+  ['play', 'pause', 'ended'].forEach(function (e) { voice.a.addEventListener(e, voiceBtns); });
+  async function playVoice(id) {
+    if (voice.id === id && !voice.a.paused) { voice.a.pause(); return; }
+    try {
+      if (!voice.urls[id]) {
+        toast('🎤 Yuklanmoqda…');
+        var j = await post('/api/ig/media', { id: id });
+        if (!j.success) { toast(j.error || 'Ovoz topilmadi'); return; }
+        var bin = atob(j.b64), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        voice.urls[id] = URL.createObjectURL(new Blob([u8], { type: j.mime || 'audio/mp4' }));
+      }
+      if (voice.id !== id) { voice.a.src = voice.urls[id]; voice.id = id; }
+      await voice.a.play();
+    } catch (e) { if (String(e.message) !== 'auth') toast("Ovozni ijro etib bo'lmadi"); }
+  }
   function gate(t, p) { $('gate').style.display = 'grid'; $('gate-t').textContent = t; $('gate-p').textContent = p || ''; }
   var who = function (u) { return u ? (u.name || (u.username ? '@' + u.username : 'ID ' + u.id)) : ''; };
   var ini = function (u) { var n = (u && (u.name || u.username)) || '?'; return n.replace(/^@/, '').charAt(0).toUpperCase(); };
@@ -253,7 +278,9 @@ button{cursor:pointer;border:0;background:none}
       M.appendChild(h('div', { class: 'msg ' + m.dir + (m.deleted ? ' del' : '') }, [
         m.deleted ? h('span', { class: 'dtag', text: "🗑 O'chirilgan · " + hm(m.deleted) }) : null,
         m.dir === 'auto' ? h('span', { class: 'tag', text: '🤖 Avtojavob' }) : null,
-        (m.text ? m.text + (m.att ? '\n' + m.att : '') : (m.att || '📎')), h('span', { class: 'ts', text: hm(m.ts) })]));
+        (m.text ? m.text + (m.att ? '\n' + m.att : '') : (m.att || '📎')),
+        m.has_media ? h('button', { class: 'vplay' + (voice.id === m.id && !voice.a.paused ? ' on' : ''), 'data-vid': m.id, text: voice.id === m.id && !voice.a.paused ? '⏸ To\'xtatish' : '▶ Tinglash', onclick: function () { playVoice(m.id); } }) : null,
+        h('span', { class: 'ts', text: hm(m.ts) })]));
     });
     P.appendChild(M);
     if (!curData.can_reply) P.appendChild(h('div', { class: 'lock', text: "⏳ Bu odam 24 soatdan beri yozmagan — Instagram javob yuborishga ruxsat bermaydi. U yozsa, darhol javob bera olasiz." }));
