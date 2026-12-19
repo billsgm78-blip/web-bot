@@ -511,7 +511,7 @@ button{cursor:pointer;border:0;background:none}
         });
       }).catch(function () {}).then(function () { inflight = false; });
     }
-    poll = setInterval(tick, 2000);
+    poll = setInterval(tick, 4000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   }
   start();

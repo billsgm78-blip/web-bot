@@ -1424,7 +1424,8 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     // Jim yangilanadi (yuklanish belgisi va animatsiyasiz, aylantirish joyi saqlanadi).
     // Siz biror narsa yozayotgan, oyna ochiq yoki bo'lim ichida biror narsani bosgan bo'lsangiz — sahifa sakramasin deb to'xtab turadi.
     // Har 1 soniyada (oldingi so'rov tugamaguncha yangisi yuborilmaydi). Yozish/suhbat bo'limlari (Yordamchi, Xabar yuborish, Murojaatlar, Yuklama, Nizom) bu ro'yxatda yo'q.
-    var LIVE = { stats: 1, orders: 1, tx: 1, users: 1, log: 1, control: 1, promo: 1, card: 1, call: 1, aud: 1, mahalla: 1, kks: 3, gift: 1, security: 1, shop: 1, ai: 1, notify: 1, email: 1, settings: 1, test: 1, coconut: 1 };
+    // har N soniyada yangilanadi (1 s edi — Render bepul trafigini yerdi)
+    var LIVE = { stats: 5, orders: 5, tx: 5, users: 5, log: 5, control: 5, promo: 5, card: 5, call: 5, aud: 5, mahalla: 5, kks: 5, gift: 5, security: 5, shop: 5, ai: 5, notify: 5, email: 5, settings: 5, test: 5, coconut: 5 };
     var live = { busy: false, interacted: false, last: 0, tried: 0, started: 0, timer: null, silent: false };
     function liveBlocked(v) {
         if (live.interacted || $('modal').classList.contains('open')) return true;
@@ -1442,7 +1443,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
         var off = liveBlocked($('view'));
         el.classList.toggle('off', off);
         var d = new Date(live.last || Date.now());
-        if (!off && live.last && Date.now() - live.last > 8000) { el.classList.add('off'); el.textContent = 'Server kutilmoqda…'; el.title = 'So\'nggi yangilanish: ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); return; }
+        if (!off && live.last && Date.now() - live.last > 15000) { el.classList.add('off'); el.textContent = 'Server kutilmoqda…'; el.title = 'So\'nggi yangilanish: ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); return; }
         el.textContent = off ? "Avto-yangilash to'xtagan" : 'Jonli · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
         el.title = off ? "Bo'limda o'zgartirish yoki ochiq oyna bor. «Yangilash» bosilsa yoki boshqa bo'limga o'tilsa qayta yoqiladi." : 'Har soniyada o\'zi yangilanadi';
     }
@@ -1544,7 +1545,7 @@ d.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.pr
     }
     $('panic-btn').onclick = function () { panic.on ? panicOff() : panicOn(); };
     $('panic-off').onclick = panicOff;
-    function startPing() { clearInterval(pingTimer); ping(); pingTimer = setInterval(ping, 1000); }
+    function startPing() { clearInterval(pingTimer); ping(); pingTimer = setInterval(ping, 3000); }
     // panel yopilsa yoki boshqa ilovaga o'tilsa — saytda darhol "oflayn"
     function goOffline() {
         if (!token) return;

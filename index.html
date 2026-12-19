@@ -7886,7 +7886,7 @@ if (location.hash === '#support') { try { history.replaceState(null, '', locatio
             if (cached && cached.lockAll) { st = cached; apply(); }
         } catch (e) {}
         load();
-        setInterval(function () { if (!document.hidden) load(); }, 15000);
+        setInterval(function () { if (!document.hidden) load(); }, 30000);
         document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
         window.addEventListener('focus', load);
         // Server "bloklangan" (503) deb javob bersa — sahifani yangilashni kutmasdan darhol blok oynasini ko'rsatamiz
